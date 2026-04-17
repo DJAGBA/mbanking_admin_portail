@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { login } from '@/services/auth.service';
 import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button';
 import type { AxiosError } from 'axios';
 
 export default function LoginPage() {
@@ -60,7 +61,7 @@ export default function LoginPage() {
             <input
               id="email"
               type="email"
-              placeholder="user@example.com"
+              placeholder="Nom d'utilisateur "
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full px-4 py-2 border border-blue-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-900"
@@ -90,13 +91,14 @@ export default function LoginPage() {
           )}
 
           {/* Submit button */}
-          <button
+          <Button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-900 text-white font-semibold py-2 px-4 rounded-lg disabled:opacity-50"
+            variant="default"
+            className="w-full"
           >
             {loading ? 'Connexion...' : 'Se connecter'}
-          </button>
+          </Button>
         </form>
       </div>
 
