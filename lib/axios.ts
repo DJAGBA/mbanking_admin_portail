@@ -1,41 +1,44 @@
 import axios from 'axios'
-import Cookies from 'js-cookie'
+import { getToken, removeToken, isTokenExpired } from './tokenUtils'
 
-// Create an Axios instance with the API base URL
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
-  timeout: 10000, // Timeout after 10 seconds
+  timeout: 10000,
 })
 
-// REQUEST INTERCEPTOR
-// Before each request, we automatically add the JWT token
+const redirectToLogin = () => {
+  if (globalThis.window?.location.pathname !== '/login') {
+    globalThis.window.location.href = '/login'
+  }
+}
+
+// Add JWT token to requests
 api.interceptors.request.use((config) => {
-  // Retrieve the token stored in cookies
-  const token = Cookies.get('token')
+  const token = getToken()
   
-  // If the token exists, add it to the header
   if (token) {
+    if (isTokenExpired(token)) {
+      removeToken()
+      redirectToLogin()
+      return Promise.reject(new Error('Token expired'))
+    }
     config.headers.Authorization = `Bearer ${token}`
   }
   
   return config
 })
 
-// RESPONSE INTERCEPTOR
-// If the server responds with an error, we handle it here
+// Handle errors
 api.interceptors.response.use(
-  (response) => response, // If everything is fine, return the response
+  (response) => response,
   (error) => {
     const status = error.response?.status
     const code = error.response?.data?.code
 
-    // If 401 (Unauthorized) or invalid token → redirect to login
-    if (status === 401 || code === 4010 || code === 4011 || code === 4012) {
-      Cookies.remove('token')
-      // Check that we're not already on the login page
-      if (globalThis.window !== undefined && globalThis.window.location.pathname !== '/login') {
-        globalThis.window.location.href = '/login'
-      }
+    if (status === 401 || code === 4000 || code === 4010 || code === 4011 || code === 4012 || code === 4040 || code === 4090 || code === 4220 || code === 5000) {
+      removeToken()
+      redirectToLogin()
+      return Promise.reject(error)
     }
 
     return Promise.reject(error)

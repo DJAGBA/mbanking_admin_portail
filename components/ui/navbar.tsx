@@ -1,54 +1,60 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Button } from './button';
-import { Bell, LogOut } from 'lucide-react';
+import { useState } from 'react';
+import Link from 'next/link';
+import { LogOut, UserCircle, Menu, X } from 'lucide-react';
+import { removeToken } from '@/lib/tokenUtils';
+import { useSidebar } from '@/lib/sidebar-context';
 
 function Navbar() {
   const router = useRouter();
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const { isCollapsed, setIsCollapsed } = useSidebar();
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
+    removeToken();
     router.push('/login');
   };
 
   return (
-    <nav className="bg-primary text-white px-6 py-4 flex justify-between items-center border-b border-blue-600">
-      {/* Left side - Title */}
-      <div>
-        <h1 className="text-2xl font-bold">Dashboard</h1>
-      </div>
+    <nav className="text-white px-6 py-4 flex justify-between items-center border-b" style={{ backgroundColor: '#1e3a8a', borderColor: '#1e3a8a' }}>
+      <button
+        onClick={() => setIsCollapsed(!isCollapsed)}
+        className="p-2 hover:bg-blue-800 rounded-lg transition-colors duration-200"
+        title={isCollapsed ? 'Agrandir le sidebar' : 'Réduire le sidebar'}
+      >
+        {isCollapsed ? <Menu size={20} /> : <X size={20} />}
+      </button>
 
-      {/* Right side - User & Logout */}
-      <div className="flex items-center gap-6">
-        {/* Notifications */}
-        <button className="relative hover:opacity-80 transition">
-          <Bell size={24} />
-          <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-semibold">3</span>
-        </button>
+      <div className="flex items-center gap-4">
+        <div className="relative">
+          <button
+            onClick={() => setShowProfileMenu(!showProfileMenu)}
+            className="w-10 h-10 bg-white rounded-full flex items-center justify-center font-bold text-primary hover:bg-gray-100 transition"
+          >
+            <UserCircle size={20} className="text-gray-800" />
+          </button>
 
-        {/* Divider */}
-        <div className="w-px h-6 bg-blue-400"></div>
-
-        {/* User info */}
-        <div className="text-right">
-          <p className="text-sm font-medium">John Doe</p>
-          <p className="text-xs opacity-75">Administrator</p>
+          {showProfileMenu && (
+            <div className="absolute right-0 mt-2 bg-white text-gray-800 rounded-lg shadow-lg z-50 min-w-48">
+              <Link
+                href="/profile"
+                className="flex items-center gap-2 px-4 py-3 hover:bg-gray-100 rounded-t-lg border-b border-gray-200"
+              >
+                <UserCircle size={18} />
+                <span>Voir mon profil</span>
+              </Link>
+              <button
+                onClick={handleLogout}
+                className="w-full flex items-center gap-2 px-4 py-3 text-red-600 hover:bg-gray-100 rounded-b-lg"
+              >
+                <LogOut size={18} />
+                <span>Déconnexion</span>
+              </button>
+            </div>
+          )}
         </div>
-
-        {/* User avatar */}
-        <div className="w-10 h-10 bg-blue-400 rounded-full flex items-center justify-center font-bold text-white">
-          JD
-        </div>
-
-        {/* Logout button */}
-        <button
-          onClick={handleLogout}
-          className="flex items-center gap-2 hover:opacity-80 transition text-sm"
-        >
-          <LogOut size={18} />
-          <span>Logout</span>
-        </button>
       </div>
     </nav>
   );

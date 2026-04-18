@@ -2,51 +2,227 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Users, Cog, Package } from 'lucide-react';
+import Image from 'next/image';
+import { useState } from 'react';
+import {
+  LayoutDashboard,
+  Users,
+  DollarSign,
+  Zap,
+  Building2,
+  Key,
+  ChevronDown,
+} from 'lucide-react';
+import { useSidebar } from '@/lib/sidebar-context';
+
+interface MenuItem {
+  label: string;
+  href: string;
+  icon: React.ComponentType<{ size: number }>;
+  submenu?: MenuItem[];
+}
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const [expandedMenu, setExpandedMenu] = useState<string | null>(null);
+  const { isCollapsed } = useSidebar();
 
-  const menuItems = [
-    { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    { label: 'Users', href: '/users', icon: Users },
-    { label: 'Settings', href: '/settings', icon: Cog },
-    { label: 'Products', href: '/products', icon: Package },
+  // Menu items with French translations
+  const menuItems: MenuItem[] = [
+    {
+      label: 'Tableau de bord',
+      href: '/dashboard',
+      icon: LayoutDashboard,
+    },
+    {
+      label: 'Utilisateurs',
+      href: '/users',
+      icon: Users,
+    },
+    {
+      label: 'Plans tarifaires',
+      href: '/plans',
+      icon: DollarSign,
+    },
+    {
+      label: 'Limites de taux',
+      href: '/rate-limits',
+      icon: Zap,
+      submenu: [
+        {
+          label: 'Par Plans',
+          href: '/rate-limits/plans',
+          icon: DollarSign,
+        },
+        {
+          label: 'Par URLs',
+          href: '/rate-limits/urls',
+          icon: Zap,
+        },
+      ],
+    },
+    {
+      label: 'Banques partenaires',
+      href: '/banks',
+      icon: Building2,
+    },
+    {
+      label: 'Tokens & Révocation',
+      href: '/tokens',
+      icon: Key,
+    },
   ];
 
+  // Check if a route is active
+  const isActive = (href: string) => {
+    return pathname === href || pathname.startsWith(href + '/');
+  };
+
+  // Toggle submenu visibility
+  const toggleSubmenu = (label: string) => {
+    setExpandedMenu(expandedMenu === label ? null : label);
+  };
+
   return (
-    <aside className="w-64 border-r flex flex-col h-full fixed left-0 top-0 z-50" style={{ backgroundColor: '#FAE251', borderColor: '#E6D941' }}>
-      {/* Logo */}
-      <div className="px-6 py-8">
-        <h2 className="text-xl font-bold text-gray-800">YAS Bank</h2>
+    <aside
+      className={`border-r flex flex-col h-full fixed left-0 top-0 z-50 transition-all duration-300 ease-in-out ${
+        isCollapsed ? 'w-20' : 'w-64'
+      }`}
+      style={{ backgroundColor: '#FAE251', borderColor: '#E6D941' }}
+    >
+      {/* Logo Section */}
+      <div className="px-6 py-8 border-b flex items-center justify-center" style={{ borderColor: '#E6D941' }}>
+        <Image
+          src="/YAS3.png"
+          alt="YAS Bank Logo"
+          width={50}
+          height={50}
+          className="object-contain"
+        />
       </div>
 
-      {/* Menu Items */}
-      <nav className="flex-1 px-4 space-y-2">
+      {/* Navigation Menu */}
+      <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
         {menuItems.map((item) => {
-          const isActive = pathname.includes(item.href);
+          const active = isActive(item.href);
+          const hasSubmenu = item.submenu && item.submenu.length > 0;
+          const isExpanded = expandedMenu === item.label;
           const Icon = item.icon;
+
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex items-center gap-3 px-4 py-3 rounded-lg transition ${
-                isActive
-                  ? 'bg-primary text-white font-semibold'
-                  : 'text-gray-700 hover:bg-yellow-100'
-              }`}
-            >
-              <Icon size={20} />
-              <span>{item.label}</span>
-            </Link>
+            <div key={item.label}>
+              {hasSubmenu ? (
+                <button
+                  onClick={() => {
+                    if (!isCollapsed) {
+                      toggleSubmenu(item.label);
+                    }
+                  }}
+                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
+                    isExpanded || isActive(item.href)
+                      ? 'text-white font-semibold'
+                      : 'text-blue-900 hover:text-white'
+                  }`}
+                  style={{
+                    backgroundColor: isExpanded || isActive(item.href) ? '#1e3a8a' : 'transparent',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isExpanded && !isActive(item.href)) {
+                      e.currentTarget.style.backgroundColor = '#1e3a8a';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isExpanded && !isActive(item.href)) {
+                      e.currentTarget.style.backgroundColor = 'transparent';
+                    }
+                  }}
+                  title={isCollapsed ? item.label : ''}
+                >
+                  <Icon size={20} />
+                  {!isCollapsed && (
+                    <>
+                      <span className="flex-1 text-left overflow-hidden transition-opacity duration-200">{item.label}</span>
+                      <ChevronDown
+                        size={18}
+                        className={`shrink-0 transition-transform duration-300 ${
+                          isExpanded ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </>
+                  )}
+                </button>
+              ) : (
+                <Link
+                  href={item.href}
+                  className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
+                    active
+                      ? 'text-white font-semibold'
+                      : 'text-blue-900 hover:text-white'
+                  }`}
+                  style={{
+                    backgroundColor: active ? '#1e3a8a' : 'transparent',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!active) {
+                      e.currentTarget.style.backgroundColor = '#1e3a8a';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!active) {
+                      e.currentTarget.style.backgroundColor = 'transparent';
+                    }
+                  }}
+                  title={isCollapsed ? item.label : ''}
+                >
+                  <Icon size={20} />
+                  {!isCollapsed && <span className="overflow-hidden transition-opacity duration-200">{item.label}</span>}
+                </Link>
+              )}
+
+              {/* Submenu items */}
+              {hasSubmenu && isExpanded && !isCollapsed && (
+                <ul className="mt-2 ml-6 space-y-1 border-l-2 pl-3" style={{ borderColor: '#1e3a8a' }}>
+                  {item.submenu?.map((subitem) => {
+                    const SubIcon = subitem.icon;
+                    const subActive = isActive(subitem.href);
+                    return (
+                      <li key={subitem.label}>
+                        <Link
+                          href={subitem.href}
+                          className={`flex items-center gap-3 px-4 py-2 rounded-lg text-sm transition ${
+                            subActive
+                              ? 'text-white font-semibold'
+                              : 'text-blue-900 hover:text-white'
+                          }`}
+                          style={{
+                            backgroundColor: subActive ? '#1e3a8a' : 'transparent',
+                          }}
+                          onMouseEnter={(e) => {
+                            if (!subActive) {
+                              e.currentTarget.style.backgroundColor = '#1e3a8a';
+                            }
+                          }}
+                          onMouseLeave={(e) => {
+                            if (!subActive) {
+                              e.currentTarget.style.backgroundColor = 'transparent';
+                            }
+                          }}
+                        >
+                          <SubIcon size={16} />
+                          <span>{subitem.label}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
           );
         })}
       </nav>
 
       {/* Footer */}
-      <div className="px-6 py-4 border-t text-xs text-gray-500" style={{ borderColor: '#E6D941' }}>
-        <p>© 2026</p>
-      </div>
+      <div className="px-6 py-4 border-t text-xs text-gray-600 text-center" style={{ borderColor: '#E6D941' }} />
     </aside>
   );
 }

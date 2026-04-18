@@ -1,8 +1,7 @@
 export default function DashboardPage() {
   return (
-    <div>
-      <h1>Welcome to Dashboard</h1>
-      <p>Contenu du dashboard ici</p>
+    <div className="p-8 bg-white min-h-screen">
+     <h1 className="text-3xl font-bold text-gray-900">Bienvenue chers administrateurs</h1>
     </div>
   );
 }
