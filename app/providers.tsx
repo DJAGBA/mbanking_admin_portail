@@ -1,6 +1,7 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, ReactNode, useMemo } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 interface ThemeContextType {
   isDarkMode: boolean;
@@ -9,42 +10,66 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
+// Singleton QueryClient
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      gcTime: 1000 * 60 * 30, // 30 minutes
+      retry: 1,
+    },
+  },
+});
+
+export function ThemeProvider({ children }: { readonly children: ReactNode }) {
   const [isDarkMode, setIsDarkMode] = useState(false);
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     // Récupérer la préférence sauvegardée
-    const savedTheme = localStorage.getItem('theme');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const isBrowser = typeof globalThis !== 'undefined';
+    const savedTheme = isBrowser ? globalThis.localStorage?.getItem('theme') : null;
+    const prefersDark = isBrowser && globalThis.matchMedia ? globalThis.matchMedia('(prefers-color-scheme: dark)').matches : false;
     const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
     
     setIsDarkMode(isDark);
-    if (isDark) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
+    if (isDark && isBrowser) {
+      globalThis.document?.documentElement.classList.add('dark');
+    } else if (isBrowser) {
+      globalThis.document?.documentElement.classList.remove('dark');
     }
-    setMounted(true);
   }, []);
 
   const toggleTheme = () => {
     const newDarkMode = !isDarkMode;
     setIsDarkMode(newDarkMode);
     
-    if (newDarkMode) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
+    if (typeof globalThis !== 'undefined') {
+      const doc = globalThis.document?.documentElement;
+      const storage = globalThis.localStorage;
+      if (newDarkMode) {
+        doc?.classList.add('dark');
+        storage?.setItem('theme', 'dark');
+      } else {
+        doc?.classList.remove('dark');
+        storage?.setItem('theme', 'light');
+      }
     }
   };
 
+  const contextValue = useMemo(() => ({ isDarkMode, toggleTheme }), [isDarkMode]);
+
   return (
-    <ThemeContext.Provider value={{ isDarkMode, toggleTheme }}>
+    <ThemeContext.Provider value={contextValue}>
       {children}
     </ThemeContext.Provider>
+  );
+}
+
+export function QueryProvider({ children }: { readonly children: ReactNode }) {
+  return (
+    <QueryClientProvider client={queryClient}>
+      {children}
+    </QueryClientProvider>
   );
 }
 

@@ -1,6 +1,6 @@
 import { Inter, Playfair_Display } from "next/font/google";
 import { cn } from "@/lib/utils";
-import { ThemeProvider } from "./providers";
+import { ThemeProvider, QueryProvider } from "./providers";
 import "./globals.css";
 
 const inter = Inter({
@@ -28,9 +28,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={cn("font-sans", inter.variable, playfair.variable)}>
       <body>
-        <ThemeProvider>
-          {children}
-        </ThemeProvider>
+        <QueryProvider>
+          <ThemeProvider>
+            {children}
+          </ThemeProvider>
+        </QueryProvider>
       </body>
     </html>
   )

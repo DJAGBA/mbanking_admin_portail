@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { login } from '@/services/auth.service';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
+import Cookies from 'js-cookie';
 import type { AxiosError } from 'axios';
 
 export default function LoginPage() {
@@ -14,14 +15,33 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const router = useRouter();
 
+  // Rediriger si l'utilisateur est déjà connecté
+  useEffect(() => {
+    const token = Cookies.get('token');
+    if (token) {
+      router.replace('/dashboard');
+    }
+  }, [router]);
+
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
     setError('');
 
     try {
-      await login(username, password);
-      router.push('/dashboard');
+      const response = await login(username, password);
+      
+      // Extraire et stocker le token
+      const token = response.data?.data?.token;
+      if (token) {
+        // Stocker dans les cookies (pour le middleware)
+        Cookies.set('token', token, { expires: 1 }); // 1 jour
+        // Stocker aussi dans localStorage (pour les clients-side)
+        localStorage.setItem('token', token);
+      }
+      
+      // Utiliser replace pour éviter que l'utilisateur revienne au login avec le bouton back
+      router.replace('/dashboard');
     } catch (err) {
       if (err instanceof Error) {
         setError(err.message);
