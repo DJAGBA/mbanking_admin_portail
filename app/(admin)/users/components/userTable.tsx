@@ -81,10 +81,10 @@ export function UserTable({
                 {user.active ? (
                   <button
                     onClick={() => onDeactivate?.(user.id)}
-                    className="p-2 hover:bg-orange-50 text-orange-600 rounded-lg transition-colors"
+                    className="p-2 hover:bg-red-50 text-red-600 rounded-lg transition-colors"
                     title="Désactiver"
                   >
-                    <XCircle className="w-4 h-4" />
+                    <CheckCircle className="w-4 h-4" />
                   </button>
                 ) : (
                   <button
@@ -92,7 +92,7 @@ export function UserTable({
                     className="p-2 hover:bg-green-50 text-green-600 rounded-lg transition-colors"
                     title="Activer"
                   >
-                    <CheckCircle className="w-4 h-4" />
+                    <XCircle className="w-4 h-4" />
                   </button>
                 )}
 

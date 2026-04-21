@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import Link from 'next/link';
-import { LogOut, UserCircle, Menu, X } from 'lucide-react';
+import { LogOut, UserCircle, Menu, ChevronLeft, ChevronRight } from 'lucide-react';
 import { removeToken } from '@/lib/tokenUtils';
 import { useSidebar } from '@/lib/sidebar-context';
 
@@ -24,7 +24,7 @@ function Navbar() {
         className="p-2 hover:bg-blue-800 rounded-lg transition-colors duration-200"
         title={isCollapsed ? 'Agrandir le sidebar' : 'Réduire le sidebar'}
       >
-        {isCollapsed ? <Menu size={20} /> : <X size={20} />}
+        {isCollapsed ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
       </button>
 
       <div className="flex items-center gap-4">

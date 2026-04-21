@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { getUserById, updateUser, activateUser, deactivateUser, resetPassword, revokeTokens, deleteUser } from '@/services/users.service';
 import { UserData, UpdateUserRequest } from '@/src/types/user';
 import { ArrowLeft, AlertCircle, CheckCircle, X } from 'lucide-react';
+import { ConfirmDialog } from '@/components/ui/confirmDialog';
 
 export default function UserDetailPage() {
   const params = useParams();
@@ -16,6 +17,14 @@ export default function UserDetailPage() {
   const [error, setError] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState<UpdateUserRequest>({});
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogConfig, setDialogConfig] = useState<{
+    title: string;
+    message: string;
+    description?: string;
+    isDangerous?: boolean;
+    onConfirm: () => void;
+  } | null>(null);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -65,65 +74,108 @@ export default function UserDetailPage() {
   };
 
   const handleActivate = async () => {
-    if (confirm('Êtes-vous sûr ?')) {
-      try {
-        await activateUser(userId);
-        const updated = await getUserById(userId);
-        setUser(updated);
-      } catch (err: unknown) {
-        const error = err as Error;
-        setError(error?.message || 'Erreur lors de l\'activation');
+    setDialogConfig({
+      title: 'Activer l\'utilisateur',
+      message: 'Êtes-vous sûr de vouloir activer cet utilisateur ?',
+      onConfirm: async () => {
+        try {
+          await activateUser(userId);
+          const updated = await getUserById(userId);
+          setUser(updated);
+          setDialogOpen(false);
+        } catch (err: unknown) {
+          const error = err as Error;
+          setError(error?.message || 'Erreur lors de l\'activation');
+          setDialogOpen(false);
+        }
       }
-    }
+    });
+    setDialogOpen(true);
   };
 
   const handleDeactivate = async () => {
-    if (confirm('Êtes-vous sûr ? Les tokens actifs seront révoqués.')) {
-      try {
-        await deactivateUser(userId);
-        const updated = await getUserById(userId);
-        setUser(updated);
-      } catch (err: unknown) {
-        const error = err as Error;
-        setError(error?.message || 'Erreur lors de la désactivation');
+    setDialogConfig({
+      title: 'Désactiver l\'utilisateur',
+      message: 'Êtes-vous sûr de vouloir désactiver cet utilisateur ?',
+      description: 'Les tokens actifs seront révoqués.',
+      isDangerous: true,
+      onConfirm: async () => {
+        try {
+          await deactivateUser(userId);
+          const updated = await getUserById(userId);
+          setUser(updated);
+          setDialogOpen(false);
+        } catch (err: unknown) {
+          const error = err as Error;
+          setError(error?.message || 'Erreur lors de la désactivation');
+          setDialogOpen(false);
+        }
       }
-    }
+    });
+    setDialogOpen(true);
   };
 
   const handleResetPassword = async () => {
-    if (confirm('Un nouvel email sera envoyé à l\'utilisateur. Continuer ?')) {
-      try {
-        await resetPassword(userId);
-        alert('Password réinitialisé et email envoyé !');
-      } catch (err: unknown) {
-        const error = err as Error;
-        setError(error?.message || 'Erreur lors de la réinitialisation');
+    setDialogConfig({
+      title: 'Réinitialiser le mot de passe',
+      message: 'Un nouvel email sera envoyé à l\'utilisateur.',
+      description: 'Voulez-vous continuer ?',
+      onConfirm: async () => {
+        try {
+          await resetPassword(userId);
+          setError('');
+          alert('Password réinitialisé et email envoyé !');
+          setDialogOpen(false);
+        } catch (err: unknown) {
+          const error = err as Error;
+          setError(error?.message || 'Erreur lors de la réinitialisation');
+          setDialogOpen(false);
+        }
       }
-    }
+    });
+    setDialogOpen(true);
   };
 
   const handleRevokeTokens = async () => {
-    if (confirm('L\'utilisateur devra se reconnecter. Continuer ?')) {
-      try {
-        await revokeTokens(userId);
-        alert('Tokens révoqués !');
-      } catch (err: unknown) {
-        const error = err as Error;
-        setError(error?.message || 'Erreur lors de la révocation');
+    setDialogConfig({
+      title: 'Révoquer les tokens',
+      message: 'L\'utilisateur devra se reconnecter.',
+      description: 'Voulez-vous continuer ?',
+      isDangerous: true,
+      onConfirm: async () => {
+        try {
+          await revokeTokens(userId);
+          setError('');
+          alert('Tokens révoqués !');
+          setDialogOpen(false);
+        } catch (err: unknown) {
+          const error = err as Error;
+          setError(error?.message || 'Erreur lors de la révocation');
+          setDialogOpen(false);
+        }
       }
-    }
+    });
+    setDialogOpen(true);
   };
 
   const handleDelete = async () => {
-    if (confirm('Êtes-vous SÛR de vouloir supprimer cet utilisateur ? Cette action est irréversible.')) {
-      try {
-        await deleteUser(userId);
-        router.push('/admin/users');
-      } catch (err: unknown) {
-        const error = err as Error;
-        setError(error?.message || 'Erreur lors de la suppression');
+    setDialogConfig({
+      title: 'Supprimer l\'utilisateur',
+      message: 'Êtes-vous SÛR de vouloir supprimer cet utilisateur ?',
+      description: 'Cette action est irréversible.',
+      isDangerous: true,
+      onConfirm: async () => {
+        try {
+          await deleteUser(userId);
+          router.push('/admin/users');
+        } catch (err: unknown) {
+          const error = err as Error;
+          setError(error?.message || 'Erreur lors de la suppression');
+          setDialogOpen(false);
+        }
       }
-    }
+    });
+    setDialogOpen(true);
   };
 
   if (loading) {
@@ -147,7 +199,21 @@ export default function UserDetailPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <>
+      {dialogConfig && (
+        <ConfirmDialog
+          isOpen={dialogOpen}
+          title={dialogConfig.title}
+          message={dialogConfig.message}
+          description={dialogConfig.description}
+          isDangerous={dialogConfig.isDangerous}
+          confirmText="Confirmer"
+          cancelText="Annuler"
+          onConfirm={dialogConfig.onConfirm}
+          onCancel={() => setDialogOpen(false)}
+        />
+      )}
+      <div className="space-y-6">
       {/* HEADER */}
       <div className="flex items-center justify-between">
         <div>
@@ -161,7 +227,7 @@ export default function UserDetailPage() {
           {user.active ? (
             <button
               onClick={handleDeactivate}
-              className="px-4 py-2 bg-orange-600 text-white font-medium rounded-lg hover:bg-orange-700 transition-colors"
+              className="px-4 py-2 bg-red-600 text-white font-medium rounded-lg hover:bg-red-700 transition-colors"
             >
               Désactiver
             </button>
@@ -426,5 +492,6 @@ export default function UserDetailPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useState, SyntheticEvent } from 'react';
 import { UserData, CreateUserRequest } from '@/src/types/user';
-import { X } from 'lucide-react';
+import { X, AlertCircle } from 'lucide-react';
 
 interface UserFormProps {
   readonly user?: UserData | null;
@@ -10,9 +10,12 @@ interface UserFormProps {
   readonly onCancel: () => void;
 }
 
+type FieldErrors = Record<string, string>;
+
 export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formData, setFormData] = useState<CreateUserRequest>({
     username: user?.username || '',
     email: user?.email || '',
@@ -33,11 +36,20 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
       ...prev,
       [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value,
     }));
+    // Effacer l'erreur du champ quand l'utilisateur change la valeur
+    if (fieldErrors[name]) {
+      setFieldErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[name];
+        return newErrors;
+      });
+    }
   };
 
   const handleSubmit = async (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError('');
+    setFieldErrors({});
     setLoading(true);
 
     try {
@@ -49,15 +61,29 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
       await onSubmit(formData);
     } catch (err: unknown) {
       const error = err as Error;
-      setError(error?.message || 'Erreur lors de la sauvegarde');
+      const errorMessage = error?.message || 'Erreur lors de la sauvegarde';
+      
+      // Essayer de parser les erreurs de validation par champ
+      try {
+        const errorData = JSON.parse(errorMessage);
+        if (errorData && typeof errorData === 'object') {
+          // Si c'est un objet d'erreurs de champs
+          setFieldErrors(errorData);
+        } else {
+          setError(errorMessage);
+        }
+      } catch {
+        // Si ce n'est pas du JSON, afficher comme erreur générale
+        setError(errorMessage);
+      }
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 flex items-center justify-center z-50 pointer-events-none p-4">
+      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto pointer-events-auto">
         
         <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
           <h2 className="text-xl font-bold text-gray-900">
@@ -73,8 +99,9 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
 
         <form onSubmit={handleSubmit} className="p-6">
           {error && (
-            <div className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
-              {error}
+            <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+              <p className="text-red-700">{error}</p>
             </div>
           )}
 
@@ -83,7 +110,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="username" className="block text-sm font-semibold text-gray-900 mb-2">
-                  Username *
+                  Username * {fieldErrors.username && <span className="text-red-600">✗</span>}
                 </label>
                 <input
                   type="text"
@@ -95,14 +122,21 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
                   placeholder="johndoe"
                   maxLength={60}
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent disabled:bg-gray-50 disabled:text-gray-500 bg-white"
-                  style={{ '--tw-ring-color': '#1e3a8a' } as React.CSSProperties}
+                  className={`w-full px-4 py-2 border rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent disabled:bg-gray-50 disabled:text-gray-500 bg-white ${
+                    fieldErrors.username ? 'border-red-500 focus:ring-red-600' : 'border-gray-300 focus:ring-blue-600'
+                  }`}
+                  style={{ '--tw-ring-color': fieldErrors.username ? '#dc2626' : '#1e3a8a' } as React.CSSProperties}
                 />
+                {fieldErrors.username && (
+                  <p className="text-red-600 text-sm mt-1 flex items-center gap-1">
+                    <AlertCircle size={14} /> {fieldErrors.username}
+                  </p>
+                )}
               </div>
 
               <div>
                 <label htmlFor="email" className="block text-sm font-semibold text-gray-900 mb-2">
-                  Email *
+                  Email * {fieldErrors.email && <span className="text-red-600">✗</span>}
                 </label>
                 <input
                   type="email"
@@ -113,9 +147,16 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
                   disabled={!!user}
                   placeholder="john@example.com"
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent disabled:bg-gray-50 disabled:text-gray-500 bg-white"
-                  style={{ '--tw-ring-color': '#1e3a8a' } as React.CSSProperties}
+                  className={`w-full px-4 py-2 border rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent disabled:bg-gray-50 disabled:text-gray-500 bg-white ${
+                    fieldErrors.email ? 'border-red-500 focus:ring-red-600' : 'border-gray-300 focus:ring-blue-600'
+                  }`}
+                  style={{ '--tw-ring-color': fieldErrors.email ? '#dc2626' : '#1e3a8a' } as React.CSSProperties}
                 />
+                {fieldErrors.email && (
+                  <p className="text-red-600 text-sm mt-1 flex items-center gap-1">
+                    <AlertCircle size={14} /> {fieldErrors.email}
+                  </p>
+                )}
               </div>
             </div>
 

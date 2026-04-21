@@ -1,35 +1,37 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useMemo, useEffect } from 'react';
 
 interface SidebarContextType {
   isCollapsed: boolean;
   setIsCollapsed: (collapsed: boolean) => void;
+  isHydrated: boolean;
 }
 
 const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
 
-export function SidebarProvider({ children }: { children: React.ReactNode }) {
+export function SidebarProvider({ children }: { readonly children: React.ReactNode }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
+    // Load from localStorage after hydration
     const saved = localStorage.getItem('sidebar-collapsed');
     if (saved) {
       setIsCollapsed(JSON.parse(saved));
     }
-    setIsMounted(true);
+    setIsHydrated(true);
   }, []);
 
   const handleSetCollapsed = (collapsed: boolean) => {
     setIsCollapsed(collapsed);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('sidebar-collapsed', JSON.stringify(collapsed));
-    }
+    localStorage.setItem('sidebar-collapsed', JSON.stringify(collapsed));
   };
 
+  const value = useMemo(() => ({ isCollapsed, setIsCollapsed: handleSetCollapsed, isHydrated }), [isCollapsed, isHydrated]);
+
   return (
-    <SidebarContext.Provider value={{ isCollapsed, setIsCollapsed: handleSetCollapsed }}>
+    <SidebarContext.Provider value={value}>
       {children}
     </SidebarContext.Provider>
   );

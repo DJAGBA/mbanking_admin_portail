@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { getUsers, createUser, updateUser, deleteUser, activateUser, deactivateUser, resetPassword, revokeTokens } from '@/services/users.service';
-import type { UserData, CreateUserRequest, UpdateUserRequest, ListUsersResponse } from '@/src/types/user';
+import type { UserData, CreateUserRequest, UpdateUserRequest } from '@/src/types/user';
 
 export const useUsers = () => {
   const [users, setUsers] = useState<UserData[]>([]);
@@ -16,8 +16,8 @@ export const useUsers = () => {
     setError(null);
     try {
       const response = await getUsers(page, limit, search, isActive);
-      setUsers(response.data);
-      setPagination(response.pagination);
+      setUsers(response.data.items);
+      setPagination({ page: response.data.pagination.page, limit: response.data.pagination.limit, total: response.data.pagination.total, pages: response.data.pagination.totalPages });
     } catch (err: unknown) {
       const error = err as Error;
       setError(error?.message || 'Erreur lors de la récupération des utilisateurs');

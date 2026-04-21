@@ -57,7 +57,7 @@ const MenuItemButton = ({ item, active, isExpanded, isCollapsed, onToggle }: Men
           e.currentTarget.style.backgroundColor = 'transparent';
         }
       }}
-      title={isCollapsed ? item.label : ''}
+      title={isCollapsed && typeof window !== 'undefined' ? item.label : ''}
     >
       <Icon size={20} />
       {!isCollapsed && (
@@ -91,7 +91,7 @@ const MenuItemLink = ({ item, active, isCollapsed }: MenuItemLinkProps) => {
           e.currentTarget.style.backgroundColor = 'transparent';
         }
       }}
-      title={isCollapsed ? item.label : ''}
+      title={isCollapsed && typeof window !== 'undefined' ? item.label : ''}
     >
       <Icon size={20} />
       {!isCollapsed && <span className="overflow-hidden transition-opacity duration-200">{item.label}</span>}
@@ -150,7 +150,7 @@ const Submenu = ({ item, isExpanded, isActive, isCollapsed }: SubmenuProps) => {
 export default function Sidebar() {
   const pathname = usePathname();
   const [expandedMenu, setExpandedMenu] = useState<string | null>(null);
-  const { isCollapsed } = useSidebar();
+  const { isCollapsed, isHydrated } = useSidebar();
 
   // Menu items with French translations
   const menuItems: MenuItem[] = [
@@ -211,7 +211,7 @@ export default function Sidebar() {
   return (
     <aside
       className={`border-r flex flex-col h-full fixed left-0 top-0 z-50 transition-all duration-300 ease-in-out ${
-        isCollapsed ? 'w-20' : 'w-64'
+        isHydrated && isCollapsed ? 'w-20' : 'w-64'
       }`}
       style={{ backgroundColor: '#FAE251', borderColor: '#E6D941' }}
     >
@@ -232,6 +232,8 @@ export default function Sidebar() {
           const active = isActive(item.href);
           const hasSubmenu = item.submenu && item.submenu.length > 0;
           const isExpanded = expandedMenu === item.label;
+          // Use isCollapsed only after hydration
+          const displayCollapsed = isHydrated ? isCollapsed : false;
 
           return (
             <div key={item.label}>
@@ -240,18 +242,18 @@ export default function Sidebar() {
                   item={item}
                   active={active}
                   isExpanded={isExpanded}
-                  isCollapsed={isCollapsed}
+                  isCollapsed={displayCollapsed}
                   onToggle={() => {
-                    if (!isCollapsed) {
+                    if (!displayCollapsed) {
                       toggleSubmenu(item.label);
                     }
                   }}
                 />
               ) : (
-                <MenuItemLink item={item} active={active} isCollapsed={isCollapsed} />
+                <MenuItemLink item={item} active={active} isCollapsed={displayCollapsed} />
               )}
 
-              <Submenu item={item} isExpanded={isExpanded} isActive={isActive} isCollapsed={isCollapsed} />
+              <Submenu item={item} isExpanded={isExpanded} isActive={isActive} isCollapsed={displayCollapsed} />
             </div>
           );
         })}

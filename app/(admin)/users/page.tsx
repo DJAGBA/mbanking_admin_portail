@@ -17,6 +17,7 @@ import { UserFilters } from './components/userFilters';
 import { UserForm } from './components/userForm';
 import { Pagination } from '@/components/ui/pagination';
 import { Plus, RotateCw, AlertCircle, X } from 'lucide-react';
+import { ConfirmDialog } from '@/components/ui/confirmDialog';
 
 export default function UsersPage() {
   const [users, setUsers] = useState<UserData[]>([]);
@@ -30,6 +31,14 @@ export default function UsersPage() {
   const [active, setActive] = useState<boolean | undefined>(undefined);
   const [showForm, setShowForm] = useState(false);
   const [editingUser, setEditingUser] = useState<UserData | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogConfig, setDialogConfig] = useState<{
+    title: string;
+    message: string;
+    description?: string;
+    isDangerous?: boolean;
+    onConfirm: () => void;
+  } | null>(null);
 
   const fetchUsers = useCallback(async () => {
     setLoading(true);
@@ -98,65 +107,121 @@ export default function UsersPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?')) {
-      try {
-        await deleteUser(id);
-        await fetchUsers();
-      } catch (err: unknown) {
-        const error = err as Error;
-        setError(error?.message || 'Erreur lors de la suppression');
+    setDialogConfig({
+      title: 'Supprimer l\'utilisateur',
+      message: 'Êtes-vous sûr de vouloir supprimer cet utilisateur ?',
+      isDangerous: true,
+      onConfirm: async () => {
+        try {
+          await deleteUser(id);
+          await fetchUsers();
+          setDialogOpen(false);
+        } catch (err: unknown) {
+          const error = err as Error;
+          setError(error?.message || 'Erreur lors de la suppression');
+          setDialogOpen(false);
+        }
       }
-    }
+    });
+    setDialogOpen(true);
   };
 
   const handleActivate = async (id: string) => {
-    try {
-      await activateUser(id);
-      await fetchUsers();
-    } catch (err: unknown) {
-      const error = err as Error;
-      setError(error?.message || 'Erreur lors de l\'activation');
-    }
+    setDialogConfig({
+      title: 'Activer l\'utilisateur',
+      message: 'Êtes-vous sûr de vouloir activer cet utilisateur ?',
+      onConfirm: async () => {
+        try {
+          await activateUser(id);
+          await fetchUsers();
+          setDialogOpen(false);
+        } catch (err: unknown) {
+          const error = err as Error;
+          setError(error?.message || 'Erreur lors de l\'activation');
+          setDialogOpen(false);
+        }
+      }
+    });
+    setDialogOpen(true);
   };
 
   const handleDeactivate = async (id: string) => {
-    if (confirm('Êtes-vous sûr de désactiver cet utilisateur ?')) {
-      try {
-        await deactivateUser(id);
-        await fetchUsers();
-      } catch (err: unknown) {
-        const error = err as Error;
-        setError(error?.message || 'Erreur lors de la désactivation');
+    setDialogConfig({
+      title: 'Désactiver l\'utilisateur',
+      message: 'Êtes-vous sûr de désactiver cet utilisateur ?',
+      isDangerous: true,
+      onConfirm: async () => {
+        try {
+          await deactivateUser(id);
+          await fetchUsers();
+          setDialogOpen(false);
+        } catch (err: unknown) {
+          const error = err as Error;
+          setError(error?.message || 'Erreur lors de la désactivation');
+          setDialogOpen(false);
+        }
       }
-    }
+    });
+    setDialogOpen(true);
   };
 
   const handleResetPassword = async (id: string) => {
-    if (confirm('Un nouvel email sera envoyé à l\'utilisateur. Continuer ?')) {
-      try {
-        await resetPassword(id);
-        alert('Password réinitialisé et email envoyé !');
-      } catch (err: unknown) {
-        const error = err as Error;
-        setError(error?.message || 'Erreur lors de la réinitialisation');
+    setDialogConfig({
+      title: 'Réinitialiser le mot de passe',
+      message: 'Un nouvel email sera envoyé à l\'utilisateur.',
+      description: 'Voulez-vous continuer ?',
+      onConfirm: async () => {
+        try {
+          await resetPassword(id);
+          alert('Password réinitialisé et email envoyé !');
+          setDialogOpen(false);
+        } catch (err: unknown) {
+          const error = err as Error;
+          setError(error?.message || 'Erreur lors de la réinitialisation');
+          setDialogOpen(false);
+        }
       }
-    }
+    });
+    setDialogOpen(true);
   };
 
   const handleRevokeToken = async (id: string) => {
-    if (confirm('L\'utilisateur devra se reconnecter. Continuer ?')) {
-      try {
-        await revokeTokens(id);
-        await fetchUsers();
-      } catch (err: unknown) {
-        const error = err as Error;
-        setError(error?.message || 'Erreur lors de la révocation');
+    setDialogConfig({
+      title: 'Révoquer les tokens',
+      message: 'L\'utilisateur devra se reconnecter.',
+      description: 'Voulez-vous continuer ?',
+      isDangerous: true,
+      onConfirm: async () => {
+        try {
+          await revokeTokens(id);
+          await fetchUsers();
+          setDialogOpen(false);
+        } catch (err: unknown) {
+          const error = err as Error;
+          setError(error?.message || 'Erreur lors de la révocation');
+          setDialogOpen(false);
+        }
       }
-    }
+    });
+    setDialogOpen(true);
   };
 
   return (
-    <div className="space-y-6">
+    <>
+      {dialogConfig && (
+        <ConfirmDialog
+          isOpen={dialogOpen}
+          title={dialogConfig.title}
+          message={dialogConfig.message}
+          description={dialogConfig.description}
+          isDangerous={dialogConfig.isDangerous}
+          confirmText="Confirmer"
+          cancelText="Annuler"
+          onConfirm={dialogConfig.onConfirm}
+          onCancel={() => setDialogOpen(false)}
+        />
+      )}
+      <div className="space-y-6">
       
       {/* PAGE HEADER */}
       <div>
@@ -261,6 +326,7 @@ export default function UsersPage() {
         {renderContent()}
       </div>
     </div>
+    </>
   );
 
   function renderContent() {

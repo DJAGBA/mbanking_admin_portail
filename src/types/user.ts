@@ -75,9 +75,11 @@ export interface ListUsersData {
 export interface ListUsersResponse {
   status: ApiStatus;
   data: ListUsersData;
+  errors?: Record<string, string>;
 }
 
 export interface GetUserResponse {
   status: ApiStatus;
   data: UserData;
+  errors?: Record<string, string>;
 }

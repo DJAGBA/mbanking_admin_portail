@@ -2,7 +2,11 @@ import Cookies from 'js-cookie'
 
 interface TokenPayload {
   exp?: number
-  [key: string]: any
+  iat?: number
+  sub?: string
+  aud?: string | string[]
+  iss?: string
+  [key: string]: string | number | string[] | undefined
 }
 
 const decodeToken = (token: string): TokenPayload | null => {
