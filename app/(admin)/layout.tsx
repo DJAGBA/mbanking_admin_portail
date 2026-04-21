@@ -4,6 +4,7 @@ import Sidebar from '@/components/ui/sidebar';
 import Navbar from '@/components/ui/navbar';
 import { SidebarProvider, useSidebar } from '@/lib/sidebar-context';
 
+// This component wraps the entire dashboard layout, including the sidebar and navbar
 function DashboardContent({
   children,
 }: Readonly<{
@@ -11,6 +12,7 @@ function DashboardContent({
 }>) {
   const { isCollapsed } = useSidebar();
 
+  // We use a flex layout to position the sidebar and main content side by side
   return (
     <div className="flex h-screen">
       <Sidebar />
@@ -25,7 +27,7 @@ function DashboardContent({
     </div>
   );
 }
-
+// This layout will be used for all routes under /admin
 export default function DashboardLayout({
   children,
 }: Readonly<{

@@ -27,7 +27,7 @@ export function UserTable({
       <thead>
         <tr className="border-b border-gray-200 bg-gray-50">
           <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-            Username
+            Utilisateur 
           </th>
           <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
             Email
@@ -99,7 +99,7 @@ export function UserTable({
                 <button
                   onClick={() => onResetPassword?.(user.id)}
                   className="p-2 hover:bg-purple-50 text-purple-600 rounded-lg transition-colors"
-                  title="Réinitialiser le password"
+                  title="Réinitialiser le mot de passe"
                 >
                   <RotateCcw className="w-4 h-4" />
                 </button>

@@ -110,7 +110,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="username" className="block text-sm font-semibold text-gray-900 mb-2">
-                  Username * {fieldErrors.username && <span className="text-red-600">✗</span>}
+                  Username <span className="text-red-600">*</span> {fieldErrors.username && <span className="text-red-600">✗</span>}
                 </label>
                 <input
                   type="text"
@@ -136,7 +136,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
 
               <div>
                 <label htmlFor="email" className="block text-sm font-semibold text-gray-900 mb-2">
-                  Email * {fieldErrors.email && <span className="text-red-600">✗</span>}
+                  Email <span className="text-red-600">*</span> {fieldErrors.email && <span className="text-red-600">✗</span>}
                 </label>
                 <input
                   type="email"
@@ -187,7 +187,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
                   name="version"
                   value={formData.version}
                   onChange={handleChange}
-                  placeholder="1.0.0"
+                  placeholder="v1"
                   maxLength={5}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent bg-white"
                   style={{ '--tw-ring-color': '#1e3a8a' } as React.CSSProperties}
@@ -198,7 +198,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="operation" className="block text-sm font-semibold text-gray-900 mb-2">
-                  Type d&apos;opération
+                  Opération
                 </label>
                 <input
                   type="text"
@@ -206,7 +206,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
                   name="operation"
                   value={formData.operation}
                   onChange={handleChange}
-                  placeholder="TRANSFER"
+                  placeholder="Opération"
                   maxLength={25}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent bg-white"
                   style={{ '--tw-ring-color': '#1e3a8a' } as React.CSSProperties}
