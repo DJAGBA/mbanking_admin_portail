@@ -22,120 +22,122 @@ interface MenuItem {
   submenu?: MenuItem[];
 }
 
-interface MenuItemButtonProps {
-  readonly item: MenuItem;
-  readonly active: boolean;
-  readonly isExpanded: boolean;
-  readonly isCollapsed: boolean;
-  readonly onToggle: () => void;
-}
+const menuItems: MenuItem[] = [
+  { label: 'Tableau de bord', href: '/dashboard', icon: LayoutDashboard },
+  { label: 'Utilisateurs', href: '/users', icon: Users },
+  { label: 'Plans tarifaires', href: '/plans', icon: DollarSign },
+  {
+    label: 'Limites de taux',
+    href: '/rate-limits',
+    icon: Zap,
+    submenu: [
+      { label: 'Par Plans', href: '/rate-limits/plans', icon: DollarSign },
+      { label: 'Par URLs', href: '/rate-limits/urls', icon: Zap },
+    ],
+  },
+  { label: 'Banques partenaires', href: '/banks', icon: Building2 },
+  { label: 'Tokens & Révocation', href: '/tokens', icon: Key },
+];
 
-interface MenuItemLinkProps {
-  readonly item: MenuItem;
-  readonly active: boolean;
-  readonly isCollapsed: boolean;
-}
+// ========== SOUS-COMPOSANTS ==========
 
-const MenuItemButton = ({ item, active, isExpanded, isCollapsed, onToggle }: MenuItemButtonProps) => {
+function MenuItemButton({
+  item,
+  active,
+  isExpanded,
+  isCollapsed,
+  onToggle,
+}: {
+  item: MenuItem;
+  active: boolean;
+  isExpanded: boolean;
+  isCollapsed: boolean;
+  onToggle: () => void;
+}) {
   const Icon = item.icon;
-  const bgColor = isExpanded || active ? '#1e3a8a' : 'transparent';
 
   return (
     <button
       onClick={onToggle}
+      title={isCollapsed ? item.label : undefined}
       className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
-        isExpanded || active ? 'text-white font-semibold' : 'text-blue-900 hover:text-white'
+        isExpanded || active
+          ? 'bg-blue-900 text-white font-semibold'
+          : 'text-blue-900 hover:bg-blue-900 hover:text-white'
       }`}
-      style={{ backgroundColor: bgColor }}
-      onMouseEnter={(e) => {
-        if (!isExpanded && !active) {
-          e.currentTarget.style.backgroundColor = '#1e3a8a';
-        }
-      }}
-      onMouseLeave={(e) => {
-        if (!isExpanded && !active) {
-          e.currentTarget.style.backgroundColor = 'transparent';
-        }
-      }}
-      title={isCollapsed && typeof window !== 'undefined' ? item.label : ''}
     >
       <Icon size={20} />
       {!isCollapsed && (
         <>
-          <span className="flex-1 text-left overflow-hidden transition-opacity duration-200">{item.label}</span>
-          <ChevronDown size={18} className={`shrink-0 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
+          <span className="flex-1 text-left overflow-hidden">{item.label}</span>
+          <ChevronDown
+            size={18}
+            className={`shrink-0 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}
+          />
         </>
       )}
     </button>
   );
-};
+}
 
-const MenuItemLink = ({ item, active, isCollapsed }: MenuItemLinkProps) => {
+function MenuItemLink({
+  item,
+  active,
+  isCollapsed,
+}: {
+  item: MenuItem;
+  active: boolean;
+  isCollapsed: boolean;
+}) {
   const Icon = item.icon;
-  const bgColor = active ? '#1e3a8a' : 'transparent';
 
   return (
     <Link
       href={item.href}
+      title={isCollapsed ? item.label : undefined}
       className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
-        active ? 'text-white font-semibold' : 'text-blue-900 hover:text-white'
+        active
+          ? 'bg-blue-900 text-white font-semibold'
+          : 'text-blue-900 hover:bg-blue-900 hover:text-white'
       }`}
-      style={{ backgroundColor: bgColor }}
-      onMouseEnter={(e) => {
-        if (!active) {
-          e.currentTarget.style.backgroundColor = '#1e3a8a';
-        }
-      }}
-      onMouseLeave={(e) => {
-        if (!active) {
-          e.currentTarget.style.backgroundColor = 'transparent';
-        }
-      }}
-      title={isCollapsed && typeof window !== 'undefined' ? item.label : ''}
     >
       <Icon size={20} />
-      {!isCollapsed && <span className="overflow-hidden transition-opacity duration-200">{item.label}</span>}
+      {!isCollapsed && <span>{item.label}</span>}
     </Link>
   );
-};
-
-interface SubmenuProps {
-  readonly item: MenuItem;
-  readonly isExpanded: boolean;
-  readonly isActive: (href: string) => boolean;
-  readonly isCollapsed: boolean;
 }
 
-const Submenu = ({ item, isExpanded, isActive, isCollapsed }: SubmenuProps) => {
-  if (!isExpanded || isCollapsed || !item.submenu) {
-    return null;
-  }
+function SubmenuItem({
+  item,
+  isExpanded,
+  pathname,
+  isCollapsed,
+}: {
+  item: MenuItem;
+  isExpanded: boolean;
+  pathname: string;
+  isCollapsed: boolean;
+}) {
+  if (!isExpanded || isCollapsed || !item.submenu) return null;
+
+  const isSubActive = (href: string) =>
+    pathname === href || pathname.startsWith(href + '/');
 
   return (
-    <ul className="mt-2 ml-6 space-y-1 border-l-2 pl-3" style={{ borderColor: '#1e3a8a' }}>
+    <ul className="mt-2 ml-6 space-y-1 border-l-2 border-blue-900 pl-3">
       {item.submenu.map((subitem) => {
         const SubIcon = subitem.icon;
-        const subActive = isActive(subitem.href);
-        const bgColor = subActive ? '#1e3a8a' : 'transparent';
+        const subActive = isSubActive(subitem.href);
 
         return (
           <li key={subitem.label}>
             <Link
               href={subitem.href}
-              className={`flex items-center gap-3 px-4 py-2 rounded-lg text-sm transition ${
-                subActive ? 'text-white font-semibold' : 'text-blue-900 hover:text-white'
+              className={`flex items-center gap-3 px-4 py-2 rounded-lg text-sm transition-all duration-200 ${
+                subActive
+                  ? 'bg-blue-900 text-white font-semibold'
+                  : 'text-blue-900 hover:bg-blue-900 hover:text-white'
               }`}
-              style={{ backgroundColor: bgColor }}
-              onMouseEnter={(e) => {
-                if (!subActive) {
-                  e.currentTarget.style.backgroundColor = '#1e3a8a';
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!subActive) {
-                  e.currentTarget.style.backgroundColor = 'transparent';
-                }
-              }}
             >
               <SubIcon size={16} />
               <span>{subitem.label}</span>
@@ -145,95 +147,48 @@ const Submenu = ({ item, isExpanded, isActive, isCollapsed }: SubmenuProps) => {
       })}
     </ul>
   );
-};
+}
+
+// ========== COMPOSANT PRINCIPAL ==========
 
 export default function Sidebar() {
   const pathname = usePathname();
   const [expandedMenu, setExpandedMenu] = useState<string | null>(null);
   const { isCollapsed, isHydrated } = useSidebar();
 
-  // Menu items with French translations
-  const menuItems: MenuItem[] = [
-    {
-      label: 'Tableau de bord',
-      href: '/dashboard',
-      icon: LayoutDashboard,
-    },
-    {
-      label: 'Utilisateurs',
-      href: '/users',
-      icon: Users,
-    },
-    {
-      label: 'Plans tarifaires',
-      href: '/plans',
-      icon: DollarSign,
-    },
-    {
-      label: 'Limites de taux',
-      href: '/rate-limits',
-      icon: Zap,
-      submenu: [
-        {
-          label: 'Par Plans',
-          href: '/rate-limits/plans',
-          icon: DollarSign,
-        },
-        {
-          label: 'Par URLs',
-          href: '/rate-limits/urls',
-          icon: Zap,
-        },
-      ],
-    },
-    {
-      label: 'Banques partenaires',
-      href: '/banks',
-      icon: Building2,
-    },
-    {
-      label: 'Tokens & Révocation',
-      href: '/tokens',
-      icon: Key,
-    },
-  ];
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(href + '/');
 
-  // Check if a route is active
-  const isActive = (href: string) => {
-    return pathname === href || pathname.startsWith(href + '/');
-  };
-
-  // Toggle submenu visibility
   const toggleSubmenu = (label: string) => {
-    setExpandedMenu(expandedMenu === label ? null : label);
+    setExpandedMenu((prev) => (prev === label ? null : label));
   };
+
+  const displayCollapsed = isHydrated ? isCollapsed : false;
 
   return (
     <aside
-      className={`border-r flex flex-col h-full fixed left-0 top-0 z-50 transition-all duration-300 ease-in-out ${
-        isHydrated && isCollapsed ? 'w-20' : 'w-64'
+      className={`border-r flex flex-col h-screen fixed left-0 top-0 z-50 transition-all duration-300 ease-in-out bg-[#FAE251] border-[#E6D941] ${
+        displayCollapsed ? 'w-20' : 'w-64'
       }`}
-      style={{ backgroundColor: '#FAE251', borderColor: '#E6D941' }}
     >
-      {/* Logo Section */}
-      <div className="px-6 py-8 border-b flex items-center justify-center" style={{ borderColor: '#E6D941' }}>
+      {/* Logo */}
+      <div className="px-6 py-8 border-b border-[#E6D941] flex items-center justify-center">
         <Image
           src="/YAS3.png"
           alt="YAS Bank Logo"
           width={50}
           height={50}
           className="object-contain"
+          priority
         />
       </div>
 
-      {/* Navigation Menu */}
+      {/* Navigation */}
       <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
         {menuItems.map((item) => {
           const active = isActive(item.href);
           const hasSubmenu = item.submenu && item.submenu.length > 0;
           const isExpanded = expandedMenu === item.label;
-          // Use isCollapsed only after hydration
-          const displayCollapsed = isHydrated ? isCollapsed : false;
 
           return (
             <div key={item.label}>
@@ -244,23 +199,32 @@ export default function Sidebar() {
                   isExpanded={isExpanded}
                   isCollapsed={displayCollapsed}
                   onToggle={() => {
-                    if (!displayCollapsed) {
-                      toggleSubmenu(item.label);
-                    }
+                    if (!displayCollapsed) toggleSubmenu(item.label);
                   }}
                 />
               ) : (
-                <MenuItemLink item={item} active={active} isCollapsed={displayCollapsed} />
+                <MenuItemLink
+                  item={item}
+                  active={active}
+                  isCollapsed={displayCollapsed}
+                />
               )}
 
-              <Submenu item={item} isExpanded={isExpanded} isActive={isActive} isCollapsed={displayCollapsed} />
+              <SubmenuItem
+                item={item}
+                isExpanded={isExpanded}
+                pathname={pathname}
+                isCollapsed={displayCollapsed}
+              />
             </div>
           );
         })}
       </nav>
 
       {/* Footer */}
-      <div className="px-6 py-4 border-t text-xs text-gray-600 text-center" style={{ borderColor: '#E6D941' }} />
+      <div className="px-6 py-4 border-t border-[#E6D941] text-xs text-gray-600 text-center">
+        {!displayCollapsed && '© Mbanking-admin 2026'}
+      </div>
     </aside>
   );
 }

@@ -1,18 +1,19 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { 
-  getUsers, 
-  createUser, 
-  updateUser, 
+import {
+  getUsers,
+  createUser,
+  updateUser,
   deleteUser,
   activateUser,
   deactivateUser,
   resetPassword,
-  revokeTokens 
+  revokeTokens
 } from '@/services/users.service';
 import { UserData, CreateUserRequest, UpdateUserRequest } from '@/src/types/user';
 import { UserTable } from './components/userTable';
+import UserDetailModal from './components/UserDetailModal';
 import { UserFilters } from './components/userFilters';
 import { UserForm } from './components/userForm';
 import { Pagination } from '@/components/ui/pagination';
@@ -20,7 +21,10 @@ import { Plus, RotateCw, AlertCircle, X } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/confirmDialog';
 
 export default function UsersPage() {
+
+  // ========== ÉTATS ==========
   const [users, setUsers] = useState<UserData[]>([]);
+  const [selectedUser, setSelectedUser] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [page, setPage] = useState(1);
@@ -40,6 +44,7 @@ export default function UsersPage() {
     onConfirm: () => void;
   } | null>(null);
 
+  // ========== FETCH USERS ==========
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -62,32 +67,25 @@ export default function UsersPage() {
     fetchUsers();
   }, [fetchUsers]);
 
+  // ========== HANDLERS ==========
   const handleCreate = async (data: CreateUserRequest) => {
     try {
       const newUser = await createUser(data);
-      console.log('New user created:', newUser, 'MOCK:', process.env.NEXT_PUBLIC_USE_MOCK);
       setShowForm(false);
-      
-      // En mode mock, ajouter le nouvel utilisateur à la liste localement
-      // (Postman retourne toujours les mêmes 2 users)
       if (process.env.NEXT_PUBLIC_USE_MOCK === 'true' && newUser) {
-        console.log('Ajout du user à la liste en mode mock');
         const userWithDefaults: UserData = {
           ...newUser,
-          id: `temp_${Date.now()}`, // ID unique pour éviter les doublons en mock
+          id: `temp_${Date.now()}`,
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         };
         setUsers(prev => [userWithDefaults, ...prev]);
         setTotal(prev => prev + 1);
       } else {
-        console.log('Refetch en mode production');
-        // En production, refetcher la liste
         await fetchUsers();
       }
     } catch (err: unknown) {
       const error = err as Error;
-      console.error('Erreur création:', error);
       setError(error?.message || 'Erreur lors de la création');
     }
   };
@@ -107,233 +105,161 @@ export default function UsersPage() {
   };
 
   const handleDelete = async (id: string) => {
-    setDialogConfig({
-      title: 'Supprimer l\'utilisateur',
-      message: 'Êtes-vous sûr de vouloir supprimer cet utilisateur ?',
-      isDangerous: true,
-      onConfirm: async () => {
-        try {
-          await deleteUser(id);
-          await fetchUsers();
-          setDialogOpen(false);
-        } catch (err: unknown) {
-          const error = err as Error;
-          setError(error?.message || 'Erreur lors de la suppression');
-          setDialogOpen(false);
-        }
-      }
-    });
-    setDialogOpen(true);
-  };
+  setDialogConfig({
+    title: "Supprimer l'utilisateur",
+    message: "Êtes-vous sûr de vouloir supprimer cet utilisateur ?",
+    isDangerous: true,
+    onConfirm: async () => {
+      try {
+        const result = await deleteUser(id);
 
-  const handleActivate = async (id: string) => {
-    setDialogConfig({
-      title: 'Activer l\'utilisateur',
-      message: 'Êtes-vous sûr de vouloir activer cet utilisateur ?',
-      onConfirm: async () => {
-        try {
-          await activateUser(id);
-          await fetchUsers();
-          setDialogOpen(false);
-        } catch (err: unknown) {
-          const error = err as Error;
-          setError(error?.message || 'Erreur lors de l\'activation');
-          setDialogOpen(false);
-        }
-      }
-    });
-    setDialogOpen(true);
-  };
+        setDialogConfig({
+          title: result.status.code === 200 ? "Succès" : "Erreur",
+          message: result.status.description, 
+          description: "",
+          onConfirm: () => setDialogOpen(false),
+        });
 
-  const handleDeactivate = async (id: string) => {
-    setDialogConfig({
-      title: 'Désactiver l\'utilisateur',
-      message: 'Êtes-vous sûr de désactiver cet utilisateur ?',
-      isDangerous: true,
-      onConfirm: async () => {
-        try {
-          await deactivateUser(id);
-          await fetchUsers();
-          setDialogOpen(false);
-        } catch (err: unknown) {
-          const error = err as Error;
-          setError(error?.message || 'Erreur lors de la désactivation');
-          setDialogOpen(false);
-        }
+        setDialogOpen(true); 
+        await fetchUsers(); 
+      } catch (err: unknown) {
+        const error = err as Error;
+        setDialogConfig({
+          title: "Erreur",
+          message: error?.message || "Erreur lors de la suppression",
+          description: "",
+          onConfirm: () => setDialogOpen(false),
+        });
+        setDialogOpen(true);
       }
-    });
-    setDialogOpen(true);
-  };
+    },
+  });
+  setDialogOpen(true);
+};
+
+const handleActivate = async (id: string) => {
+  setDialogConfig({
+    title: "Activer l'utilisateur",
+    message: "Êtes-vous sûr de vouloir activer cet utilisateur ?",
+    onConfirm: async () => {
+      try {
+        const updatedUser = await activateUser(id); // mock renvoie active: true
+        setUsers((prev) =>
+          prev.map((u) => (u.id === updatedUser.id ? updatedUser : u))
+        );
+        setDialogOpen(false);
+      } catch (err: unknown) {
+        const error = err as Error;
+        setError(error?.message || "Erreur lors de l'activation");
+        setDialogOpen(false);
+      }
+    },
+  });
+  setDialogOpen(true);
+};
+
+
+ const handleDeactivate = async (id: string) => {
+  setDialogConfig({
+    title: "Désactiver l'utilisateur",
+    message: "Êtes-vous sûr de désactiver cet utilisateur ?",
+    isDangerous: true,
+    onConfirm: async () => {
+      try {
+        const updatedUser = await deactivateUser(id); // mock renvoie active: false
+        setUsers((prev) =>
+          prev.map((u) => (u.id === updatedUser.id ? updatedUser : u))
+        );
+        setDialogOpen(false);
+      } catch (err: unknown) {
+        const error = err as Error;
+        setError(error?.message || "Erreur lors de la désactivation");
+        setDialogOpen(false);
+      }
+    },
+  });
+  setDialogOpen(true);
+};
 
   const handleResetPassword = async (id: string) => {
+  setDialogConfig({
+    title: 'Réinitialiser le mot de passe',
+    message: "Un nouvel email sera envoyé à l'utilisateur.",
+    description: 'Voulez-vous continuer ?',
+    onConfirm: async () => {
+  try {
+    const result = await resetPassword(id);
+
+    const description = result?.status?.description || "Réponse invalide";
     setDialogConfig({
-      title: 'Réinitialiser le mot de passe',
-      message: 'Un nouvel email sera envoyé à l\'utilisateur.',
-      description: 'Voulez-vous continuer ?',
-      onConfirm: async () => {
-        try {
-          await resetPassword(id);
-          alert('Password réinitialisé et email envoyé !');
-          setDialogOpen(false);
-        } catch (err: unknown) {
-          const error = err as Error;
-          setError(error?.message || 'Erreur lors de la réinitialisation');
-          setDialogOpen(false);
-        }
-      }
+      title: 'Succès',
+      message: description,
+      description: '',
+      onConfirm: () => setDialogOpen(false),
+    });
+
+    setDialogOpen(true);
+  } catch (err: unknown) {
+    const error = err as Error;
+    setDialogConfig({
+      title: 'Erreur',
+      message: error?.message || 'Erreur lors de la réinitialisation',
+      description: '',
+      onConfirm: () => setDialogOpen(false),
     });
     setDialogOpen(true);
-  };
+  }
+}
+  });
+  setDialogOpen(true);
+};
+
 
   const handleRevokeToken = async (id: string) => {
-    setDialogConfig({
-      title: 'Révoquer les tokens',
-      message: 'L\'utilisateur devra se reconnecter.',
-      description: 'Voulez-vous continuer ?',
-      isDangerous: true,
-      onConfirm: async () => {
-        try {
-          await revokeTokens(id);
-          await fetchUsers();
-          setDialogOpen(false);
-        } catch (err: unknown) {
-          const error = err as Error;
-          setError(error?.message || 'Erreur lors de la révocation');
-          setDialogOpen(false);
-        }
+  setDialogConfig({
+    title: "Révoquer les tokens",
+    message: "L'utilisateur devra se reconnecter.",
+    description: "Voulez-vous continuer ?",
+    isDangerous: true,
+    onConfirm: async () => {
+      try {
+        const result = await revokeTokens(id);
+
+        setDialogConfig({
+          title: result.status.code === 200 ? "Succès" : "Erreur",
+          message: result.status.description,
+          description: "",
+          onConfirm: () => setDialogOpen(false),
+        });
+
+        setDialogOpen(true); // réouvre le modal avec le message de résultat
+        await fetchUsers();  // refresh la liste
+      } catch (err: unknown) {
+        const error = err as Error;
+        setDialogConfig({
+          title: "Erreur",
+          message: error?.message || "Erreur lors de la révocation",
+          description: "",
+          onConfirm: () => setDialogOpen(false),
+        });
+        setDialogOpen(true);
       }
-    });
-    setDialogOpen(true);
-  };
+    },
+  });
+  setDialogOpen(true);
+};
 
-  return (
-    <>
-      {dialogConfig && (
-        <ConfirmDialog
-          isOpen={dialogOpen}
-          title={dialogConfig.title}
-          message={dialogConfig.message}
-          description={dialogConfig.description}
-          isDangerous={dialogConfig.isDangerous}
-          confirmText="Confirmer"
-          cancelText="Annuler"
-          onConfirm={dialogConfig.onConfirm}
-          onCancel={() => setDialogOpen(false)}
-        />
-      )}
-      <div className="space-y-6">
-      
-      {/* PAGE HEADER */}
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Utilisateurs</h1>
-        <p className="text-gray-600">Gestion des comptes utilisateurs de la plateforme</p>
-      </div>
 
-      {/* ERROR ALERT */}
-      {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-4">
-          <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-          <div className="flex-1">
-            <p className="text-red-800 font-medium">{error}</p>
-          </div>
-          <button
-            onClick={() => setError('')}
-            className="text-red-600 hover:text-red-800 shrink-0"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-      )}
-
-      {/* FORM MODAL */}
-      {showForm && (
-        <UserForm
-          user={editingUser}
-          onSubmit={async (formData) => {
-            if (editingUser) {
-              await handleUpdate(formData as UpdateUserRequest);
-            } else {
-              await handleCreate(formData);
-            }
-          }}
-          onCancel={() => {
-            setShowForm(false);
-            setEditingUser(null);
-          }}
-        />
-      )}
-
-      {/* TOOLBAR */}
-      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-        <div className="flex-1 min-w-0">
-          <input
-            type="text"
-            placeholder="Rechercher..."
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent transition-all bg-white"
-            style={{ '--tw-ring-color': '#1e3a8a' } as React.CSSProperties}
-          />
-        </div>
-        
-        <div className="flex gap-3 shrink-0">
-          <button
-            onClick={() => fetchUsers()}
-            disabled={loading}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-gray-600 text-white font-medium rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
-          >
-            <RotateCw className="w-4 h-4" />
-            Actualiser
-          </button>
-          
-          <button
-            onClick={() => {
-              setEditingUser(null);
-              setShowForm(true);
-            }}
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-white font-medium rounded-lg transition-colors whitespace-nowrap"
-            style={{ backgroundColor: '#1e3a8a' }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1e27a7'}
-            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#1e3a8a'}
-          >
-            <Plus className="w-4 h-4" />
-            Créer un utilisateur
-          </button>
-        </div>
-      </div>
-
-      {/* FILTERS */}
-      <div>
-        <UserFilters
-          search={search}
-          active={active}
-          onSearchChange={(value) => {
-            setSearch(value);
-            setPage(1);
-          }}
-          onActiveChange={(value) => {
-            setActive(value);
-            setPage(1);
-          }}
-        />
-      </div>
-
-      {/* CONTENT CARD */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-        {renderContent()}
-      </div>
-    </div>
-    </>
-  );
-
+  // ========== RENDER CONTENT ==========
+  // Cette fonction doit être AVANT le return
   function renderContent() {
     if (loading) {
       return (
         <div className="py-20 flex flex-col items-center justify-center">
-          <div className="w-10 h-10 rounded-full border-4 border-gray-200 animate-spin mb-4" style={{ borderTopColor: '#1e3a8a' }}></div>
+          <div
+            className="w-10 h-10 rounded-full border-4 border-gray-200 animate-spin mb-4"
+            style={{ borderTopColor: '#1e3a8a' }}
+          ></div>
           <p className="text-gray-600 font-medium">Chargement...</p>
         </div>
       );
@@ -342,7 +268,6 @@ export default function UsersPage() {
     if (users.length > 0) {
       return (
         <>
-          {/* TABLE */}
           <div className="overflow-x-auto">
             <UserTable
               users={users}
@@ -355,10 +280,15 @@ export default function UsersPage() {
               onResetPassword={handleResetPassword}
               onRevokeToken={handleRevokeToken}
               onDelete={handleDelete}
+              onDetail={(user: UserData) => setSelectedUser(user)}
             />
+            {selectedUser && (
+              <UserDetailModal
+                user={selectedUser}
+                onClose={() => setSelectedUser(null)}
+              />
+            )}
           </div>
-          
-          {/* PAGINATION */}
           <div className="border-t border-gray-200">
             <Pagination
               page={page}
@@ -377,7 +307,6 @@ export default function UsersPage() {
     }
 
     return (
-      /* EMPTY STATE */
       <div className="py-20 flex flex-col items-center justify-center">
         <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mb-6">
           <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -386,7 +315,137 @@ export default function UsersPage() {
         </div>
         <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucun utilisateur</h3>
         <p className="text-gray-500 mb-6">Commencez par créer un nouvel utilisateur</p>
+        <button
+          onClick={() => {
+            setEditingUser(null);
+            setShowForm(true);
+          }}
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-white font-medium rounded-lg transition-colors"
+          style={{ backgroundColor: '#1e3a8a' }}
+        >
+          <Plus className="w-4 h-4" />
+          Créer un utilisateur
+        </button>
       </div>
     );
   }
+
+  // ========== RETURN PRINCIPAL ==========
+  return (
+    <>
+      {/* DIALOG DE CONFIRMATION */}
+      {dialogConfig && (
+        <ConfirmDialog
+          isOpen={dialogOpen}
+          title={dialogConfig.title}
+          message={dialogConfig.message}
+          description={dialogConfig.description}
+          isDangerous={dialogConfig.isDangerous}
+          confirmText="Confirmer"
+          cancelText="Annuler"
+          onConfirm={dialogConfig.onConfirm}
+          onCancel={() => setDialogOpen(false)}
+        />
+      )}
+
+      <div className="space-y-6">
+
+        {/* PAGE HEADER */}
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Utilisateurs</h1>
+          <p className="text-gray-600">Gestion des comptes utilisateurs de la plateforme</p>
+        </div>
+
+        {/* ERROR ALERT */}
+        {error && (
+          <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-4">
+            <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <p className="text-red-800 font-medium">{error}</p>
+            </div>
+            <button onClick={() => setError('')} className="text-red-600 hover:text-red-800 shrink-0">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        )}
+
+        {/* FORM MODAL */}
+        {showForm && (
+          <UserForm
+            user={editingUser}
+            onSubmit={async (formData) => {
+              if (editingUser) {
+                await handleUpdate(formData as UpdateUserRequest);
+              } else {
+                await handleCreate(formData);
+              }
+            }}
+            onCancel={() => {
+              setShowForm(false);
+              setEditingUser(null);
+            }}
+          />
+        )}
+
+        {/* TOOLBAR */}
+        <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+          <div className="flex-1 min-w-0">
+            <input
+              type="text"
+              placeholder="Rechercher..."
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent transition-all bg-white"
+            />
+          </div>
+          <div className="flex gap-3 shrink-0">
+            <button
+              onClick={() => fetchUsers()}
+              disabled={loading}
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-gray-600 text-white font-medium rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+            >
+              <RotateCw className="w-4 h-4" />
+              Actualiser
+            </button>
+            <button
+              onClick={() => {
+                setEditingUser(null);
+                setShowForm(true);
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-white font-medium rounded-lg transition-colors whitespace-nowrap"
+              style={{ backgroundColor: '#1e3a8a' }}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1e27a7'}
+              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#1e3a8a'}
+            >
+              <Plus className="w-4 h-4" />
+              Créer un utilisateur
+            </button>
+          </div>
+        </div>
+
+        {/* FILTERS */}
+        <UserFilters
+          search={search}
+          active={active}
+          onSearchChange={(value) => {
+            setSearch(value);
+            setPage(1);
+          }}
+          onActiveChange={(value) => {
+            setActive(value);
+            setPage(1);
+          }}
+        />
+
+        {/* CONTENT CARD */}
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+          {renderContent()}
+        </div>
+
+      </div>
+    </>
+  );
 }

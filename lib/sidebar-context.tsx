@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useMemo, useEffect } from 'react';
+import React, { createContext, useContext, useState, useCallback, useMemo, useEffect } from 'react';
 
 interface SidebarContextType {
   isCollapsed: boolean;
@@ -14,21 +14,33 @@ export function SidebarProvider({ children }: { readonly children: React.ReactNo
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
 
+  // Restaurer la préférence après hydratation
   useEffect(() => {
-    // Load from localStorage after hydration
-    const saved = localStorage.getItem('sidebar-collapsed');
-    if (saved) {
-      setIsCollapsed(JSON.parse(saved));
+    try {
+      const saved = localStorage.getItem('sidebar-collapsed');
+      if (saved !== null) {
+        setIsCollapsed(JSON.parse(saved));
+      }
+    } catch {
+      // Valeur corrompue, on garde la valeur par défaut
+      localStorage.removeItem('sidebar-collapsed');
     }
     setIsHydrated(true);
   }, []);
 
-  const handleSetCollapsed = (collapsed: boolean) => {
+  const handleSetCollapsed = useCallback((collapsed: boolean) => {
     setIsCollapsed(collapsed);
-    localStorage.setItem('sidebar-collapsed', JSON.stringify(collapsed));
-  };
+    try {
+      localStorage.setItem('sidebar-collapsed', JSON.stringify(collapsed));
+    } catch {
+      // localStorage plein ou indisponible
+    }
+  }, []);
 
-  const value = useMemo(() => ({ isCollapsed, setIsCollapsed: handleSetCollapsed, isHydrated }), [isCollapsed, isHydrated]);
+  const value = useMemo(
+    () => ({ isCollapsed, setIsCollapsed: handleSetCollapsed, isHydrated }),
+    [isCollapsed, isHydrated, handleSetCollapsed]
+  );
 
   return (
     <SidebarContext.Provider value={value}>
@@ -37,10 +49,10 @@ export function SidebarProvider({ children }: { readonly children: React.ReactNo
   );
 }
 
-export function useSidebar() {
+export function useSidebar(): SidebarContextType {
   const context = useContext(SidebarContext);
-  if (!context) {
-    throw new Error('useSidebar must be used within SidebarProvider');
+  if (context === undefined) {
+    throw new Error('useSidebar doit être utilisé dans un SidebarProvider');
   }
   return context;
 }

@@ -32,16 +32,48 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    const status = error.response?.status
-    const code = error.response?.data?.code
+    const code = error.response?.data?.status?.code
+    const message = error.response?.data?.status?.message
+    const description = error.response?.data?.status?.description
 
-    if (status === 401 || code === 4000 || code === 4010 || code === 4011 || code === 4012 || code === 4040 || code === 4090 || code === 4220 || code === 5000) {
-      removeToken()
-      redirectToLogin()
-      return Promise.reject(error)
+    switch (code) {
+      
+      case 4000:
+       
+        return Promise.reject(new Error(description || message || 'Données invalides'))
+      case 4010:
+        removeToken()
+        redirectToLogin()
+        return Promise.reject(new Error('Session invalide. Veuillez vous reconnecter.'))
+
+      case 4011:
+        removeToken()
+        redirectToLogin()
+        return Promise.reject(new Error('Session expirée. Veuillez vous reconnecter.'))
+
+      case 4012:
+        removeToken()
+        redirectToLogin()
+        return Promise.reject(new Error('Session invalide. Veuillez vous reconnecter.'))
+
+      case 4040:
+        return Promise.reject(new Error(description || message || 'Ressource introuvable'))
+
+      case 4090:
+        return Promise.reject(new Error(description || message || 'Cette ressource existe déjà'))
+
+      case 4220:
+        return Promise.reject(new Error(description || message || 'Opération non autorisée'))
+
+      case 5000:
+        return Promise.reject(new Error('Erreur serveur. Veuillez réessayer plus tard.'))
+
+      default:
+        if (!error.response) {
+          return Promise.reject(new Error('Erreur réseau. Vérifiez votre connexion.'))
+        }
+        return Promise.reject(new Error(description || message || 'Une erreur est survenue'))
     }
-
-    return Promise.reject(error)
   }
 )
 

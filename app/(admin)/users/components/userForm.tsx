@@ -1,21 +1,50 @@
 'use client';
 
-import { useState, SyntheticEvent } from 'react';
+import { useState, SyntheticEvent, useEffect } from 'react';
 import { UserData, CreateUserRequest } from '@/src/types/user';
-import { X, AlertCircle } from 'lucide-react';
+import { X, AlertCircle, Loader2 } from 'lucide-react';
 
+// Types
 interface UserFormProps {
   readonly user?: UserData | null;
   readonly onSubmit: (data: CreateUserRequest) => Promise<void>;
   readonly onCancel: () => void;
 }
 
-type FieldErrors = Record<string, string>;
+interface InputFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label: string;
+  error?: string;
+}
+
+// Composant Input réutilisable
+const InputField = ({ label, error, required, id, className, ...props }: InputFieldProps) => (
+  <div className="flex flex-col gap-1.5">
+    <label htmlFor={id || props.name} className="text-sm font-semibold text-gray-700">
+      {label} {required && <span className="text-red-500">*</span>}
+    </label>
+    <input
+      id={id || props.name}
+      required={required}
+      {...props}
+      className={`w-full px-4 py-2 border rounded-lg transition-all focus:ring-2 focus:outline-none ${
+        error 
+          ? 'border-red-500 focus:ring-red-200' 
+          : 'border-gray-300 focus:ring-blue-100 focus:border-blue-600'
+      } ${props.disabled ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : 'bg-white text-gray-900'} ${className || ''}`}
+    />
+    {error && (
+      <p className="text-red-600 text-xs mt-1 flex items-center gap-1">
+        <AlertCircle size={12}/> {error}
+      </p>
+    )}
+  </div>
+);
 
 export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  
   const [formData, setFormData] = useState<CreateUserRequest>({
     username: user?.username || '',
     email: user?.email || '',
@@ -30,311 +59,220 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
     active: user?.active ?? true,
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value, type } = e.target as HTMLInputElement;
+  // Gestion touche Échap
+  useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => { 
+      if (e.key === 'Escape' && !loading) onCancel(); 
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [onCancel, loading]);
+
+  // Gestion changements formulaire
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value, type, checked } = e.target;
     setFormData(prev => ({
       ...prev,
-      [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value,
+      [name]: type === 'checkbox' ? checked : value,
     }));
-    // Effacer l'erreur du champ quand l'utilisateur change la valeur
+    
+    // Effacer l'erreur du champ modifié
     if (fieldErrors[name]) {
-      setFieldErrors(prev => {
-        const newErrors = { ...prev };
-        delete newErrors[name];
-        return newErrors;
-      });
+      setFieldErrors(({ [name]: _, ...rest }) => rest);
     }
   };
 
+  // Soumission
   const handleSubmit = async (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError('');
-    setFieldErrors({});
     setLoading(true);
-
+    setError('');
+    
     try {
-      if (!formData.username || !formData.email) {
-        setError('Username et Email sont requis');
-        setLoading(false);
-        return;
-      }
       await onSubmit(formData);
     } catch (err: unknown) {
       const error = err as Error;
-      const errorMessage = error?.message || 'Erreur lors de la sauvegarde';
+      const msg = error?.message || 'Erreur lors de la sauvegarde';
       
-      // Essayer de parser les erreurs de validation par champ
-      try {
-        const errorData = JSON.parse(errorMessage);
-        if (errorData && typeof errorData === 'object') {
-          // Si c'est un objet d'erreurs de champs
-          setFieldErrors(errorData);
-        } else {
-          setError(errorMessage);
+      if (msg.startsWith('{') || msg.startsWith('[')) {
+        try {
+          const parsed = JSON.parse(msg);
+          if (parsed && typeof parsed === 'object') {
+            setFieldErrors(parsed);
+            return;
+          }
+        } catch {
+          // Parsing failed, continue to show raw error
         }
-      } catch {
-        // Si ce n'est pas du JSON, afficher comme erreur générale
-        setError(errorMessage);
       }
+      
+      setError(msg);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center z-50 pointer-events-none p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto pointer-events-auto">
-        
-        <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-gray-900">
-            {user ? 'Modifier utilisateur' : 'Créer utilisateur'}
-          </h2>
-          <button
-            onClick={onCancel}
-            className="p-1 hover:bg-gray-100 text-gray-600 rounded-lg transition-colors"
-          >
-            <X className="w-6 h-6" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6">
-          {error && (
-            <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-              <p className="text-red-700">{error}</p>
-            </div>
-          )}
-
-          <div className="space-y-6">
-            
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="username" className="block text-sm font-semibold text-gray-900 mb-2">
-                  Username <span className="text-red-600">*</span> {fieldErrors.username && <span className="text-red-600">✗</span>}
-                </label>
-                <input
-                  type="text"
-                  id="username"
-                  name="username"
-                  value={formData.username}
-                  onChange={handleChange}
-                  disabled={!!user}
-                  placeholder="johndoe"
-                  maxLength={60}
-                  required
-                  className={`w-full px-4 py-2 border rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent disabled:bg-gray-50 disabled:text-gray-500 bg-white ${
-                    fieldErrors.username ? 'border-red-500 focus:ring-red-600' : 'border-gray-300 focus:ring-blue-600'
-                  }`}
-                  style={{ '--tw-ring-color': fieldErrors.username ? '#dc2626' : '#1e3a8a' } as React.CSSProperties}
-                />
-                {fieldErrors.username && (
-                  <p className="text-red-600 text-sm mt-1 flex items-center gap-1">
-                    <AlertCircle size={14} /> {fieldErrors.username}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <label htmlFor="email" className="block text-sm font-semibold text-gray-900 mb-2">
-                  Email <span className="text-red-600">*</span> {fieldErrors.email && <span className="text-red-600">✗</span>}
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  disabled={!!user}
-                  placeholder="john@example.com"
-                  required
-                  className={`w-full px-4 py-2 border rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent disabled:bg-gray-50 disabled:text-gray-500 bg-white ${
-                    fieldErrors.email ? 'border-red-500 focus:ring-red-600' : 'border-gray-300 focus:ring-blue-600'
-                  }`}
-                  style={{ '--tw-ring-color': fieldErrors.email ? '#dc2626' : '#1e3a8a' } as React.CSSProperties}
-                />
-                {fieldErrors.email && (
-                  <p className="text-red-600 text-sm mt-1 flex items-center gap-1">
-                    <AlertCircle size={14} /> {fieldErrors.email}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="name" className="block text-sm font-semibold text-gray-900 mb-2">
-                  Nom complet
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="John Doe"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent bg-white"
-                  style={{ '--tw-ring-color': '#1e3a8a' } as React.CSSProperties}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="version" className="block text-sm font-semibold text-gray-900 mb-2">
-                  Version
-                </label>
-                <input
-                  type="text"
-                  id="version"
-                  name="version"
-                  value={formData.version}
-                  onChange={handleChange}
-                  placeholder="v1"
-                  maxLength={5}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent bg-white"
-                  style={{ '--tw-ring-color': '#1e3a8a' } as React.CSSProperties}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="operation" className="block text-sm font-semibold text-gray-900 mb-2">
-                  Opération
-                </label>
-                <input
-                  type="text"
-                  id="operation"
-                  name="operation"
-                  value={formData.operation}
-                  onChange={handleChange}
-                  placeholder="Opération"
-                  maxLength={25}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent bg-white"
-                  style={{ '--tw-ring-color': '#1e3a8a' } as React.CSSProperties}
-                />
-              </div>
-
-              <div>
-                <label htmlFor="callbackUrl" className="block text-sm font-semibold text-gray-900 mb-2">
-                  URL Callback
-                </label>
-                <input
-                  type="text"
-                  id="callbackUrl"
-                  name="callbackUrl"
-                  value={formData.callbackUrl}
-                  onChange={handleChange}
-                  placeholder="https://example.com/callback"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent bg-white"
-                  style={{ '--tw-ring-color': '#1e3a8a' } as React.CSSProperties}
-                />
-              </div>
-            </div>
-
-            <div className="border-t border-gray-200 pt-6">
-              <h3 className="text-sm font-semibold text-gray-900 mb-4">Informations MoMo</h3>
-              
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="momoCode" className="block text-sm font-medium text-gray-700 mb-2">
-                    Code MoMo
-                  </label>
-                  <input
-                    type="text"
-                    id="momoCode"
-                    name="momoCode"
-                    value={formData.momoCode}
-                    onChange={handleChange}
-                    placeholder="MOMO001"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent bg-white"
-                    style={{ '--tw-ring-color': '#1e3a8a' } as React.CSSProperties}
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="momoAlias" className="block text-sm font-medium text-gray-700 mb-2">
-                    Alias MoMo
-                  </label>
-                  <input
-                    type="text"
-                    id="momoAlias"
-                    name="momoAlias"
-                    value={formData.momoAlias}
-                    onChange={handleChange}
-                    placeholder="John Mobile"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent bg-white"
-                    style={{ '--tw-ring-color': '#1e3a8a' } as React.CSSProperties}
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="corporateMomoAccount" className="block text-sm font-medium text-gray-700 mb-2">
-                    Compte Corporate
-                  </label>
-                  <input
-                    type="text"
-                    id="corporateMomoAccount"
-                    name="corporateMomoAccount"
-                    value={formData.corporateMomoAccount}
-                    onChange={handleChange}
-                    placeholder="ACC123"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent bg-white"
-                    style={{ '--tw-ring-color': '#1e3a8a' } as React.CSSProperties}
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="corporateMomoCode" className="block text-sm font-medium text-gray-700 mb-2">
-                    Code Corporate
-                  </label>
-                  <input
-                    type="text"
-                    id="corporateMomoCode"
-                    name="corporateMomoCode"
-                    value={formData.corporateMomoCode}
-                    onChange={handleChange}
-                    placeholder="CORP001"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent bg-white"
-                    style={{ '--tw-ring-color': '#1e3a8a' } as React.CSSProperties}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="border-t border-gray-200 pt-6">
-              <label className="flex items-center gap-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  name="active"
-                  checked={formData.active ?? true}
-                  onChange={handleChange}
-                  className="w-5 h-5 rounded border-gray-300 focus:ring-2"
-                  style={{ accentColor: '#1e3a8a', '--tw-ring-color': '#1e3a8a' } as React.CSSProperties}
-                />
-                <span className="font-medium text-gray-900">Utilisateur actif</span>
-              </label>
-            </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      {/* Overlay */}
+      <div 
+        className="absolute inset-0 bg-black/40 backdrop-blur-sm" 
+        onClick={() => !loading && onCancel()} 
+      />
+      
+      {/* Modal */}
+      <div className="relative bg-white rounded-xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[95vh]">
+        <form onSubmit={handleSubmit} className="flex flex-col max-h-[95vh]">
+          {/* Header */}
+          <div className="p-6 border-b flex items-center justify-between">
+            <h2 className="text-xl font-bold text-gray-900">
+              {user ? "Modifier l'utilisateur" : 'Nouvel utilisateur'}
+            </h2>
+            <button 
+              type="button"
+              onClick={onCancel} 
+              className="p-2 hover:bg-gray-100 rounded-full text-gray-500 transition-colors"
+            >
+              <X size={20}/>
+            </button>
           </div>
 
-          <div className="mt-8 flex gap-3 pt-6 border-t border-gray-200">
-            <button
-              type="button"
+          {/* Corps scrollable */}
+          <div className="overflow-y-auto p-6 space-y-8">
+            {/* Alerte erreur générale */}
+            {error && (
+              <div className="p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm flex gap-3 rounded-r-lg">
+                <AlertCircle size={18} className="shrink-0"/> 
+                <span>{error}</span>
+              </div>
+            )}
+
+            {/* Section Identité */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <InputField 
+                label="Username" 
+                name="username" 
+                required
+                value={formData.username} 
+                onChange={handleChange} 
+                disabled={!!user}
+                error={fieldErrors.username} 
+                placeholder="johndoe"
+                autoComplete="username"
+              />
+              <InputField 
+                label="Email" 
+                name="email" 
+                type="email" 
+                required
+                value={formData.email} 
+                onChange={handleChange}
+                error={fieldErrors.email} 
+                placeholder="john@example.com"
+                autoComplete="email"
+              />
+            </div>
+
+            {/* Section Détails */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <InputField 
+                label="Nom complet" 
+                name="name" 
+                value={formData.name} 
+                onChange={handleChange}
+                placeholder="John Doe"
+              />
+              <InputField 
+                label="Version" 
+                name="version" 
+                value={formData.version} 
+                onChange={handleChange}
+                placeholder="v1.0"
+              />
+              <InputField 
+                label="Opération" 
+                name="operation" 
+                value={formData.operation} 
+                onChange={handleChange}
+                placeholder="payment"
+              />
+              <InputField 
+                label="Callback URL" 
+                name="callbackUrl" 
+                type="url"
+                value={formData.callbackUrl} 
+                onChange={handleChange}
+                placeholder="https://example.com/callback"
+              />
+            </div>
+
+            {/* Section MoMo */}
+            <div className="bg-gray-50 p-5 rounded-xl border border-gray-200">
+              <h3 className="text-xs font-bold text-gray-400 uppercase mb-4 tracking-widest">
+                Informations MoMo Corporate
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <InputField 
+                  label="Compte Corporate" 
+                  name="corporateMomoAccount" 
+                  value={formData.corporateMomoAccount} 
+                  onChange={handleChange}
+                  placeholder="ACC-12345"
+                />
+                <InputField 
+                  label="Code Corporate" 
+                  name="corporateMomoCode" 
+                  value={formData.corporateMomoCode} 
+                  onChange={handleChange}
+                  placeholder="CORP-001"
+                />
+                <InputField 
+                  label="Alias MoMo" 
+                  name="momoAlias" 
+                  value={formData.momoAlias} 
+                  onChange={handleChange}
+                  placeholder="John Mobile"
+                />
+                <InputField 
+                  label="Code MoMo" 
+                  name="momoCode" 
+                  value={formData.momoCode} 
+                  onChange={handleChange}
+                  placeholder="MOMO-001"
+                />
+              </div>
+            </div>
+
+            {/* Statut */}
+            <label className="flex items-center gap-3 p-4 bg-blue-50/50 rounded-xl cursor-pointer border border-blue-100 hover:bg-blue-50 transition-colors w-fit">
+              <input 
+                type="checkbox" 
+                name="active" 
+                checked={formData.active} 
+                onChange={handleChange}
+                className="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              />
+              <span className="text-sm font-semibold text-blue-900">Utilisateur Actif</span>
+            </label>
+          </div>
+
+          {/* Footer */}
+          <div className="p-6 border-t bg-gray-50 flex gap-3 rounded-b-xl">
+            <button 
+              type="button" 
               onClick={onCancel}
-              className="flex-1 px-4 py-2.5 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors"
+              disabled={loading}
+              className="flex-1 px-4 py-2.5 bg-white border border-gray-300 rounded-lg font-semibold hover:bg-gray-50 transition-all shadow-sm disabled:opacity-50"
             >
               Annuler
             </button>
-            <button
-              type="submit"
+            <button 
+              type="submit" 
               disabled={loading}
-              className="flex-1 px-4 py-2.5 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{ backgroundColor: '#1e3a8a' }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1e27a7'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#1e3a8a'}
+              className="flex-1 px-4 py-2.5 bg-[#1e3a8a] hover:bg-[#162a63] text-white rounded-lg font-semibold transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
             >
-              {(() => {
-                if (loading) return 'Sauvegarde...';
-                return user ? 'Mettre à jour' : 'Créer';
-              })()}
+              {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+              {user ? 'Mettre à jour' : "Créer l'utilisateur"}
             </button>
           </div>
         </form>

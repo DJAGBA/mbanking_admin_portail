@@ -6,6 +6,7 @@ import { getUserById, updateUser, activateUser, deactivateUser, resetPassword, r
 import { UserData, UpdateUserRequest } from '@/src/types/user';
 import { ArrowLeft, AlertCircle, CheckCircle, X } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/confirmDialog';
+import { toast } from 'sonner'
 
 export default function UserDetailPage() {
   const params = useParams();
@@ -124,7 +125,7 @@ export default function UserDetailPage() {
         try {
           await resetPassword(userId);
           setError('');
-          alert('Password réinitialisé et email envoyé !');
+          toast.success('Password réinitialisé et email envoyé !');
           setDialogOpen(false);
         } catch (err: unknown) {
           const error = err as Error;
@@ -146,7 +147,7 @@ export default function UserDetailPage() {
         try {
           await revokeTokens(userId);
           setError('');
-          alert('Tokens révoqués !');
+          toast.success('Tokens révoqués !')
           setDialogOpen(false);
         } catch (err: unknown) {
           const error = err as Error;

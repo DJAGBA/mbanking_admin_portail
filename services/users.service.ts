@@ -138,75 +138,336 @@ export const getUserById = async (id: string) => {
 // POST /users - Create
 export const createUser = async (data: CreateUserRequest) => {
   const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true';
-  
+
   if (USE_MOCK) {
-    // In mock mode, use 'created' scenario by default
-    // (Validations are on backend side)
-    const mockResponse = 'created';
-    
+    const mockResponse = 'created'; 
     const response = await axios.post<GetUserResponse>(
       '/users',
       data,
-      {
-        headers: { 'x-mock-response-name': mockResponse }
-      }
+      { headers: { 'x-mock-response-name': mockResponse } }
     );
-    
+
     const code = response.data?.status?.code;
     const errorMsg = response.data?.status?.message || response.data?.status?.description;
-    
+
     if (code >= 4000 || code === 401) {
-      throw new Error(errorMsg || 'Erreur lors de la création de l\'utilisateur');
+      throw new Error(errorMsg || "Erreur lors de la création de l'utilisateur");
     }
-    
-    return response.data.data;
+
+    switch (mockResponse) {
+      case 'conflict_username':
+        throw new Error("Nom d'utilisateur déjà pris");
+      case 'missing_email':
+        throw new Error("Email obligatoire");
+      case 'unknown_field':
+        throw new Error("Champ non reconnu dans la requête");
+      case 'created':
+      default:
+        const newUser: UserData = {
+          id: `mock_${Date.now()}`,
+          username: data.username,
+          email: data.email,
+          name: data.name || '',
+          active: data.active ?? true,
+          version: data.version || 'v1',
+          operation: data.operation || '',
+          callbackUrl: data.callbackUrl || '',
+          corporateMomoAccount: data.corporateMomoAccount || '',
+          corporateMomoCode: data.corporateMomoCode || '',
+          momoAlias: data.momoAlias || '',
+          momoCode: data.momoCode || '',
+        };
+        return newUser;
+    }
   }
-  
-  // Production mode
+
   const response = await axios.post<GetUserResponse>('/users', data);
-  
   const code = response.data?.status?.code;
   const errorMsg = response.data?.status?.message || response.data?.status?.description;
-  
+
   if (code >= 4000 || code === 401) {
-    throw new Error(errorMsg || 'Erreur lors de la création de l\'utilisateur');
+    throw new Error(errorMsg || "Erreur lors de la création de l'utilisateur");
   }
-  
+
   return response.data.data;
 };
 
+
 // PUT /users/:id - Update
-export const updateUser = async (id: string, data: UpdateUserRequest) => {
-  const response = await axios.put<UserData>(`/users/${id}`, data);
-  return response.data;
+export const updateUser = async (
+  userId: string,
+  data: UpdateUserRequest
+): Promise<UserData> => {
+  const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true';
+
+  if (USE_MOCK) {
+    const mockResponse = 'updated';
+
+    if (mockResponse === 'not_found_user') {
+      throw new Error("Utilisateur introuvable");
+    }
+
+    if (mockResponse === 'empty_body') {
+      throw new Error("Aucun champ fourni pour la mise à jour");
+    }
+
+    const updatedUser: UserData = {
+      id: Number(userId),
+      username: data.username || `mock_user_${userId}`,
+      email: data.email || `mock_${userId}@example.com`,
+      name: data.name || '',
+      active: data.active ?? true,
+      version: data.version || 'v1',
+      operation: data.operation || '',
+      callbackUrl: data.callbackUrl || '',
+      corporateMomoAccount: data.corporateMomoAccount || '',
+      corporateMomoCode: data.corporateMomoCode || '',
+      momoAlias: data.momoAlias || '',
+      momoCode: data.momoCode || '',
+    };
+
+    return updatedUser;
+  }
+
+  const code = response.data?.status?.code;
+  const errorMsg = response.data?.status?.message || response.data?.status?.description;
+
+  if (code >= 4000 || code === 401) {
+    throw new Error(errorMsg || "Erreur lors de la mise à jour");
+  }
+
+  return response.data.data!;
 };
 
 // PATCH /users/:id/activate - Activate
-export const activateUser = async (id: string) => {
-  const response = await axios.patch<UserData>(`/users/${id}/activate`);
-  return response.data;
+export const activateUser = async (id: string): Promise<UserData> => {
+  const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === "true";
+
+  if (USE_MOCK) {
+    const mockResponse = "activated";
+
+    if (mockResponse === "not_found") {
+      throw new Error("Utilisateur introuvable");
+    }
+
+    return {
+      id: Number(id),
+      username: `mock_user_${id}`,
+      email: `mock_${id}@example.com`,
+      name: "Mock User",
+      active: true,
+      version: "v1",
+      operation: "activated",
+      callbackUrl: "",
+      corporateMomoAccount: "",
+      corporateMomoCode: "",
+      momoAlias: "",
+      momoCode: "",
+    };
+  }
+
+  const response = await axios.patch(`/users/${id}/activate`);
+
+  const code = response.data?.status?.code;
+  const errorMsg =
+    response.data?.status?.message || response.data?.status?.description;
+
+  if (code >= 4000 || code === 401) {
+    throw new Error(errorMsg || "Erreur lors de l’activation");
+  }
+
+  return response.data.data!;
 };
 
+
+
 // PATCH /users/:id/deactivate - Deactivate
-export const deactivateUser = async (id: string) => {
-  const response = await axios.patch<UserData>(`/users/${id}/deactivate`);
-  return response.data;
+export const deactivateUser = async (id: string): Promise<UserData> => {
+  const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === "true";
+
+  if (USE_MOCK) {
+    const mockResponse = "deactivated"; // ou "not_found"
+
+    if (mockResponse === "not_found") {
+      throw new Error("Utilisateur introuvable");
+    }
+
+    return {
+      id: Number(id),
+      username: `mock_user_${id}`,
+      email: `mock_${id}@example.com`,
+      name: "Mock User",
+      active: false, 
+      version: "v1",
+      operation: "deactivated",
+      callbackUrl: "",
+      corporateMomoAccount: "",
+      corporateMomoCode: "",
+      momoAlias: "",
+      momoCode: "",
+    };
+  }
+
+
+  const response = await axios.patch(`/users/${id}/deactivate`);
+
+  const code = response.data?.status?.code;
+  const errorMsg =
+    response.data?.status?.message || response.data?.status?.description;
+
+  if (code >= 4000 || code === 401) {
+    throw new Error(errorMsg || "Erreur lors de la désactivation");
+  }
+
+  return response.data.data!;
 };
 
 // POST /users/:id/reset-password - Reset password
-export const resetPassword = async (id: string) => {
-  const response = await axios.post<UserData>(`/users/${id}/reset-password`);
-  return response.data;
+export const resetPassword = async (
+  id: string
+): Promise<{ code: number; message: string; description: string }> => {
+  const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === "true";
+
+  if (USE_MOCK) {
+    const mockResponse = "password_reset"; 
+
+    switch (mockResponse) {
+      case "password_reset":
+        return {
+          code: 200,
+          message: "Success",
+          description: "Password reset — new password sent by email",
+        };
+      case "not_found":
+        throw new Error("Utilisateur introuvable");
+      case "no_email":
+        throw new Error("Aucun email associé à cet utilisateur");
+      default:
+        throw new Error("Réponse mock inconnue");
+    }
+  }
+
+ 
+  const response = await axios.post(`/users/${id}/reset-password`);
+
+  const code = response.data?.status?.code;
+  const errorMsg =
+    response.data?.status?.message || response.data?.status?.description;
+
+  if (code !== 200) {
+    throw new Error(errorMsg || "Erreur lors de la réinitialisation du mot de passe");
+  }
+
+  return {
+    code,
+    message: response.data.status.message,
+    description: response.data.status.description,
+  };
 };
 
+
 // POST /users/:id/revoke-token - Revoke tokens
-export const revokeTokens = async (id: string) => {
-  const response = await axios.post<UserData>(`/users/${id}/revoke-token`);
-  return response.data;
+// POST /users/:id/revoke-token - Revoke token
+export const revokeTokens = async (
+  id: string
+): Promise<{ status: { code: number; message: string; description: string }; data: null }> => {
+  const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === "true";
+
+  if (USE_MOCK) {
+    const mockResponse = "revoked"; 
+
+    switch (mockResponse) {
+      case "revoked":
+        return {
+          status: {
+            code: 200,
+            message: "Success",
+            description: "Token révoqué avec succès",
+          },
+          data: null,
+        };
+      case "not_found":
+        return {
+          status: {
+            code: 404,
+            message: "Not Found",
+            description: "Token introuvable ou déjà expiré",
+          },
+          data: null,
+        };
+      default:
+        return {
+          status: {
+            code: 500,
+            message: "Error",
+            description: "Réponse mock inconnue",
+          },
+          data: null,
+        };
+    }
+  }
+
+  const response = await axios.post(`/users/${id}/revoke-token`);
+
+  const code = response.data?.status?.code;
+  const errorMsg =
+    response.data?.status?.message || response.data?.status?.description;
+
+  if (code !== 200) {
+    throw new Error(errorMsg || "Erreur lors de la révocation du token");
+  }
+
+  return {
+    status: response.data.status,
+    data: response.data.data ?? null,
+  };
 };
+
 
 // DELETE /users/:id - Delete
 export const deleteUser = async (id: string) => {
-  const response = await axios.delete<null>(`/users/${id}`);
-  return response.data;
+  const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === "true";
+
+  if (USE_MOCK) {
+    const mockResponse = "deleted";
+
+    if (mockResponse === "deleted") {
+      return {
+        status: {
+          code: 200,
+          message: "Success",
+          description: "Utilisateur supprimé avec succès",
+        },
+        data: null,
+      };
+    }
+
+    if (mockResponse === "not_found") {
+      return {
+        status: {
+          code: 404,
+          message: "Not Found",
+          description: "Utilisateur introuvable",
+        },
+        data: null,
+      };
+    }
+  }
+
+
+  const response = await axios.delete(`/users/${id}`);
+
+  const code = response.data?.status?.code;
+  const errorMsg =
+    response.data?.status?.message || response.data?.status?.description;
+
+  if (code !== 200) {
+    throw new Error(errorMsg || "Erreur lors de la suppression");
+  }
+
+  return {
+    status: response.data.status,
+    data: response.data.data ?? null,
+  };
 };
+

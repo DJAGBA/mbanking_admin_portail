@@ -27,7 +27,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={cn("font-sans", inter.variable, playfair.variable)}>
-      <body>
+      <body className="text-base">
         <QueryProvider>
           <ThemeProvider>
             {children}

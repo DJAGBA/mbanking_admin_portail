@@ -73,7 +73,7 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} className="w-full max-w-sm">
           <div className="mb-6">
             <label htmlFor="username" className="block text-sm font-medium text-gray-900 mb-2">
-              Nom d'utilisateur
+              Nom d&apos;utilisateur
             </label>
             <input
               id="username"

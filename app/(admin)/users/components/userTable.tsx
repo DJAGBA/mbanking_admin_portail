@@ -1,7 +1,8 @@
 'use client';
 
+import React from 'react';
 import { UserData } from '@/src/types/user';
-import { Pencil, XCircle, CheckCircle, RotateCcw, Trash2, Lock } from 'lucide-react';
+import { Pencil, XCircle, CheckCircle, RotateCcw, Trash2, Lock, Eye } from 'lucide-react';
 
 interface UserTableProps {
   readonly users: UserData[];
@@ -11,119 +12,124 @@ interface UserTableProps {
   readonly onResetPassword?: (id: string) => void;
   readonly onRevokeToken?: (id: string) => void;
   readonly onDelete: (id: string) => void;
+  readonly onDetail?: (user: UserData) => void;
 }
 
-export function UserTable({
-  users,
-  onEdit,
-  onActivate,
-  onDeactivate,
-  onResetPassword,
-  onRevokeToken,
-  onDelete,
+interface ActionButtonProps {
+  onClick: () => void;
+  icon: React.ElementType;
+  label: string;
+  variant?: 'blue' | 'red' | 'purple' | 'yellow' | 'green';
+}
+
+const StatusBadge = ({ active }: { active: boolean }) => (
+  <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold ${
+    active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+  }`}>
+    <span className={`w-1.5 h-1.5 rounded-full ${active ? 'bg-green-600' : 'bg-red-600'}`} />
+    {active ? 'Actif' : 'Inactif'}
+  </span>
+);
+
+const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionButtonProps) => {
+  const variants = {
+    blue: 'text-blue-600 hover:bg-blue-50',
+    red: 'text-red-600 hover:bg-red-50',
+    purple: 'text-purple-600 hover:bg-purple-50',
+    yellow: 'text-yellow-600 hover:bg-yellow-50',
+    green: 'text-green-600 hover:bg-green-50',
+  };
+
+  return (
+    <div className="relative group/btn">
+      <button
+        onClick={onClick}
+        className={`p-2 rounded-lg transition-all ${variants[variant]}`}
+        aria-label={label}
+      >
+        <Icon className="w-6 h-6" />
+      </button>
+      <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover/btn:block 
+                       bg-gray-900 text-white text-[10px] py-1 px-2 rounded shadow-lg 
+                       whitespace-nowrap pointer-events-none z-50">
+        {label}
+      </span>
+    </div>
+  );
+};
+
+export function UserTable({ 
+  users, onEdit, onActivate, onDeactivate, onResetPassword, onRevokeToken, onDelete, onDetail 
 }: UserTableProps) {
   return (
-    <table className="w-full">
-      <thead>
-        <tr className="border-b border-gray-200 bg-gray-50">
-          <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-            Utilisateur 
-          </th>
-          <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-            Email
-          </th>
-          <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-            Nom Complet
-          </th>
-          <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-            Statut
-          </th>
-          <th className="px-6 py-4 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider">
-            Actions
-          </th>
-        </tr>
-      </thead>
-      <tbody className="divide-y divide-gray-200">
-        {users.map((user) => (
-          <tr key={user.id} className="hover:bg-gray-50 transition-colors">
-            <td className="px-6 py-4">
-              <span className="font-medium text-gray-900">{user.username}</span>
-            </td>
-            <td className="px-6 py-4">
-              <span className="text-gray-600">{user.email}</span>
-            </td>
-            <td className="px-6 py-4">
-              <span className="text-gray-600">{user.name || '—'}</span>
-            </td>
-            <td className="px-6 py-4">
-              {user.active ? (
-                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-50 text-green-700 text-sm font-medium">
-                  <span className="block w-2 h-2 rounded-full bg-green-600" />{' '}
-                  Actif
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 text-red-700 text-sm font-medium">
-                  <span className="block w-2 h-2 rounded-full bg-red-600" />{' '}
-                  Inactif
-                </span>
-              )}
-            </td>
-            <td className="px-6 py-4 text-right">
-              <div className="flex justify-end gap-2">
-                <button
-                  onClick={() => onEdit(user)}
-                  className="p-2 hover:bg-blue-50 text-blue-600 rounded-lg transition-colors"
-                  title="Éditer"
-                >
-                  <Pencil className="w-4 h-4" />
-                </button>
-
-                {user.active ? (
-                  <button
-                    onClick={() => onDeactivate?.(user.id)}
-                    className="p-2 hover:bg-red-50 text-red-600 rounded-lg transition-colors"
-                    title="Désactiver"
-                  >
-                    <CheckCircle className="w-4 h-4" />
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => onActivate?.(user.id)}
-                    className="p-2 hover:bg-green-50 text-green-600 rounded-lg transition-colors"
-                    title="Activer"
-                  >
-                    <XCircle className="w-4 h-4" />
-                  </button>
-                )}
-
-                <button
-                  onClick={() => onResetPassword?.(user.id)}
-                  className="p-2 hover:bg-purple-50 text-purple-600 rounded-lg transition-colors"
-                  title="Réinitialiser le mot de passe"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                </button>
-
-                <button
-                  onClick={() => onRevokeToken?.(user.id)}
-                  className="p-2 hover:bg-yellow-50 text-yellow-600 rounded-lg transition-colors"
-                  title="Révoquer les tokens"
-                >
-                  <Lock className="w-4 h-4" />
-                </button>
-
-                <button
-                  onClick={() => onDelete(user.id)}
-                  className="p-2 hover:bg-red-50 text-red-600 rounded-lg transition-colors"
-                  title="Supprimer"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            </td>
+    <div className="overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
+      <table className="w-full text-base md:text-lg text-left bg-white">
+        <thead className="bg-gray-50 border-b border-gray-200">
+          <tr>
+            <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Utilisateur</th>
+            <th scope="col" className="px-6 py-4 font-semibold text-gray-900 hidden sm:table-cell">Email</th>
+            <th scope="col" className="hidden md:table-cell px-6 py-4 font-semibold text-gray-900">Nom Complet</th>
+            <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Statut</th>
+            <th scope="col" className="px-6 py-4 text-right font-semibold text-gray-900">Actions</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody className="divide-y divide-gray-100">
+          {users.length === 0 ? (
+            <tr>
+              <td colSpan={5} className="px-6 py-10 text-center text-gray-400">
+                Aucun utilisateur trouvé
+              </td>
+            </tr>
+          ) : (
+            users.map((user) => (
+              <tr key={user.id} className="hover:bg-gray-50/80 transition-colors group">
+                <td className="px-6 py-4">
+                  <div>
+                    <p className="font-medium text-gray-900">{user.username}</p>
+                    <p className="text-gray-500 sm:hidden text-xs mt-0.5">{user.email}</p>
+                  </div>
+                </td>
+                <td className="px-6 py-4 text-gray-600 hidden sm:table-cell">{user.email}</td>
+                <td className="hidden md:table-cell px-6 py-4 text-gray-600">{user.name || '—'}</td>
+                <td className="px-6 py-4">
+                  <StatusBadge active={user.active} />
+                </td>
+                <td className="px-6 py-4">
+                  <div className="flex justify-end items-center gap-1">
+                    {onDetail && (
+                      <ActionButton icon={Eye} label="Voir détails" onClick={() => onDetail(user)} />
+                    )}
+                    
+                    <ActionButton icon={Pencil} label="Modifier" onClick={() => onEdit(user)} />
+                    
+                    {user.active ? (
+                      onDeactivate && (
+                        <ActionButton icon={XCircle} label="Désactiver" variant="red" onClick={() => onDeactivate(user.id)} />
+                      )
+                    ) : (
+                      onActivate && (
+                        <ActionButton icon={CheckCircle} label="Activer" variant="green" onClick={() => onActivate(user.id)} />
+                      )
+                    )}
+
+                    <div className="w-px h-6 bg-gray-200 mx-1 self-center" />
+
+                    {onResetPassword && (
+                      <ActionButton icon={RotateCcw} label="Réinitialiser mot de passe" variant="purple" onClick={() => onResetPassword(user.id)} />
+                    )}
+                    
+                    {onRevokeToken && (
+                      <ActionButton icon={Lock} label="Révoquer tokens" variant="yellow" onClick={() => onRevokeToken(user.id)} />
+                    )}
+                    
+                    <ActionButton icon={Trash2} label="Supprimer" variant="red" onClick={() => onDelete(user.id)} />
+                  </div>
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
   );
 }
