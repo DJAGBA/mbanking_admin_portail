@@ -1,0 +1,79 @@
+'use client';
+
+import { useState } from 'react';
+
+type rateLimitFiltersProps = {
+  planName: string | undefined
+  active: boolean | undefined
+  onPlanNameChange: (value: string | undefined) => void
+  onActiveChange: (value: boolean | undefined) => void
+}
+
+export function RateLimitFilters({
+  planName,
+  active,
+  onPlanNameChange,
+  onActiveChange,
+}: rateLimitFiltersProps) {
+  const [planInput, setPlanInput] = useState(planName || '');
+
+  return (
+    <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+
+      {/* FILTRE PAR NOM DE PLAN */}
+      <div className="flex items-center gap-2">
+        <label className="text-sm font-medium text-gray-700 whitespace-nowrap">
+          Plan :
+        </label>
+        <input
+          type="text"
+          value={planInput}
+          placeholder="ex: premium..."
+          onChange={(e) => {
+            setPlanInput(e.target.value);
+            onPlanNameChange(e.target.value || undefined);
+          }}
+          className="px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white w-40"
+        />
+      </div>
+
+      {/* FILTRE PAR STATUT */}
+      <div className="flex items-center gap-2">
+        <span className="text-sm font-medium text-gray-700">Statut :</span>
+        <div className="flex gap-2">
+          <button
+            onClick={() => onActiveChange(undefined)}
+            className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              active === undefined
+                ? 'bg-blue-900 text-white'
+                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            }`}
+          >
+            Tous
+          </button>
+          <button
+            onClick={() => onActiveChange(true)}
+            className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              active === true
+                ? 'bg-green-600 text-white'
+                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            }`}
+          >
+            Actifs
+          </button>
+          <button
+            onClick={() => onActiveChange(false)}
+            className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              active === false
+                ? 'bg-red-600 text-white'
+                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            }`}
+          >
+            Inactifs
+          </button>
+        </div>
+      </div>
+
+    </div>
+  );
+}

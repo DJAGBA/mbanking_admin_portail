@@ -102,8 +102,8 @@ export const getUserById = async (id: string) => {
   
   if (USE_MOCK) {
     // Determine if user exists in mock
-    // IDs 1 and 2 exist (jane.doe, john.doe)
-    const mockResponse = ['1', '2'].includes(id) ? 'found' : 'not_found';
+    // IDs 1 and 2 exist, others don't
+    const mockResponse = ['1', '2', '3'].includes(id) ? 'found' : 'not_found';
     
     const response = await axios.get<GetUserResponse>(
       `/users/${id}`,
@@ -163,21 +163,26 @@ export const createUser = async (data: CreateUserRequest) => {
         throw new Error("Champ non reconnu dans la requête");
       case 'created':
       default:
-        const newUser: UserData = {
-          id: `mock_${Date.now()}`,
-          username: data.username,
-          email: data.email,
-          name: data.name || '',
-          active: data.active ?? true,
-          version: data.version || 'v1',
-          operation: data.operation || '',
-          callbackUrl: data.callbackUrl || '',
-          corporateMomoAccount: data.corporateMomoAccount || '',
-          corporateMomoCode: data.corporateMomoCode || '',
-          momoAlias: data.momoAlias || '',
-          momoCode: data.momoCode || '',
-        };
-        return newUser;
+        {
+          const now = new Date().toISOString();
+          const newUser: UserData = {
+            id: `mock_${Date.now()}`,
+            username: data.username,
+            email: data.email,
+            name: data.name || '',
+            active: data.active ?? true,
+            version: data.version || 'v1',
+            operation: data.operation || '',
+            callbackUrl: data.callbackUrl || '',
+            corporateMomoAccount: data.corporateMomoAccount || '',
+            corporateMomoCode: data.corporateMomoCode || '',
+            momoAlias: data.momoAlias || '',
+            momoCode: data.momoCode || '',
+            createdAt: now,
+            updatedAt: now,
+          };
+          return newUser;
+        }
     }
   }
 
@@ -211,24 +216,29 @@ export const updateUser = async (
       throw new Error("Aucun champ fourni pour la mise à jour");
     }
 
-    const updatedUser: UserData = {
-      id: Number(userId),
-      username: data.username || `mock_user_${userId}`,
-      email: data.email || `mock_${userId}@example.com`,
-      name: data.name || '',
-      active: data.active ?? true,
-      version: data.version || 'v1',
-      operation: data.operation || '',
-      callbackUrl: data.callbackUrl || '',
-      corporateMomoAccount: data.corporateMomoAccount || '',
-      corporateMomoCode: data.corporateMomoCode || '',
-      momoAlias: data.momoAlias || '',
-      momoCode: data.momoCode || '',
-    };
-
-    return updatedUser;
+    {
+      const now = new Date().toISOString();
+      const updatedUser: UserData = {
+        id: userId,
+        username: data.username || `mock_user_${userId}`,
+        email: data.email || `mock_${userId}@example.com`,
+        name: data.name || '',
+        active: data.active ?? true,
+        version: data.version || 'v1',
+        operation: data.operation || '',
+        callbackUrl: data.callbackUrl || '',
+        corporateMomoAccount: data.corporateMomoAccount || '',
+        corporateMomoCode: data.corporateMomoCode || '',
+        momoAlias: data.momoAlias || '',
+        momoCode: data.momoCode || '',
+        createdAt: now,
+        updatedAt: now,
+      };
+      return updatedUser;
+    }
   }
 
+  const response = await axios.put(`/users/${userId}`, data);
   const code = response.data?.status?.code;
   const errorMsg = response.data?.status?.message || response.data?.status?.description;
 
@@ -250,20 +260,25 @@ export const activateUser = async (id: string): Promise<UserData> => {
       throw new Error("Utilisateur introuvable");
     }
 
-    return {
-      id: Number(id),
-      username: `mock_user_${id}`,
-      email: `mock_${id}@example.com`,
-      name: "Mock User",
-      active: true,
-      version: "v1",
-      operation: "activated",
-      callbackUrl: "",
-      corporateMomoAccount: "",
-      corporateMomoCode: "",
-      momoAlias: "",
-      momoCode: "",
-    };
+    {
+      const now = new Date().toISOString();
+      return {
+        id: id,
+        username: `mock_user_${id}`,
+        email: `mock_${id}@example.com`,
+        name: "Mock User",
+        active: true,
+        version: "v1",
+        operation: "activated",
+        callbackUrl: "",
+        corporateMomoAccount: "",
+        corporateMomoCode: "",
+        momoAlias: "",
+        momoCode: "",
+        createdAt: now,
+        updatedAt: now,
+      };
+    }
   }
 
   const response = await axios.patch(`/users/${id}/activate`);
@@ -292,20 +307,25 @@ export const deactivateUser = async (id: string): Promise<UserData> => {
       throw new Error("Utilisateur introuvable");
     }
 
-    return {
-      id: Number(id),
-      username: `mock_user_${id}`,
-      email: `mock_${id}@example.com`,
-      name: "Mock User",
-      active: false, 
-      version: "v1",
-      operation: "deactivated",
-      callbackUrl: "",
-      corporateMomoAccount: "",
-      corporateMomoCode: "",
-      momoAlias: "",
-      momoCode: "",
-    };
+    {
+      const now = new Date().toISOString();
+      return {
+        id: id,
+        username: `mock_user_${id}`,
+        email: `mock_${id}@example.com`,
+        name: "Mock User",
+        active: false,
+        version: "v1",
+        operation: "deactivated",
+        callbackUrl: "",
+        corporateMomoAccount: "",
+        corporateMomoCode: "",
+        momoAlias: "",
+        momoCode: "",
+        createdAt: now,
+        updatedAt: now,
+      };
+    }
   }
 
 

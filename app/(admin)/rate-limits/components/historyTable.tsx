@@ -1,0 +1,84 @@
+'use client';
+
+import { RateLimitHistory } from '@/src/types/rate-limit';
+
+type historyTableProps = {
+  history: RateLimitHistory[]
+}
+
+const actionLabels = {
+  created: { label: 'Créé', color: 'bg-green-100 text-green-700' },
+  updated: { label: 'Modifié', color: 'bg-blue-100 text-blue-700' },
+  expired: { label: 'Expiré', color: 'bg-yellow-100 text-yellow-700' },
+  cancelled: { label: 'Annulé', color: 'bg-red-100 text-red-700' },
+}
+
+export function HistoryTable({ history }: historyTableProps) {
+  if (history.length === 0) {
+    return (
+      <div className="py-12 flex flex-col items-center justify-center">
+        <p className="text-gray-500 font-medium">Aucun historique disponible</p>
+      </div>
+    );
+  }
+
+  return (
+    <table className="w-full">
+      <thead>
+        <tr className="bg-gray-50 border-b border-gray-200">
+          <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+            Action
+          </th>
+          <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+            Plan
+          </th>
+          <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+            Notes
+          </th>
+          <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+            Date
+          </th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-gray-100">
+        {history.map((item) => (
+          <tr key={item.id} className="hover:bg-gray-50 transition-colors">
+
+            <td className="px-6 py-4">
+              <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
+                actionLabels[item.action]?.color || 'bg-gray-100 text-gray-700'
+              }`}>
+                {actionLabels[item.action]?.label || item.action}
+              </span>
+            </td>
+
+            <td className="px-6 py-4">
+              <span className="text-sm font-mono font-medium text-gray-900">
+                {item.planName}
+              </span>
+            </td>
+
+            <td className="px-6 py-4">
+              <span className="text-sm text-gray-600">
+                {item.notes || '—'}
+              </span>
+            </td>
+
+            <td className="px-6 py-4">
+              <span className="text-sm text-gray-900">
+                {new Date(item.createdAt).toLocaleDateString('fr-FR', {
+                  day: '2-digit',
+                  month: '2-digit',
+                  year: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+              </span>
+            </td>
+
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}

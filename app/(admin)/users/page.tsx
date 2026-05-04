@@ -190,7 +190,7 @@ const handleActivate = async (id: string) => {
   try {
     const result = await resetPassword(id);
 
-    const description = result?.status?.description || "Réponse invalide";
+    const description = result?.description || "Réponse invalide";
     setDialogConfig({
       title: 'Succès',
       message: description,

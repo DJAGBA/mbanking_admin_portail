@@ -63,14 +63,14 @@ export function UserTable({
 }: UserTableProps) {
   return (
     <div className="overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
-      <table className="w-full text-base md:text-lg text-left bg-white">
+      <table className="w-full text-base text-left bg-white">
         <thead className="bg-gray-50 border-b border-gray-200">
           <tr>
             <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Utilisateur</th>
             <th scope="col" className="px-6 py-4 font-semibold text-gray-900 hidden sm:table-cell">Email</th>
             <th scope="col" className="hidden md:table-cell px-6 py-4 font-semibold text-gray-900">Nom Complet</th>
             <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Statut</th>
-            <th scope="col" className="px-6 py-4 text-right font-semibold text-gray-900">Actions</th>
+            <th scope="col" className="px-6 py-4 pr-8 font-semibold text-gray-900 text-right">Actions</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100">
@@ -94,7 +94,7 @@ export function UserTable({
                 <td className="px-6 py-4">
                   <StatusBadge active={user.active} />
                 </td>
-                <td className="px-6 py-4">
+                <td className="px-6 py-4 pr-8">
                   <div className="flex justify-end items-center gap-1">
                     {onDetail && (
                       <ActionButton icon={Eye} label="Voir détails" onClick={() => onDetail(user)} />

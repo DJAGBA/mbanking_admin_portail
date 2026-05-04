@@ -153,6 +153,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
                 label="Username" 
                 name="username" 
                 required
+                maxLength={50}
                 value={formData.username} 
                 onChange={handleChange} 
                 disabled={!!user}
@@ -165,6 +166,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
                 name="email" 
                 type="email" 
                 required
+                maxLength={100}
                 value={formData.email} 
                 onChange={handleChange}
                 error={fieldErrors.email} 
@@ -177,21 +179,24 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <InputField 
                 label="Nom complet" 
-                name="name" 
+                name="name"
+                maxLength={100}
                 value={formData.name} 
                 onChange={handleChange}
                 placeholder="John Doe"
               />
               <InputField 
                 label="Version" 
-                name="version" 
+                name="version"
+                maxLength={10}
                 value={formData.version} 
                 onChange={handleChange}
                 placeholder="v1.0"
               />
               <InputField 
                 label="Opération" 
-                name="operation" 
+                name="operation"
+                maxLength={50}
                 value={formData.operation} 
                 onChange={handleChange}
                 placeholder="payment"
@@ -200,6 +205,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
                 label="Callback URL" 
                 name="callbackUrl" 
                 type="url"
+                maxLength={255}
                 value={formData.callbackUrl} 
                 onChange={handleChange}
                 placeholder="https://example.com/callback"
@@ -214,28 +220,32 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <InputField 
                   label="Compte Corporate" 
-                  name="corporateMomoAccount" 
+                  name="corporateMomoAccount"
+                  maxLength={50}
                   value={formData.corporateMomoAccount} 
                   onChange={handleChange}
                   placeholder="ACC-12345"
                 />
                 <InputField 
                   label="Code Corporate" 
-                  name="corporateMomoCode" 
+                  name="corporateMomoCode"
+                  maxLength={50}
                   value={formData.corporateMomoCode} 
                   onChange={handleChange}
                   placeholder="CORP-001"
                 />
                 <InputField 
                   label="Alias MoMo" 
-                  name="momoAlias" 
+                  name="momoAlias"
+                  maxLength={50}
                   value={formData.momoAlias} 
                   onChange={handleChange}
                   placeholder="John Mobile"
                 />
                 <InputField 
                   label="Code MoMo" 
-                  name="momoCode" 
+                  name="momoCode"
+                  maxLength={50}
                   value={formData.momoCode} 
                   onChange={handleChange}
                   placeholder="MOMO-001"

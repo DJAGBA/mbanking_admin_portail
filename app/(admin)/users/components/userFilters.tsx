@@ -11,8 +11,8 @@ const FILTER_OPTIONS = [
   { 
     label: 'Tous', 
     value: undefined, 
-    activeClass: 'bg-blue-600 text-white shadow-sm',
-    inactiveClass: 'text-gray-500 hover:text-blue-600 hover:bg-blue-50/50' 
+    activeClass: 'bg-blue-900 text-white shadow-sm',
+    inactiveClass: 'text-gray-500 hover:text-blue-900 hover:bg-blue-50/50' 
   },
   { 
     label: 'Actifs', 
@@ -52,7 +52,7 @@ export function UserFilters({
               className={`
                 px-5 py-1.5 text-sm font-medium rounded-lg 
                 transition-all duration-200
-                focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-500
+                focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-900
                 ${isSelected ? opt.activeClass : opt.inactiveClass}
               `}
             >
