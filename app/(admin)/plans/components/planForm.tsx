@@ -52,174 +52,177 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      onClick={onCancel}
-      role="dialog"
-      tabIndex={0}
-      onKeyDown={e => {
-        if (e.key === 'Escape') onCancel();
-      }}
-    >
-      <div className="absolute inset-0 bg-black/50" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      {/* Overlay */}
       <div
-        className="relative bg-white rounded-xl shadow-2xl w-full max-w-lg mx-4 p-6 max-h-[90vh] overflow-y-auto"
+        className="fixed inset-0 bg-black/80 backdrop-blur-sm"
+        onClick={onCancel}
+        aria-hidden="true"
+      />
+
+      {/* Modal */}
+      <div
+        className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
-        role="document"
-        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
       >
-        {/* HEADER */}
-        <div className="flex items-center justify-between mb-6">
+        {/* Header */}
+        <div className="flex items-center justify-between p-6 border-b">
           <h2 className="text-xl font-bold text-gray-900">
             {plan ? 'Modifier le plan' : 'Créer un plan'}
           </h2>
-          <button onClick={onCancel} className="text-gray-400 hover:text-gray-600">
-            <X className="w-5 h-5" />
+          <button
+            onClick={onCancel}
+            className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+            aria-label="Fermer"
+          >
+            <X className="w-6 h-6" />
           </button>
         </div>
 
-        {/* ERROR */}
-        {error && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-4">
-            <p className="text-red-800 text-sm font-medium">{error}</p>
-          </div>
-        )}
+        {/* Corps scrollable */}
+        <div className="p-6 overflow-y-auto space-y-4">
+          {/* Error */}
+          {error && (
+            <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-4">
+              <p className="text-red-800 text-sm font-medium">{error}</p>
+            </div>
+          )}
 
-        {/* FORM */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-
-          <div>
-            <label htmlFor="name" className="block text-sm font-semibold text-gray-900 mb-2">
-              Nom <span className="text-red-600">*</span>
-            </label>
-            <input
-              id="name"
-              type="text"
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              disabled={!!plan}
-              required
-              maxLength={50}
-              placeholder="ex: standard, premium..."
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent bg-white disabled:bg-gray-100 disabled:cursor-not-allowed"
-            />
-            <p className="text-xs text-gray-500 mt-1 text-right">
-              {formData.name.length}/50
-            </p>
-          </div>
-
-          <div>
-            <label htmlFor="displayName" className="block text-sm font-semibold text-gray-900 mb-2">
-              Nom d&apos;affichage <span className="text-red-600">*</span>
-            </label>
-            <input
-              id="displayName"
-              type="text"
-              name="displayName"
-              value={formData.displayName}
-              onChange={handleChange}
-              required
-              maxLength={100}
-              placeholder="ex: Plan Standard, Plan Premium..."
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent bg-white"
-            />
-            <p className="text-xs text-gray-500 mt-1 text-right">
-              {formData.displayName.length}/100
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off">
             <div>
-              <label htmlFor="pointsPerMinute" className="block text-sm font-semibold text-gray-900 mb-2">
-                Quota/minute <span className="text-red-600">*</span>
+              <label htmlFor="name" className="block text-sm font-semibold text-gray-900 mb-2">
+                Nom <span className="text-red-600">*</span>
               </label>
               <input
-                id="pointsPerMinute"
-                type="number"
-                name="pointsPerMinute"
-                value={formData.pointsPerMinute}
+                id="name"
+                type="text"
+                name="name"
+                value={formData.name}
                 onChange={handleChange}
+                disabled={!!plan}
                 required
-                min={1}
-                placeholder="ex: 60"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent bg-white"
+                maxLength={50}
+                autoComplete="off"
+                placeholder="ex: standard, premium..."
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent bg-white disabled:bg-gray-100 disabled:cursor-not-allowed"
               />
+              <p className="text-xs text-gray-500 mt-1 text-right">
+                {formData.name.length}
+              </p>
             </div>
+
             <div>
-              <label htmlFor="pointsPerHour" className="block text-sm font-semibold text-gray-900 mb-2">
-                Quota/heure <span className="text-red-600">*</span>
+              <label htmlFor="displayName" className="block text-sm font-semibold text-gray-900 mb-2">
+                Nom d&apos;affichage
               </label>
               <input
-                id="pointsPerHour"
-                type="number"
-                name="pointsPerHour"
-                value={formData.pointsPerHour}
+                id="displayName"
+                type="text"
+                name="displayName"
+                value={formData.displayName}
                 onChange={handleChange}
-                required
-                min={1}
-                placeholder="ex: 1000"
+                maxLength={100}
+                autoComplete="off"
+                placeholder="ex: Plan Standard, Plan Premium..."
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent bg-white"
               />
+              <p className="text-xs text-gray-500 mt-1 text-right">
+                {formData.displayName.length}
+              </p>
             </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label htmlFor="pointsPerMinute" className="block text-sm font-semibold text-gray-900 mb-2">
+                  Quota/min
+                </label>
+                <input
+                  id="pointsPerMinute"
+                  type="number"
+                  name="pointsPerMinute"
+                  value={formData.pointsPerMinute}
+                  onChange={handleChange}
+                  min={1}
+                  autoComplete="off"
+                  placeholder="60"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent bg-white"
+                />
+              </div>
+              <div>
+                <label htmlFor="pointsPerHour" className="block text-sm font-semibold text-gray-900 mb-2">
+                  Quota/h
+                </label>
+                <input
+                  id="pointsPerHour"
+                  type="number"
+                  name="pointsPerHour"
+                  value={formData.pointsPerHour}
+                  onChange={handleChange}
+                  min={1}
+                  autoComplete="off"
+                  placeholder="1000"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent bg-white"
+                />
+              </div>
+              <div>
+                <label htmlFor="pointsPerDay" className="block text-sm font-semibold text-gray-900 mb-2">
+                  Quota/j
+                </label>
+                <input
+                  id="pointsPerDay"
+                  type="number"
+                  name="pointsPerDay"
+                  value={formData.pointsPerDay}
+                  onChange={handleChange}
+                  min={1}
+                  autoComplete="off"
+                  placeholder="10000"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent bg-white"
+                />
+              </div>
+            </div>
+
             <div>
-              <label htmlFor="pointsPerDay" className="block text-sm font-semibold text-gray-900 mb-2">
-                Quota/jour
+              <label htmlFor="description" className="block text-sm font-semibold text-gray-900 mb-2">
+                Description
               </label>
-              <input
-                id="pointsPerDay"
-                type="number"
-                name="pointsPerDay"
-                value={formData.pointsPerDay}
+              <textarea
+                id="description"
+                name="description"
+                value={formData.description}
                 onChange={handleChange}
-                min={1}
-                placeholder="ex: 10000"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent bg-white"
+                rows={3}
+                maxLength={255}
+                autoComplete="off"
+                placeholder="Description du plan"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent bg-white resize-none"
               />
+              <p className="text-xs text-gray-500 mt-1 text-right">
+                {formData.description.length}
+              </p>
             </div>
-          </div>
 
-          <div>
-            <label htmlFor="description" className="block text-sm font-semibold text-gray-900 mb-2">
-              Description
-            </label>
-            <textarea
-              id="description"
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              rows={3}
-              maxLength={255}
-              placeholder="Description du plan"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent bg-white resize-none"
-            />
-            <p className="text-xs text-gray-500 mt-1 text-right">
-              {formData.description.length}/255
-            </p>
-          </div>
-
-          {/* FOOTER */}
-          <div className="flex gap-3 pt-2">
-            <button
-              type="button"
-              onClick={onCancel}
-              className="flex-1 px-4 py-2.5 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors"
-            >
-              Annuler
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex-1 px-4 py-2.5 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-blue-900 hover:bg-blue-950"
-            >
-              {loading
-                ? 'Enregistrement...'
-                : plan
-                  ? 'Modifier'
-                  : 'Créer'}
-            </button>
-          </div>
-        </form>
+            {/* Footer */}
+            <div className="flex gap-3 pt-2">
+              <button
+                type="button"
+                onClick={onCancel}
+                className="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition-colors"
+              >
+                Annuler
+              </button>
+              <button
+                type="submit"
+                disabled={loading}
+                className="flex-1 px-4 py-2.5 text-white font-medium rounded-lg bg-blue-900 hover:bg-blue-950 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loading ? 'Enregistrement...' : plan ? 'Modifier' : 'Créer'}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );

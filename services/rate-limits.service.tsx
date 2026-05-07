@@ -16,7 +16,6 @@ export const getRateLimits = async (
   active?: boolean
 ) => {
   if (USE_MOCK) {
-    // Données hardcodées directement — pas d'appel Postman
     return {
       data: {
         items: [
@@ -52,8 +51,14 @@ export const getRateLimits = async (
     };
   }
 
+  const params = new URLSearchParams();
+  params.append('page', page.toString());
+  params.append('limit', Math.min(limit, 100).toString());
+  if (planName) params.append('planName', planName);
+  if (active !== undefined) params.append('active', active.toString());
+
   const response = await axios.get<ListRateLimitsResponse>(
-    `/rate-limits?page=${page}&limit=${limit}`
+    `/rate-limits?${params.toString()}`
   );
   return response.data;
 };
@@ -121,6 +126,8 @@ export const getRateLimitHistory = async (
   page: number = 1,
   limit: number = 20,
   action?: string,
+  dateFrom?: string,
+  dateTo?: string,
 ) => {
   if (USE_MOCK) {
     return {
@@ -144,8 +151,15 @@ export const getRateLimitHistory = async (
     };
   }
 
+  const params = new URLSearchParams();
+  params.append('page', page.toString());
+  params.append('limit', Math.min(limit, 100).toString());
+  if (action) params.append('action', action);
+  if (dateFrom) params.append('dateFrom', dateFrom);
+  if (dateTo) params.append('dateTo', dateTo);
+
   const response = await axios.get<RateLimitHistoryResponse>(
-    `/rate-limits/users/${userId}/history?page=${page}&limit=${limit}`
+    `/rate-limits/users/${userId}/history?${params.toString()}`
   );
   return response.data;
 };

@@ -105,55 +105,72 @@ export default function UsersPage() {
   };
 
   const handleDelete = async (id: string) => {
-  setDialogConfig({
-    title: "Supprimer l'utilisateur",
-    message: "Êtes-vous sûr de vouloir supprimer cet utilisateur ?",
-    isDangerous: true,
-    onConfirm: async () => {
-      try {
-        const result = await deleteUser(id);
-
+    setDialogConfig({
+      title: "Supprimer l'utilisateur",
+      message: "Êtes-vous sûr de vouloir supprimer cet utilisateur ?",
+      isDangerous: true,
+      onConfirm: () => {
         setDialogConfig({
-          title: result.status.code === 200 ? "Succès" : "Erreur",
-          message: result.status.description, 
-          description: "",
-          onConfirm: () => setDialogOpen(false),
-        });
-
-        setDialogOpen(true); 
-        await fetchUsers(); 
-      } catch (err: unknown) {
-        const error = err as Error;
-        setDialogConfig({
-          title: "Erreur",
-          message: error?.message || "Erreur lors de la suppression",
-          description: "",
-          onConfirm: () => setDialogOpen(false),
+          title: "Confirmation finale",
+          message: "Cette action est irréversible. Voulez-vous vraiment continuer ?",
+          isDangerous: true,
+          onConfirm: async () => {
+            try {
+              const result = await deleteUser(id);
+              setDialogConfig({
+                title: result.status.code === 200 ? "Succès" : "Erreur",
+                message: result.status.description,
+                description: "",
+                onConfirm: () => setDialogOpen(false),
+              });
+              setDialogOpen(true);
+              await fetchUsers();
+            } catch (err: unknown) {
+              const error = err as Error;
+              setDialogConfig({
+                title: "Erreur",
+                message: error?.message || "Erreur lors de la suppression",
+                description: "",
+                onConfirm: () => setDialogOpen(false),
+              });
+              setDialogOpen(true);
+            }
+          },
+          onCancel: () => setDialogOpen(false),
         });
         setDialogOpen(true);
-      }
-    },
-  });
-  setDialogOpen(true);
-};
+      },
+      onCancel: () => setDialogOpen(false),
+    });
+    setDialogOpen(true);
+  };
 
 const handleActivate = async (id: string) => {
   setDialogConfig({
     title: "Activer l'utilisateur",
     message: "Êtes-vous sûr de vouloir activer cet utilisateur ?",
-    onConfirm: async () => {
-      try {
-        const updatedUser = await activateUser(id); // mock renvoie active: true
-        setUsers((prev) =>
-          prev.map((u) => (u.id === updatedUser.id ? updatedUser : u))
-        );
-        setDialogOpen(false);
-      } catch (err: unknown) {
-        const error = err as Error;
-        setError(error?.message || "Erreur lors de l'activation");
-        setDialogOpen(false);
-      }
+    onConfirm: () => {
+      setDialogConfig({
+        title: "Confirmation finale",
+        message: "Voulez-vous vraiment activer cet utilisateur ?",
+        onConfirm: async () => {
+          try {
+            const updatedUser = await activateUser(id);
+            setUsers((prev) =>
+              prev.map((u) => (u.id === updatedUser.id ? updatedUser : u))
+            );
+            setDialogOpen(false);
+          } catch (err: unknown) {
+            const error = err as Error;
+            setError(error?.message || "Erreur lors de l'activation");
+            setDialogOpen(false);
+          }
+        },
+        onCancel: () => setDialogOpen(false),
+      });
+      setDialogOpen(true);
     },
+    onCancel: () => setDialogOpen(false),
   });
   setDialogOpen(true);
 };
@@ -164,90 +181,115 @@ const handleActivate = async (id: string) => {
     title: "Désactiver l'utilisateur",
     message: "Êtes-vous sûr de désactiver cet utilisateur ?",
     isDangerous: true,
-    onConfirm: async () => {
-      try {
-        const updatedUser = await deactivateUser(id); // mock renvoie active: false
-        setUsers((prev) =>
-          prev.map((u) => (u.id === updatedUser.id ? updatedUser : u))
-        );
-        setDialogOpen(false);
-      } catch (err: unknown) {
-        const error = err as Error;
-        setError(error?.message || "Erreur lors de la désactivation");
-        setDialogOpen(false);
-      }
+    onConfirm: () => {
+      setDialogConfig({
+        title: "Confirmation finale",
+        message: "Voulez-vous vraiment désactiver cet utilisateur ?",
+        isDangerous: true,
+        onConfirm: async () => {
+          try {
+            const updatedUser = await deactivateUser(id);
+            setUsers((prev) =>
+              prev.map((u) => (u.id === updatedUser.id ? updatedUser : u))
+            );
+            setDialogOpen(false);
+          } catch (err: unknown) {
+            const error = err as Error;
+            setError(error?.message || "Erreur lors de la désactivation");
+            setDialogOpen(false);
+          }
+        },
+        onCancel: () => setDialogOpen(false),
+      });
+      setDialogOpen(true);
     },
+    onCancel: () => setDialogOpen(false),
   });
   setDialogOpen(true);
 };
 
   const handleResetPassword = async (id: string) => {
-  setDialogConfig({
-    title: 'Réinitialiser le mot de passe',
-    message: "Un nouvel email sera envoyé à l'utilisateur.",
-    description: 'Voulez-vous continuer ?',
-    onConfirm: async () => {
-  try {
-    const result = await resetPassword(id);
-
-    const description = result?.description || "Réponse invalide";
     setDialogConfig({
-      title: 'Succès',
-      message: description,
-      description: '',
-      onConfirm: () => setDialogOpen(false),
+      title: 'Réinitialiser le mot de passe',
+      message: "Un nouvel email sera envoyé à l'utilisateur.",
+      description: 'Voulez-vous continuer ?',
+      onConfirm: () => {
+        setDialogConfig({
+          title: 'Confirmation finale',
+          message: "Êtes-vous vraiment sûr de vouloir réinitialiser le mot de passe ?",
+          onConfirm: async () => {
+            try {
+              const result = await resetPassword(id);
+              const description = result?.description || "Réponse invalide";
+              setDialogConfig({
+                title: 'Succès',
+                message: description,
+                description: '',
+                onConfirm: () => setDialogOpen(false),
+              });
+              setDialogOpen(true);
+            } catch (err: unknown) {
+              const error = err as Error;
+              setDialogConfig({
+                title: 'Erreur',
+                message: error?.message || 'Erreur lors de la réinitialisation',
+                description: '',
+                onConfirm: () => setDialogOpen(false),
+              });
+              setDialogOpen(true);
+            }
+          },
+          onCancel: () => setDialogOpen(false),
+        });
+        setDialogOpen(true);
+      },
+      onCancel: () => setDialogOpen(false),
     });
-
     setDialogOpen(true);
-  } catch (err: unknown) {
-    const error = err as Error;
-    setDialogConfig({
-      title: 'Erreur',
-      message: error?.message || 'Erreur lors de la réinitialisation',
-      description: '',
-      onConfirm: () => setDialogOpen(false),
-    });
-    setDialogOpen(true);
-  }
-}
-  });
-  setDialogOpen(true);
-};
+  };
 
 
   const handleRevokeToken = async (id: string) => {
-  setDialogConfig({
-    title: "Révoquer les tokens",
-    message: "L'utilisateur devra se reconnecter.",
-    description: "Voulez-vous continuer ?",
-    isDangerous: true,
-    onConfirm: async () => {
-      try {
-        const result = await revokeTokens(id);
-
+    setDialogConfig({
+      title: "Révoquer les tokens",
+      message: "L'utilisateur devra se reconnecter.",
+      description: "Voulez-vous continuer ?",
+      isDangerous: true,
+      onConfirm: () => {
         setDialogConfig({
-          title: result.status.code === 200 ? "Succès" : "Erreur",
-          message: result.status.description,
-          description: "",
-          onConfirm: () => setDialogOpen(false),
-        });
-
-        setDialogOpen(true); // réouvre le modal avec le message de résultat
-        await fetchUsers();  // refresh la liste
-      } catch (err: unknown) {
-        const error = err as Error;
-        setDialogConfig({
-          title: "Erreur",
-          message: error?.message || "Erreur lors de la révocation",
-          description: "",
-          onConfirm: () => setDialogOpen(false),
+          title: "Confirmation finale",
+          message: "Êtes-vous vraiment sûr de vouloir révoquer les tokens ?",
+          isDangerous: true,
+          onConfirm: async () => {
+            try {
+              const result = await revokeTokens(id);
+              setDialogConfig({
+                title: result.status.code === 200 ? "Succès" : "Erreur",
+                message: result.status.description,
+                description: "",
+                onConfirm: () => setDialogOpen(false),
+              });
+              setDialogOpen(true);
+              await fetchUsers();
+            } catch (err: unknown) {
+              const error = err as Error;
+              setDialogConfig({
+                title: "Erreur",
+                message: error?.message || "Erreur lors de la révocation",
+                description: "",
+                onConfirm: () => setDialogOpen(false),
+              });
+              setDialogOpen(true);
+            }
+          },
+          onCancel: () => setDialogOpen(false),
         });
         setDialogOpen(true);
-      }
-    },
-  });
-  setDialogOpen(true);
-};
+      },
+      onCancel: () => setDialogOpen(false),
+    });
+    setDialogOpen(true);
+  };
 
 
   // ========== RENDER CONTENT ==========
@@ -351,10 +393,12 @@ const handleActivate = async (id: string) => {
       <div className="space-y-6">
 
         {/* PAGE HEADER */}
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Utilisateurs</h1>
-          <p className="text-gray-600">Gestion des comptes utilisateurs de la plateforme</p>
-        </div>
+       <div>
+       <h1 className="text-3xl font-bold text-gray-900 mb-2">Utilisateurs</h1>
+       <p className="text-gray-600">
+           Administrez les comptes utilisateurs, gérez les habilitations et surveillez les accès à la plateforme mbanking.
+       </p>
+       </div>
 
         {/* ERROR ALERT */}
         {error && (

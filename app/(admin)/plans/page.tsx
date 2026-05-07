@@ -182,7 +182,7 @@ export default function PlansPage() {
       {/* PAGE HEADER */}
       <div>
         <h1 className="text-3xl font-bold text-gray-900 mb-2">Plans tarifaires</h1>
-        <p className="text-gray-600">Gestion des quotas de requêtes par minute, heure et jour</p>
+        <p className="text-gray-600">Configurez les seuils de consommation et supervisez la distribution des quotas de requêtes par palier temporel.</p>
       </div>
 
       {/* ERROR ALERT */}

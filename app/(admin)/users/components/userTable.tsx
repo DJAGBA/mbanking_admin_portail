@@ -33,7 +33,7 @@ const StatusBadge = ({ active }: { active: boolean }) => (
 
 const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionButtonProps) => {
   const variants = {
-    blue: 'text-blue-600 hover:bg-blue-50',
+    blue: 'text-[#1e3a8a] hover:bg-[#e6eaf3]',
     red: 'text-red-600 hover:bg-red-50',
     purple: 'text-purple-600 hover:bg-purple-50',
     yellow: 'text-yellow-600 hover:bg-yellow-50',
@@ -62,7 +62,7 @@ export function UserTable({
   users, onEdit, onActivate, onDeactivate, onResetPassword, onRevokeToken, onDelete, onDetail 
 }: UserTableProps) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
+    <div className="overflow-x-auto">
       <table className="w-full text-base text-left bg-white">
         <thead className="bg-gray-50 border-b border-gray-200">
           <tr>

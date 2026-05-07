@@ -30,6 +30,16 @@ export function PlanFilters({ active, onActiveChange }: PlanFiltersProps) {
         >
           Actifs
         </button>
+        <button
+          onClick={() => onActiveChange(false)}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+            active === false
+              ? 'bg-red-600 text-white'
+              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+          }`}
+        >
+          Inactifs
+        </button>
       </div>
     </div>
   );

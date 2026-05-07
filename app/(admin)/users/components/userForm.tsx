@@ -114,14 +114,15 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Overlay */}
-      <div 
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm" 
-        onClick={() => !loading && onCancel()} 
+      {/* Overlay identique à UserDetailModal, bien positionné */}
+      <div
+        style={{ zIndex: 51 }}
+        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+        onClick={() => !loading && onCancel()}
+        aria-hidden="true"
       />
-      
       {/* Modal */}
-      <div className="relative bg-white rounded-xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[95vh]">
+      <div className="relative z-60 bg-white rounded-xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[95vh]">
         <form onSubmit={handleSubmit} className="flex flex-col max-h-[95vh]">
           {/* Header */}
           <div className="p-6 border-b flex items-center justify-between">
@@ -150,8 +151,8 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
             {/* Section Identité */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <InputField 
-                label="Username" 
-                name="username" 
+                label="Nom d'utilisateur" 
+                name="Nom d'utilisateur " 
                 required
                 maxLength={50}
                 value={formData.username} 
@@ -180,6 +181,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
               <InputField 
                 label="Nom complet" 
                 name="name"
+                  required
                 maxLength={100}
                 value={formData.name} 
                 onChange={handleChange}
@@ -188,6 +190,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
               <InputField 
                 label="Version" 
                 name="version"
+                  required
                 maxLength={10}
                 value={formData.version} 
                 onChange={handleChange}
@@ -196,6 +199,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
               <InputField 
                 label="Opération" 
                 name="operation"
+                  required
                 maxLength={50}
                 value={formData.operation} 
                 onChange={handleChange}
@@ -205,6 +209,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
                 label="Callback URL" 
                 name="callbackUrl" 
                 type="url"
+                  required
                 maxLength={255}
                 value={formData.callbackUrl} 
                 onChange={handleChange}
@@ -254,15 +259,15 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
             </div>
 
             {/* Statut */}
-            <label className="flex items-center gap-3 p-4 bg-blue-50/50 rounded-xl cursor-pointer border border-blue-100 hover:bg-blue-50 transition-colors w-fit">
+            <label className="flex items-center gap-3 p-4 bg-[#e6eaf3] rounded-xl cursor-pointer border border-[#1e3a8a] hover:bg-[#d3d8e3] transition-colors w-fit">
               <input 
                 type="checkbox" 
                 name="active" 
                 checked={formData.active} 
                 onChange={handleChange}
-                className="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                className="w-5 h-5 rounded border-gray-300 text-[#1e3a8a] focus:ring-[#1e3a8a]"
               />
-              <span className="text-sm font-semibold text-blue-900">Utilisateur Actif</span>
+              <span className="text-sm font-semibold text-[#1e3a8a]">Utilisateur Actif</span>
             </label>
           </div>
 
@@ -272,7 +277,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
               type="button" 
               onClick={onCancel}
               disabled={loading}
-              className="flex-1 px-4 py-2.5 bg-white border border-gray-300 rounded-lg font-semibold hover:bg-gray-50 transition-all shadow-sm disabled:opacity-50"
+              className="flex-1 px-4 py-2.5 bg-red-600 border border-red-700 rounded-lg font-semibold hover:bg-red-700 transition-all shadow-sm disabled:opacity-50 text-white"
             >
               Annuler
             </button>

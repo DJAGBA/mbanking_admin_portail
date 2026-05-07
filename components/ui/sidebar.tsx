@@ -25,7 +25,7 @@ const menuItems: MenuItem[] = [
   { label: 'Utilisateurs', href: '/users', icon: Users },
   { label: 'Plans tarifaires', href: '/plans', icon: DollarSign },
   { label: 'Limites par Plans', href: '/rate-limits', icon: Zap },
-  { label: 'Limites par URLs', href: '/rate-limits/urls', icon: Link2 },
+  { label: 'Limites par URLs', href: '/url-limits', icon: Link2 },
   { label: 'Banques partenaires', href: '/banks', icon: Building2 },
 ];
 

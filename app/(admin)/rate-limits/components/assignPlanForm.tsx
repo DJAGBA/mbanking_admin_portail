@@ -1,20 +1,28 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { AssignPlanRequest } from '@/src/types/rate-limit';
-import { X } from 'lucide-react';
+import { X, ChevronRight, ChevronLeft, CheckCircle2, Check } from 'lucide-react';
+import { getUsers } from '@/services/users.service';
+import { UserData } from '@/src/types/user';
 
-type assignPlanFormProps = {
-  userId: string
-  onSubmit: (data: AssignPlanRequest) => Promise<void>
-  onCancel: () => void
-}
+type AssignPlanFormProps = {
+  initialPlanName: string;
+  onSubmit: (userIds: string[], data: AssignPlanRequest) => Promise<void>;
+  onCancel: () => void;
+};
 
-export function AssignPlanForm({ userId, onSubmit, onCancel }: assignPlanFormProps) {
+export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPlanFormProps) {
+  const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [users, setUsers] = useState<UserData[]>([]);
+  const [usersLoading, setUsersLoading] = useState(true);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
   const [formData, setFormData] = useState({
-    planName: '',
+    planName: initialPlanName,
     customPointsPerMinute: '',
     customPointsPerHour: '',
     customPointsPerDay: '',
@@ -22,183 +30,282 @@ export function AssignPlanForm({ userId, onSubmit, onCancel }: assignPlanFormPro
     notes: '',
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const response = await getUsers(1, 100);
+        if (response?.data?.items) {
+          setUsers(response.data.items);
+        }
+      } catch (err) {
+        console.error('Erreur chargement utilisateurs:', err);
+      } finally {
+        setUsersLoading(false);
+      }
+    };
+    fetchUsers();
+  }, []);
+
+  const minDateTime = useMemo(() => {
+    const now = new Date();
+    now.setSeconds(0, 0);
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    return now.toISOString().slice(0, 16);
+  }, []);
+
+  useEffect(() => {
+    if (contentRef.current) {
+      contentRef.current.scrollTop = 0;
+    }
+  }, [step]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const toggleUser = (userId: string) => {
+    setSelectedUserIds(prev =>
+      prev.includes(userId) ? prev.filter(id => id !== userId) : [...prev, userId]
+    );
+  };
+
+  const nextStep = () => {
+    if (step === 1 && selectedUserIds.length === 0) {
+      setError('Veuillez sélectionner au moins un utilisateur.');
+      return;
+    }
+    setError('');
+    setStep(prev => prev + 1);
+  };
+
+  const prevStep = () => setStep(prev => prev - 1);
+
+  // ✅ FIX : on empêche la soumission native du formulaire à chaque étape sauf la dernière
+  const handleFormKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+    }
+  };
+
+  const handleSubmit = async () => {
     setLoading(true);
     setError('');
+
+    if (formData.endDate && new Date(formData.endDate) <= new Date()) {
+      setError("La date d'expiration doit être strictement après maintenant.");
+      setLoading(false);
+      return;
+    }
 
     try {
       const data: AssignPlanRequest = {
         planName: formData.planName,
-        ...(formData.customPointsPerMinute && {
-          customPointsPerMinute: Number(formData.customPointsPerMinute)
-        }),
-        ...(formData.customPointsPerHour && {
-          customPointsPerHour: Number(formData.customPointsPerHour)
-        }),
-        ...(formData.customPointsPerDay && {
-          customPointsPerDay: Number(formData.customPointsPerDay)
-        }),
+        ...(formData.customPointsPerMinute && { customPointsPerMinute: Number(formData.customPointsPerMinute) }),
+        ...(formData.customPointsPerHour && { customPointsPerHour: Number(formData.customPointsPerHour) }),
+        ...(formData.customPointsPerDay && { customPointsPerDay: Number(formData.customPointsPerDay) }),
         ...(formData.endDate && { endDate: formData.endDate }),
         ...(formData.notes && { notes: formData.notes }),
       };
 
-      await onSubmit(data);
+      await onSubmit(selectedUserIds, data);
     } catch (err: unknown) {
       const error = err as Error;
-      setError(error?.message || 'Une erreur est survenue');
+      setError(error?.message || "Erreur lors de l'affectation");
     } finally {
       setLoading(false);
     }
   };
 
+  const selectedUsers = users.filter(u => selectedUserIds.includes(String(u.id)));
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" onClick={onCancel}>
-      <div className="absolute inset-0 bg-black/50" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="fixed inset-0 bg-black/80 backdrop-blur-sm" onClick={onCancel} />
+
+      {/* ✅ FIX : remplacé <form> par <div> pour éviter toute soumission native intempestive */}
       <div
-        className="relative bg-white rounded-xl shadow-2xl w-full max-w-lg mx-4 p-6 max-h-[90vh] overflow-y-auto"
+        className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[95vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* HEADER */}
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-gray-900">Affecter un plan</h2>
-          <button onClick={onCancel} className="text-gray-400 hover:text-gray-600">
-            <X className="w-5 h-5" />
-          </button>
+        {/* Header */}
+        <div className="p-6 border-b bg-white shrink-0">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900">Affectation de Plan</h2>
+              <p className="text-sm text-gray-500 uppercase font-bold tracking-tighter">Plan : {initialPlanName}</p>
+            </div>
+            <button type="button" onClick={onCancel} className="p-2 hover:bg-gray-100 rounded-full transition-all">
+              <X className="w-6 h-6 text-gray-400" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-4">
+            {[1, 2, 3].map((s) => (
+              <div key={s} className="flex-1 flex flex-col gap-2">
+                <div className={`h-2 rounded-full transition-all duration-500 ${s <= step ? 'bg-[#1e3a8a]' : 'bg-gray-100'}`} />
+                <span className={`text-[10px] uppercase font-bold tracking-wider ${s === step ? 'text-[#1e3a8a]' : 'text-gray-400'}`}>
+                  {s === 1 ? 'Sélection' : s === 2 ? 'Config' : 'Résumé'}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* ERROR */}
-        {error && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-4">
-            <p className="text-red-800 text-sm font-medium">{error}</p>
-          </div>
-        )}
+        {/* Contenu scrollable */}
+        <div ref={contentRef} className="flex-1 overflow-y-auto p-8">
+          {error && (
+            <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm">{error}</div>
+          )}
 
-        {/* FORM */}
-        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* ✅ Étape 1 — Sélection des utilisateurs */}
+          {step === 1 && (
+            <div className="space-y-4">
+              <label className="block text-sm font-semibold text-gray-900">
+                Sélectionner les bénéficiaires ({selectedUserIds.length})
+              </label>
+              {usersLoading ? (
+                <div className="py-8 text-center text-gray-500">Chargement des utilisateurs...</div>
+              ) : (
+                <div className="border border-gray-200 rounded-xl divide-y bg-gray-50 max-h-64 overflow-y-auto">
+                  {users.map((user) => (
+                    <div key={user.id} onClick={() => toggleUser(String(user.id))} className="flex items-center p-4 cursor-pointer hover:bg-white transition-all">
+                      <div className={`w-5 h-5 rounded border flex items-center justify-center mr-4 shrink-0 ${selectedUserIds.includes(String(user.id)) ? 'bg-[#1e3a8a] border-[#1e3a8a]' : 'bg-white border-gray-300'}`}>
+                        {selectedUserIds.includes(String(user.id)) && <Check className="w-3 h-3 text-white" />}
+                      </div>
+                      <div>
+                        <p className="text-sm font-bold text-gray-800">{user.username}</p>
+                        <p className="text-xs text-gray-500">{user.email}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
-          <div>
-            <label className="block text-sm font-semibold text-gray-900 mb-2">
-              Nom du plan <span className="text-red-600">*</span>
-            </label>
-            <input
-              type="text"
-              name="planName"
-              value={formData.planName}
-              onChange={handleChange}
-              required
-              placeholder="ex: premium, free..."
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
-            />
-          </div>
-
-          <div className="border-t border-gray-200 pt-4">
-            <p className="text-sm font-semibold text-gray-900 mb-3">
-              Limites personnalisées <span className="text-gray-400 font-normal">(optionnel)</span>
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Quota/minute
-                </label>
-                <input
-                  type="number"
-                  name="customPointsPerMinute"
-                  value={formData.customPointsPerMinute}
-                  onChange={handleChange}
-                  min={1}
-                  placeholder="ex: 60"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
-                />
+          {/* ✅ Étape 2 — Configuration */}
+          {step === 2 && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-2 uppercase">Quota/min</label>
+                  <input type="number" name="customPointsPerMinute" value={formData.customPointsPerMinute} onChange={handleChange} min={1} placeholder="50" className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#1e3a8a] text-gray-900" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-2 uppercase">Quota/heure</label>
+                  <input type="number" name="customPointsPerHour" value={formData.customPointsPerHour} onChange={handleChange} min={1} placeholder="1000" className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#1e3a8a] text-gray-900" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-2 uppercase">Quota/jour</label>
+                  <input type="number" name="customPointsPerDay" value={formData.customPointsPerDay} onChange={handleChange} min={1} placeholder="10000" className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#1e3a8a] text-gray-900" />
+                </div>
               </div>
+
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Quota/heure
-                </label>
-                <input
-                  type="number"
-                  name="customPointsPerHour"
-                  value={formData.customPointsPerHour}
-                  onChange={handleChange}
-                  min={1}
-                  placeholder="ex: 1000"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
-                />
+                <label className="block text-sm font-semibold text-gray-900 mb-3">Date d'expiration</label>
+                <input type="datetime-local" name="endDate" min={minDateTime} value={formData.endDate} onChange={handleChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1e3a8a] outline-none text-gray-900" />
+                <p className="text-xs text-gray-500 mt-1">Minimum : maintenant</p>
               </div>
+
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Quota/jour
-                </label>
-                <input
-                  type="number"
-                  name="customPointsPerDay"
-                  value={formData.customPointsPerDay}
-                  onChange={handleChange}
-                  min={1}
-                  placeholder="ex: 10000"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
-                />
+                <label className="block text-sm font-semibold text-gray-900 mb-3">Notes</label>
+                <textarea name="notes" value={formData.notes} onChange={handleChange} rows={3} maxLength={500} className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#1e3a8a] resize-none text-gray-900" placeholder="Raison de l'affectation..." />
+                <p className="text-xs text-gray-500 mt-1">{formData.notes.length}/500</p>
               </div>
             </div>
-          </div>
+          )}
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Date de fin
-            </label>
-            <input
-              type="datetime-local"
-              name="endDate"
-              value={formData.endDate}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
-            />
-          </div>
+          {/* ✅ Étape 3 — Résumé (maintenant toujours rendu correctement) */}
+          {step === 3 && (
+            <div className="space-y-6">
+              <div className="bg-gray-50 rounded-2xl p-6 border border-gray-200">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="p-2 bg-[#1e3a8a] rounded-lg"><CheckCircle2 className="w-5 h-5 text-white" /></div>
+                  <h3 className="text-lg font-bold text-gray-900">Résumé général</h3>
+                </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Notes
-            </label>
-            <textarea
-              name="notes"
-              value={formData.notes}
-              onChange={handleChange}
-              rows={3}
-              maxLength={500}
-              placeholder="Note libre (max 500 caractères)"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white resize-none"
-            />
-            <p className="text-xs text-gray-500 mt-1">
-              {formData.notes.length}/500 caractères
-            </p>
-          </div>
+                <div className="space-y-4 text-sm">
+                  <div className="flex justify-between border-b border-gray-200 pb-2">
+                    <span className="text-gray-600">Plan</span>
+                    <span className="font-mono text-[#1e3a8a] font-bold uppercase">{initialPlanName}</span>
+                  </div>
+                  <div className="border-b border-gray-200 pb-2">
+                    <span className="text-gray-600 block mb-2">Utilisateurs ({selectedUserIds.length})</span>
+                    <div className="flex flex-wrap gap-1">
+                      {selectedUsers.map(u => (
+                        <span key={u.id} className="px-2 py-1 bg-[#1e3a8a] text-white text-xs rounded-full">{u.username}</span>
+                      ))}
+                    </div>
+                  </div>
+                  {(formData.customPointsPerMinute || formData.customPointsPerHour || formData.customPointsPerDay) && (
+                    <div className="flex justify-between border-b border-gray-200 pb-2">
+                      <span className="text-gray-600">Quotas</span>
+                      <span className="text-gray-900 text-right text-xs">
+                        {formData.customPointsPerMinute && <span className="block">Min: {formData.customPointsPerMinute}</span>}
+                        {formData.customPointsPerHour && <span className="block">H: {formData.customPointsPerHour}</span>}
+                        {formData.customPointsPerDay && <span className="block">Jour: {formData.customPointsPerDay}</span>}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex justify-between border-b border-gray-200 pb-2">
+                    <span className="text-gray-600">Expiration</span>
+                    <span className={formData.endDate ? 'text-amber-600 font-medium' : 'text-green-600 font-medium'}>
+                      {formData.endDate ? new Date(formData.endDate).toLocaleString() : 'Permanente'}
+                    </span>
+                  </div>
+                  {formData.notes && (
+                    <div className="pb-2">
+                      <span className="text-gray-600 block mb-1">Notes</span>
+                      <span className="text-gray-900 text-xs italic">{formData.notes}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
 
-          {/* FOOTER */}
-          <div className="flex gap-3 pt-2">
+        {/* Footer */}
+        <div className="p-6 bg-gray-50 border-t flex gap-4 shrink-0">
+          {step > 1 ? (
+            <button
+              type="button"
+              onClick={prevStep}
+              className="flex-1 px-6 py-3 bg-white border border-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-100 transition-all flex items-center justify-center gap-2"
+            >
+              <ChevronLeft className="w-4 h-4" /> Retour
+            </button>
+          ) : (
             <button
               type="button"
               onClick={onCancel}
-              className="flex-1 px-4 py-2.5 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors"
+              className="flex-1 px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition-all"
             >
               Annuler
             </button>
+          )}
+
+          {step < 3 ? (
             <button
-              type="submit"
-              disabled={loading}
-              className="flex-1 px-4 py-2.5 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{ backgroundColor: '#1e3a8a' }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1e27a7'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#1e3a8a'}
+              type="button"
+              onClick={nextStep}
+              className="flex-[2] px-8 py-3 bg-[#1e3a8a] hover:bg-[#162a63] text-white font-semibold rounded-lg transition-all flex items-center justify-center gap-2"
             >
-              {loading ? 'Affectation...' : 'Affecter le plan'}
+              Suivant <ChevronRight className="w-4 h-4" />
             </button>
-          </div>
-        </form>
+          ) : (
+            // ✅ FIX : bouton de confirmation utilise onClick à la place de type="submit"
+            <button
+              type="button"
+              onClick={handleSubmit}
+              disabled={loading}
+              className="flex-[2] px-8 py-3 bg-[#1e3a8a] hover:bg-[#162a63] text-white font-semibold rounded-lg transition-all disabled:opacity-50"
+            >
+              {loading ? 'Traitement...' : "Confirmer l'envoi"}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

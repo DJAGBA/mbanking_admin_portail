@@ -1,135 +1,149 @@
 'use client';
 
+import React from 'react';
 import { RateLimit } from '@/src/types/rate-limit';
-import { Eye } from 'lucide-react';
+import { Eye, Pencil, XCircle, CornerUpRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
-type rateLimitTableProps = {
-  rateLimits: RateLimit[]
-  onAssign: (userId: string) => void
-  onDeactivate: (userId: string) => void
+interface RateLimitTableProps {
+  readonly rateLimits: RateLimit[];
+  readonly onDeactivate: (userId: string) => void;
+  readonly onEdit?: (userId: string) => void;
+  readonly onAssign?: (userId: string) => void;
 }
 
-export function RateLimitTable({ rateLimits }: rateLimitTableProps) {
-  const router = useRouter();
+interface ActionButtonProps {
+  onClick: () => void;
+  icon: React.ElementType;
+  label: string;
+  variant?: 'blue' | 'red' | 'green' | 'amber';
+}
+
+const StatusBadge = ({ active }: { active: boolean }) => (
+  <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold ${
+    active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+  }`}>
+    <span className={`w-1.5 h-1.5 rounded-full ${active ? 'bg-green-600' : 'bg-red-600'}`} />
+    {active ? 'Actif' : 'Inactif'}
+  </span>
+);
+
+const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionButtonProps) => {
+  const variants = {
+    blue: 'text-[#1e3a8a] hover:bg-[#e6eaf3]',
+    red: 'text-red-600 hover:bg-red-50',
+    green: 'text-green-600 hover:bg-green-50',
+    amber: 'text-amber-600 hover:bg-amber-50',
+  };
 
   return (
-    <table className="w-full">
-      <thead>
-        <tr className="bg-gray-50 border-b border-gray-200">
-          <th className="text-sm font-semibold text-gray-900">
-            Utilisateur
-          </th>
-          <th className="text-sm font-semibold text-gray-900">
-            Plan
-          </th>
-          <th className="textsm font-semibold text-gray-900">
-            Quota/min
-          </th>
-          <th className="text-sm font-semibold text-gray-900">
-            Quota/heure
-          </th>
-          <th className="text-sm font-semibold text-gray-900">
-            Quota/jour
-          </th>
-          <th className="text-sm font-semibold text-gray-900">
-            Date de fin
-          </th>
-          <th className="text-sm font-semibold text-gray-900">
-            Statut
-          </th>
-          <th className="text-sm font-semibold text-gray-900">
-            Actions
-          </th>
-        </tr>
-      </thead>
-      <tbody className="divide-y divide-gray-100">
-        {rateLimits.map((item) => (
-          <tr key={item.id} className="hover:bg-gray-50 transition-colors">
+    <div className="relative group/btn">
+      <button
+        onClick={onClick}
+        className={`p-2 rounded-lg transition-all ${variants[variant]}`}
+        aria-label={label}
+      >
+        <Icon className="w-6 h-6" />
+      </button>
+      <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover/btn:block 
+                       bg-gray-900 text-white text-[10px] py-1 px-2 rounded shadow-lg 
+                       whitespace-nowrap pointer-events-none z-50">
+        {label}
+      </span>
+    </div>
+  );
+};
 
-            <td className="px-6 py-4">
-              <div>
-                <p className="text-sm font-medium text-gray-900">{item.username}</p>
-                <p className="text-xs text-gray-500">{item.email}</p>
-              </div>
-            </td>
+export function RateLimitTable({ rateLimits, onDeactivate, onEdit, onAssign }: RateLimitTableProps) {
+  const router = useRouter();
 
-            <td className="px-6 py-4">
-              <div>
-                <p className="text-sm font-medium text-gray-900">{item.planDisplayName}</p>
-                <p className="text-sm font-mono text-gray-500">{item.planName}</p>
-              </div>
-            </td>
+  if (rateLimits.length === 0) {
+    return (
+      <div className="py-12 text-center text-gray-400">
+        Aucune limite de taux trouvée
+      </div>
+    );
+  }
 
-            <td className="px-6 py-4">
-              <div>
-                <p className="text-sm text-gray-900">
-                  {item.customPointsPerMinute ?? item.pointsPerMinute} req/min
-                </p>
-                {item.customPointsPerMinute && (
-                  <p className="text-xs text-blue-600">Personnalisé</p>
-                )}
-              </div>
-            </td>
-
-            <td className="px-6 py-4">
-              <div>
-                <p className="text-sm text-gray-900">
-                  {item.customPointsPerHour ?? item.pointsPerHour} req/h
-                </p>
-                {item.customPointsPerHour && (
-                  <p className="text-xs text-blue-600">Personnalisé</p>
-                )}
-              </div>
-            </td>
-
-            <td className="px-6 py-4">
-              <div>
-                <p className="text-sm text-gray-900">
-                  {item.customPointsPerDay ?? item.pointsPerDay
-                    ? `${item.customPointsPerDay ?? item.pointsPerDay} req/jour`
-                    : '—'}
-                </p>
-                {item.customPointsPerDay && (
-                  <p className="text-xs text-blue-600">Personnalisé</p>
-                )}
-              </div>
-            </td>
-
-            <td className="px-6 py-4">
-              <p className="text-sm text-gray-900">
-                {item.endDate
-                  ? new Date(item.endDate).toLocaleDateString('fr-FR')
-                  : '—'}
-              </p>
-            </td>
-
-            <td className="px-6 py-4">
-              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
-                item.active
-                  ? 'bg-green-100 text-green-700'
-                  : 'bg-red-100 text-red-700'
-              }`}>
-                <span className={`w-1.5 h-1.5 rounded-full ${
-                  item.active ? 'bg-green-600' : 'bg-red-600'
-                }`} />
-                {item.active ? 'Actif' : 'Inactif'}
-              </span>
-            </td>
-
-            <td className="px-6 py-4">
-              <button
-                onClick={() => router.push(`/rate-limits/plans/${item.userId}`)}
-                className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                title="Voir le détail"
-              >
-                <Eye className="w-4 h-4" />
-              </button>
-            </td>
-
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-base text-left bg-white">
+        <thead className="bg-gray-50 border-b border-gray-200">
+          <tr>
+            <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Plan</th>
+            <th scope="col" className="px-6 py-4 font-semibold text-gray-900 text-center">Req/min</th>
+            <th scope="col" className="px-6 py-4 font-semibold text-gray-900 text-center">Req/h</th>
+            <th scope="col" className="px-6 py-4 font-semibold text-gray-900 text-center">Req/jour</th>
+            <th scope="col" className="px-6 py-4 font-semibold text-gray-900 hidden md:table-cell">Fin</th>
+            <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Statut</th>
+            <th scope="col" className="px-6 py-4 pr-8 font-semibold text-gray-900 text-right">Actions</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody className="divide-y divide-gray-100">
+          {rateLimits.map((item) => (
+            <tr key={item.userId} className="hover:bg-gray-50/80 transition-colors group">
+              <td className="px-6 py-4">
+                <div>
+                  <p className="font-medium text-gray-900">{item.planDisplayName}</p>
+                  <p className="text-sm font-mono text-gray-500">{item.planName}</p>
+                </div>
+              </td>
+              <td className="px-6 py-4 text-center">
+                <span className="text-gray-700">
+                  {item.customPointsPerMinute ?? item.pointsPerMinute}
+                </span>
+              </td>
+              <td className="px-6 py-4 text-center">
+                <span className="text-gray-700">
+                  {item.customPointsPerHour ?? item.pointsPerHour}
+                </span>
+              </td>
+              <td className="px-6 py-4 text-center">
+                <span className="text-gray-700">
+                  {item.customPointsPerDay ?? item.pointsPerDay ?? '—'}
+                </span>
+              </td>
+              <td className="px-6 py-4 hidden md:table-cell">
+                <span className="text-sm text-gray-500 font-mono whitespace-nowrap">
+                  {item.endDate
+                    ? new Date(item.endDate).toLocaleDateString('fr-FR')
+                    : '—'}
+                </span>
+              </td>
+              <td className="px-6 py-4">
+                <StatusBadge active={item.active} />
+              </td>
+              <td className="px-6 py-4 pr-8">
+                <div className="flex justify-end items-center gap-1">
+                  <ActionButton
+                    icon={Eye}
+                    label="Voir détails"
+                    onClick={() => router.push(`/rate-limits/${item.userId}`)}
+                  />
+                  <ActionButton
+                    icon={CornerUpRight}
+                    label="Affecter un plan"
+                    variant="blue"
+                    onClick={() => onAssign?.(String(item.userId))}
+                  />
+                  <ActionButton
+                    icon={Pencil}
+                    label="Modifier limites"
+                    variant="green"
+                    onClick={() => onEdit?.(String(item.userId))}
+                  />
+                  <ActionButton
+                    icon={XCircle}
+                    label="Désactiver"
+                    variant="red"
+                    onClick={() => onDeactivate(String(item.userId))}
+                  />
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

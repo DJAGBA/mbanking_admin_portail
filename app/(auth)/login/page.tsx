@@ -70,7 +70,7 @@ export default function LoginPage() {
           Connectez-vous pour accéder à votre espace
         </p>
 
-        <form onSubmit={handleSubmit} className="w-full max-w-sm">
+        <form onSubmit={handleSubmit} className="w-full max-w-sm" autoComplete="off">
           <div className="mb-6">
             <label htmlFor="username" className="block text-sm font-medium text-gray-900 mb-2">
               Nom d&apos;utilisateur

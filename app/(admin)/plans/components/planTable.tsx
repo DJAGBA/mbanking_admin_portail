@@ -28,7 +28,7 @@ const StatusBadge = ({ active }: { active: boolean }) => (
 
 const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionButtonProps) => {
   const variants = {
-    blue: 'text-blue-600 hover:bg-blue-50',
+    blue: 'text-[#1e3a8a] hover:bg-[#e6eaf3]',
     green: 'text-green-600 hover:bg-green-50',
   };
 
@@ -61,58 +61,45 @@ export function PlanTable({ plans, onEdit, onDetail }: PlanTableProps) {
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
-      <table className="w-full text-base text-left bg-white">
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm text-left bg-white">
         <thead className="bg-gray-50 border-b border-gray-200">
           <tr>
-            <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Nom</th>
-            <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Nom d&apos;affichage</th>
-            <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Quota/min</th>
-            <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Quota/heure</th>
-            <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Quota/jour</th>
-            <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Statut</th>
-            <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Créé le</th>
-            <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Modifié le</th>
-            <th scope="col" className="px-6 py-4 text-right font-semibold text-gray-900">Actions</th>
+            <th scope="col" className="px-4 py-2.5 font-semibold text-gray-900">Nom</th>
+            <th scope="col" className="px-4 py-2.5 font-semibold text-gray-900">Nom d&apos;affichage</th>
+            <th scope="col" className="px-4 py-2.5 font-semibold text-gray-900">Quota/min</th>
+            <th scope="col" className="px-4 py-2.5 font-semibold text-gray-900">Quota/heure</th>
+            <th scope="col" className="px-4 py-2.5 font-semibold text-gray-900">Quota/jour</th>
+            <th scope="col" className="px-4 py-2.5 font-semibold text-gray-900">Statut</th>
+            <th scope="col" className="px-4 py-2.5 font-semibold text-gray-900 hidden md:table-cell">Créé le</th>
+            <th scope="col" className="px-4 py-2.5 font-semibold text-gray-900 hidden md:table-cell">Modifié le</th>
+            <th scope="col" className="px-4 py-2.5 pr-6 font-semibold text-gray-900 text-center">Actions</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100">
           {plans.map((plan) => (
             <tr key={plan.id} className="hover:bg-gray-50/80 transition-colors group">
-              {/* Nom */}
-              <td className="px-6 py-4">
+              <td className="px-4 py-2.5">
                 <span className="font-mono font-medium text-gray-900">{plan.name}</span>
               </td>
-
-              {/* Nom d'affichage */}
-              <td className="px-6 py-4">
+              <td className="px-4 py-2.5">
                 <span className="font-medium text-gray-900">{plan.displayName}</span>
               </td>
-
-              {/* Quota/min */}
-              <td className="px-6 py-4">
+              <td className="px-4 py-2.5">
                 <span className="text-gray-700">{plan.pointsPerMinute ?? '—'}</span>
               </td>
-
-              {/* Quota/heure */}
-              <td className="px-6 py-4">
+              <td className="px-4 py-2.5">
                 <span className="text-gray-700">{plan.pointsPerHour ?? '—'}</span>
               </td>
-
-              {/* Quota/jour */}
-              <td className="px-6 py-4">
+              <td className="px-4 py-2.5">
                 <span className="text-gray-700">
                   {plan.pointsPerDay != null ? plan.pointsPerDay.toLocaleString() : '—'}
                 </span>
               </td>
-
-              {/* Statut */}
-              <td className="px-6 py-4">
+              <td className="px-4 py-2.5">
                 <StatusBadge active={plan.active} />
               </td>
-
-              {/* Créé le */}
-              <td className="px-6 py-4">
+              <td className="px-4 py-2.5 hidden md:table-cell">
                 <span className="text-xs text-gray-500 font-mono whitespace-nowrap">
                   {plan.createdAt
                     ? new Date(plan.createdAt).toLocaleDateString('fr-FR', {
@@ -123,9 +110,7 @@ export function PlanTable({ plans, onEdit, onDetail }: PlanTableProps) {
                     : '—'}
                 </span>
               </td>
-
-              {/* Modifié le */}
-              <td className="px-6 py-4">
+              <td className="px-4 py-2.5 hidden md:table-cell">
                 <span className="text-xs text-gray-500 font-mono whitespace-nowrap">
                   {plan.updatedAt
                     ? new Date(plan.updatedAt).toLocaleDateString('fr-FR', {
@@ -136,16 +121,13 @@ export function PlanTable({ plans, onEdit, onDetail }: PlanTableProps) {
                     : '—'}
                 </span>
               </td>
-
-              {/* Actions */}
-              <td className="px-6 py-4">
+              <td className="px-4 py-2.5 pr-6">
                 <div className="flex justify-end items-center gap-1">
                   <ActionButton
                     icon={Eye}
                     label="Voir détails"
                     onClick={() => onDetail?.(plan)}
                   />
-
                   <ActionButton
                     icon={Pencil}
                     label="Modifier"
