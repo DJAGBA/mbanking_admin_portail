@@ -5,6 +5,7 @@ import { AssignPlanRequest } from '@/src/types/rate-limit';
 import { X, ChevronRight, ChevronLeft, CheckCircle2, Check } from 'lucide-react';
 import { getUsers } from '@/services/users.service';
 import { UserData } from '@/src/types/user';
+import { Pagination } from '@/components/paginations';
 
 type AssignPlanFormProps = {
   initialPlanName: string;
@@ -16,10 +17,12 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const[limit, setLimit] = useState(10);
+  const [page, setPage] = useState(1);
   const [users, setUsers] = useState<UserData[]>([]);
   const [usersLoading, setUsersLoading] = useState(true);
   const contentRef = useRef<HTMLDivElement>(null);
-
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
   const [formData, setFormData] = useState({
     planName: initialPlanName,
@@ -125,7 +128,9 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
 
       {/* ✅ FIX : remplacé <form> par <div> pour éviter toute soumission native intempestive */}
       <div
-        className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[95vh]"
+       className="relative bg-white rounded-2xl shadow-2xl w-full sm:max-w-xl md:max-w-2xl lg:max-w-3xl overflow-hidden flex flex-col max-h-[95vh]"
+
+
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -159,30 +164,85 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
           )}
 
           {/* ✅ Étape 1 — Sélection des utilisateurs */}
-          {step === 1 && (
-            <div className="space-y-4">
-              <label className="block text-sm font-semibold text-gray-900">
-                Sélectionner les bénéficiaires ({selectedUserIds.length})
-              </label>
-              {usersLoading ? (
-                <div className="py-8 text-center text-gray-500">Chargement des utilisateurs...</div>
-              ) : (
-                <div className="border border-gray-200 rounded-xl divide-y bg-gray-50 max-h-64 overflow-y-auto">
-                  {users.map((user) => (
-                    <div key={user.id} onClick={() => toggleUser(String(user.id))} className="flex items-center p-4 cursor-pointer hover:bg-white transition-all">
-                      <div className={`w-5 h-5 rounded border flex items-center justify-center mr-4 shrink-0 ${selectedUserIds.includes(String(user.id)) ? 'bg-[#1e3a8a] border-[#1e3a8a]' : 'bg-white border-gray-300'}`}>
-                        {selectedUserIds.includes(String(user.id)) && <Check className="w-3 h-3 text-white" />}
-                      </div>
-                      <div>
-                        <p className="text-sm font-bold text-gray-800">{user.username}</p>
-                        <p className="text-xs text-gray-500">{user.email}</p>
-                      </div>
-                    </div>
-                  ))}
+{step === 1 && (
+  <div className="space-y-4">
+    <label className="block text-sm font-semibold text-gray-900">
+      Sélectionner les bénéficiaires ({selectedUserIds.length})
+    </label>
+
+    {/* Barre de recherche */}
+    <input
+  type="text"
+  placeholder="Rechercher un utilisateur..."
+  value={searchTerm}
+  onChange={(e) => {
+    setSearchTerm(e.target.value);
+    setPage(1);
+  }}
+ className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 bg-white focus:outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-900"
+ />
+
+    {usersLoading ? (
+      <div className="py-8 text-center text-gray-500">
+        Chargement des utilisateurs...
+      </div>
+    ) : (
+      <>
+        {/* Liste filtrée + paginée */}
+        <div className="border border-gray-200 rounded-xl divide-y bg-gray-50 max-h-64 overflow-y-auto">
+          {users
+            .filter(user =>
+              user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
+              user.email.toLowerCase().includes(searchTerm.toLowerCase())
+            )
+            .slice((page - 1) * limit, page * limit) // pagination
+            .map((user) => (
+              <div
+                key={user.id}
+                onClick={() => toggleUser(String(user.id))}
+                className="flex items-center p-4 cursor-pointer hover:bg-white transition-all"
+              >
+                <div
+                  className={`w-5 h-5 rounded border flex items-center justify-center mr-4 shrink-0 ${
+                    selectedUserIds.includes(String(user.id))
+                      ? 'bg-[#1e3a8a] border-[#1e3a8a]'
+                      : 'bg-white border-gray-300'
+                  }`}
+                >
+                  {selectedUserIds.includes(String(user.id)) && (
+                    <Check className="w-3 h-3 text-white" />
+                  )}
                 </div>
-              )}
-            </div>
+                <div>
+                  <p className="text-sm font-bold text-gray-800">{user.username}</p>
+                  <p className="text-xs text-gray-500">{user.email}</p>
+                </div>
+              </div>
+            ))}
+        </div>
+
+        {/* Pagination */}
+        <Pagination
+          page={page}
+          totalPages={Math.ceil(
+            users.filter(user =>
+              user.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
+              user.email.toLowerCase().includes(searchTerm.toLowerCase())
+            ).length / limit
           )}
+          total={users.length}
+          limit={limit}
+          onPageChange={setPage}
+          onLimitChange={(newLimit) => {
+            setLimit(newLimit);
+            setPage(1);
+          }}
+        />
+      </>
+    )}
+  </div>
+)}
+
 
           {/* ✅ Étape 2 — Configuration */}
           {step === 2 && (
@@ -295,7 +355,7 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
               Suivant <ChevronRight className="w-4 h-4" />
             </button>
           ) : (
-            // ✅ FIX : bouton de confirmation utilise onClick à la place de type="submit"
+            //  FIX : bouton de confirmation utilise onClick à la place de type="submit"
             <button
               type="button"
               onClick={handleSubmit}

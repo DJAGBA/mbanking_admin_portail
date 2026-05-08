@@ -2,13 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import {
-  getUrlLimitById,
-  getUrlLimitUsers,
-  assignUrlLimitUser,
-  updateUrlLimitUser,
-  deleteUrlLimitUser
-} from '@/services/url-limits.service';
+import { getUrlLimitById, getUrlLimitUsers, assignUrlLimitUser, updateUrlLimitUser,deleteUrlLimitUser} from '@/services/url-limits.service';
 import { UrlLimit, UrlLimitUser, AssignUrlUserRequest, UpdateUrlUserRequest } from '@/src/types/url-limit';
 import { UrlUserTable } from '../components/urlUserTable';
 import { AssignUrlUserStepper } from '../components/urlUserForm';
@@ -16,7 +10,6 @@ import { ConfirmDialog } from '@/components/ui/confirmDialog';
 import { Pagination } from '@/components/ui/pagination';
 import { ArrowLeft, AlertCircle, Plus, X } from 'lucide-react';
 import { toast } from 'sonner';
-
 export default function UrlLimitDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -34,12 +27,7 @@ export default function UrlLimitDetailPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingUser, setEditingUser] = useState<UrlLimitUser | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogConfig, setDialogConfig] = useState<{
-    title: string;
-    message: string;
-    description?: string;
-    isDangerous?: boolean;
-    onConfirm: () => void;
+  const [dialogConfig, setDialogConfig] = useState<{ title: string; message: string; description?: string; isDangerous?: boolean;onConfirm: () => void;
   } | null>(null);
 
   const fetchUrlLimit = async () => {

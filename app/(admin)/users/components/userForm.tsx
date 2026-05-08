@@ -152,7 +152,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <InputField 
                 label="Nom d'utilisateur" 
-                name="Nom d'utilisateur " 
+                name="username" 
                 required
                 maxLength={50}
                 value={formData.username} 
@@ -160,7 +160,6 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
                 disabled={!!user}
                 error={fieldErrors.username} 
                 placeholder="johndoe"
-                autoComplete="username"
               />
               <InputField 
                 label="Email" 
@@ -172,7 +171,6 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
                 onChange={handleChange}
                 error={fieldErrors.email} 
                 placeholder="john@example.com"
-                autoComplete="email"
               />
             </div>
 

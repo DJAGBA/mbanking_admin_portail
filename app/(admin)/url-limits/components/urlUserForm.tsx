@@ -1,9 +1,12 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { X, ChevronRight, ChevronLeft, Check, CheckCircle2 } from 'lucide-react';
 import { getUsers } from '@/services/users.service';
 import { UserData } from '@/src/types/user';
+import { Pagination } from '@/components/paginations';
+
+const USERS_PER_PAGE = 5;
 
 export function AssignUrlUserStepper({ user, onSubmit, onCancel }: any) {
   const [step, setStep] = useState(1);
@@ -12,6 +15,8 @@ export function AssignUrlUserStepper({ user, onSubmit, onCancel }: any) {
   const [users, setUsers] = useState<UserData[]>([]);
   const [usersLoading, setUsersLoading] = useState(true);
   const [selectedUser, setSelectedUser] = useState<UserData | null>(user || null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [userPage, setUserPage] = useState(1);
   const contentRef = useRef<HTMLDivElement>(null);
 
   const [formData, setFormData] = useState({
@@ -39,14 +44,28 @@ export function AssignUrlUserStepper({ user, onSubmit, onCancel }: any) {
     if (contentRef.current) contentRef.current.scrollTop = 0;
   }, [step]);
 
+  useEffect(() => {
+    setUserPage(1);
+  }, [searchTerm]);
+
+  const filteredUsers = useMemo(() =>
+    users.filter(u =>
+      u.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      u.email.toLowerCase().includes(searchTerm.toLowerCase())
+    ), [users, searchTerm]);
+
+  const totalUserPages = Math.ceil(filteredUsers.length / USERS_PER_PAGE);
+  const paginatedUsers = filteredUsers.slice(
+    (userPage - 1) * USERS_PER_PAGE,
+    userPage * USERS_PER_PAGE
+  );
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  // Étape des quotas : step 2 en mode création, step 1 en mode édition
   const isQuotaStep = (!user && step === 2) || (user && step === 1);
-  // Dernière étape : step 3 en mode création, step 2 en mode édition
   const isLastStep = (!user && step === 3) || (user && step === 2);
 
   const nextStep = () => {
@@ -90,7 +109,8 @@ export function AssignUrlUserStepper({ user, onSubmit, onCancel }: any) {
       <div className="fixed inset-0 bg-black/80 backdrop-blur-sm" onClick={onCancel} />
 
       <div
-        className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[95vh]"
+        className="relative bg-white rounded-2xl shadow-2xl w-full sm:max-w-xl md:max-w-2xl lg:max-w-3xl overflow-hidden flex flex-col max-h-[95vh]"
+
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -129,32 +149,55 @@ export function AssignUrlUserStepper({ user, onSubmit, onCancel }: any) {
             <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm">{error}</div>
           )}
 
-          {/* Étape 1 — Sélection utilisateur (mode création uniquement) */}
+          {/* Étape 1 — Sélection utilisateur */}
           {!user && step === 1 && (
             <div className="space-y-4">
               <label className="block text-sm font-semibold text-gray-900">
                 Sélectionner l'utilisateur
               </label>
+
+              {/* Recherche sans icône */}
+              <input
+                type="text"
+                placeholder="Rechercher par nom ou email..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#1e3a8a] text-sm text-gray-900"
+              />
+
               {usersLoading ? (
                 <div className="py-8 text-center text-gray-500">Chargement des utilisateurs...</div>
+              ) : filteredUsers.length === 0 ? (
+                <div className="py-8 text-center text-gray-400 text-sm">Aucun utilisateur trouvé</div>
               ) : (
-                <div className="border border-gray-200 rounded-xl divide-y bg-gray-50 max-h-64 overflow-y-auto">
-                  {users.map((u) => (
-                    <div
-                      key={u.id}
-                      onClick={() => setSelectedUser(u)}
-                      className="flex items-center p-4 cursor-pointer hover:bg-white transition-all"
-                    >
-                      <div className={`w-5 h-5 rounded border flex items-center justify-center mr-4 shrink-0 ${selectedUser?.id === u.id ? 'bg-[#1e3a8a] border-[#1e3a8a]' : 'bg-white border-gray-300'}`}>
-                        {selectedUser?.id === u.id && <Check className="w-3 h-3 text-white" />}
+                <>
+                  <div className="border border-gray-200 rounded-xl divide-y bg-gray-50">
+                    {paginatedUsers.map((u) => (
+                      <div
+                        key={u.id}
+                        onClick={() => setSelectedUser(u)}
+                        className="flex items-center p-4 cursor-pointer hover:bg-white transition-all"
+                      >
+                        <div className={`w-5 h-5 rounded border flex items-center justify-center mr-4 shrink-0 ${selectedUser?.id === u.id ? 'bg-[#1e3a8a] border-[#1e3a8a]' : 'bg-white border-gray-300'}`}>
+                          {selectedUser?.id === u.id && <Check className="w-3 h-3 text-white" />}
+                        </div>
+                        <div>
+                          <p className="text-sm font-bold text-gray-800">{u.username}</p>
+                          <p className="text-xs text-gray-500">{u.email}</p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-sm font-bold text-gray-800">{u.username}</p>
-                        <p className="text-xs text-gray-500">{u.email}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+
+                  <Pagination
+                    page={userPage}
+                    totalPages={totalUserPages}
+                    total={filteredUsers.length}
+                    limit={USERS_PER_PAGE}
+                    onPageChange={setUserPage}
+                    onLimitChange={() => {}}
+                  />
+                </>
               )}
             </div>
           )}
