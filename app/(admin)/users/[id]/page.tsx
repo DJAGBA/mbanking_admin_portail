@@ -63,9 +63,19 @@ export default function UserDetailPage() {
   const handleSave = async () => {
     try {
       setError('');
-      await updateUser(userId, formData);
-      const updated = await getUserById(userId);
+      const updated = await updateUser(userId, formData);
       setUser(updated);
+      setFormData({
+        name: updated?.name || '',
+        email: updated?.email || '',
+        version: updated?.version || '',
+        operation: updated?.operation || '',
+        callbackUrl: updated?.callbackUrl || '',
+        corporateMomoAccount: updated?.corporateMomoAccount || '',
+        corporateMomoCode: updated?.corporateMomoCode || '',
+        momoAlias: updated?.momoAlias || '',
+        momoCode: updated?.momoCode || '',
+      });
       setIsEditing(false);
       setError('');
     } catch (err: unknown) {

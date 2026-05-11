@@ -356,7 +356,7 @@ export const resetPassword = async (
         return {
           code: 200,
           message: "Success",
-          description: "Password reset — new password sent by email",
+          description: "Mot de passe reinitialise — un nouvel email a ete envoye",
         };
       case "not_found":
         throw new Error("Utilisateur introuvable");

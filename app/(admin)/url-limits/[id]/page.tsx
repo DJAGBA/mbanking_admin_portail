@@ -21,7 +21,7 @@ export default function UrlLimitDetailPage() {
   const [usersLoading, setUsersLoading] = useState(true);
   const [error, setError] = useState('');
   const [page, setPage] = useState(1);
-  const [limit] = useState(20);
+  const [limit, setLimit] = useState(20);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [showForm, setShowForm] = useState(false);
@@ -64,11 +64,11 @@ export default function UrlLimitDetailPage() {
       fetchUrlLimit();
       fetchUsers();
     }
-  }, [urlId, page]);
+  }, [urlId, page, limit]);
 
-  const handleAssign = async (data: AssignUrlUserRequest) => {
+  const handleAssign = async (userId: string, data: AssignUrlUserRequest) => {
     try {
-      await assignUrlLimitUser(urlId, '1', data);
+      await assignUrlLimitUser(urlId, userId, data);
       setShowForm(false);
       await fetchUsers();
       toast.success('Limites assignées avec succès !');
@@ -165,7 +165,7 @@ export default function UrlLimitDetailPage() {
     if (editingUser) {
       await handleUpdate(data as UpdateUrlUserRequest);
     } else {
-      await handleAssign(data as AssignUrlUserRequest);
+      await handleAssign(userId, data as AssignUrlUserRequest);
     }
   }}
           onCancel={() => {
@@ -247,7 +247,10 @@ export default function UrlLimitDetailPage() {
                     total={total}
                     limit={limit}
                     onPageChange={setPage}
-                    onLimitChange={() => {}}
+                    onLimitChange={(newLimit) => {
+                      setLimit(newLimit);
+                      setPage(1);
+                    }}
                   />
                 </div>
               )}

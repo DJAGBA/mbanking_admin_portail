@@ -115,11 +115,13 @@ export const createPlan = async (data: CreatePlanRequest) => {
       { headers: { 'x-mock-response-name': mockResponse } }
     );
 
+    const now = new Date().toISOString();
     return {
       ...response.data.data,
       ...data,
       id: Date.now(),
       active: true,
+      createdAt: now,
     } as Plan;
   }
 
@@ -142,7 +144,11 @@ export const updatePlan = async (id: string, data: UpdatePlanRequest) => {
       { headers: { 'x-mock-response-name': mockResponse } }
     );
 
-    return { ...response.data.data, ...data };
+    return {
+      ...response.data.data,
+      ...data,
+      updatedAt: new Date().toISOString(),
+    };
   }
 
   const response = await axios.put<GetPlanResponse>(`/plans/${id}`, data);

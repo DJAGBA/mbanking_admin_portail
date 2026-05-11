@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { getRateLimitByUser, getRateLimitHistory } from '@/services/rate-limits.service';
 import { RateLimit, RateLimitHistory } from '@/src/types/rate-limit';
 import { HistoryTable } from '../components/historyTable';
+import { Pagination } from '@/components/ui/pagination';
 import { ArrowLeft } from 'lucide-react';
 
 export default function RateLimitDetailPage() {
@@ -18,6 +19,10 @@ export default function RateLimitDetailPage() {
   const [historyLoading, setHistoryLoading] = useState(true);
   const [error, setError] = useState('');
   const [historyAction, setHistoryAction] = useState<string | undefined>(undefined);
+  const [historyPage, setHistoryPage] = useState(1);
+  const [historyLimit, setHistoryLimit] = useState(20);
+  const [historyTotal, setHistoryTotal] = useState(0);
+  const [historyTotalPages, setHistoryTotalPages] = useState(0);
 
   const fetchRateLimit = useCallback(async () => {
     try {
@@ -31,29 +36,32 @@ export default function RateLimitDetailPage() {
     }
   }, [userId]);
 
-  const fetchHistory = useCallback(async (action?: string) => {
+  const fetchHistory = useCallback(async (action?: string, page = historyPage, limit = historyLimit) => {
     try {
       setHistoryLoading(true);
-      const response = await getRateLimitHistory(userId, 1, 20, action);
+      const response = await getRateLimitHistory(userId, page, limit, action);
       setHistory(response?.data?.items || []);
+      setHistoryTotal(response?.data?.pagination?.total || 0);
+      setHistoryTotalPages(response?.data?.pagination?.totalPages || 0);
     } catch (err: unknown) {
       console.error(err);
     } finally {
       setHistoryLoading(false);
     }
-  }, [userId]);
+  }, [userId, historyPage, historyLimit]);
 
   useEffect(() => {
     if (userId) {
       fetchRateLimit();
-      fetchHistory();
+      fetchHistory(historyAction, historyPage, historyLimit);
     }
-  }, [userId]);
+  }, [userId, fetchRateLimit, fetchHistory, historyAction, historyPage, historyLimit]);
 
   const handleFilterChange = (action: string) => {
     const value = action === 'tous' ? undefined : action;
     setHistoryAction(value);
-    fetchHistory(value);
+    setHistoryPage(1);
+    fetchHistory(value, 1, historyLimit);
   };
 
   if (loading) {
@@ -137,17 +145,23 @@ export default function RateLimitDetailPage() {
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-gray-900">Historique</h2>
             <div className="flex gap-2">
-              {['tous', 'created', 'updated', 'expired', 'cancelled'].map((action) => (
+              {[
+                { value: 'tous', label: 'Tous' },
+                { value: 'created', label: 'Cree' },
+                { value: 'updated', label: 'Modifie' },
+                { value: 'expired', label: 'Expire' },
+                { value: 'cancelled', label: 'Annule' },
+              ].map((action) => (
                 <button
-                  key={action}
-                  onClick={() => handleFilterChange(action)}
+                  key={action.value}
+                  onClick={() => handleFilterChange(action.value)}
                   className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
-                    (action === 'tous' && !historyAction) || historyAction === action
+                    (action.value === 'tous' && !historyAction) || historyAction === action.value
                       ? 'bg-[#1e3a8a] text-white'
                       : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }`}
                 >
-                  {action === 'tous' ? 'Tous' : action}
+                  {action.label}
                 </button>
               ))}
             </div>
@@ -158,7 +172,26 @@ export default function RateLimitDetailPage() {
             <div className="w-8 h-8 rounded-full border-4 border-gray-200 border-t-[#1e3a8a] animate-spin mx-auto" />
           </div>
         ) : (
-          <HistoryTable history={history} />
+          <>
+            <HistoryTable history={history} />
+            <div className="border-t border-gray-200">
+              <Pagination
+                page={historyPage}
+                totalPages={historyTotalPages}
+                total={historyTotal}
+                limit={historyLimit}
+                onPageChange={(nextPage) => {
+                  setHistoryPage(nextPage);
+                  fetchHistory(historyAction, nextPage, historyLimit);
+                }}
+                onLimitChange={(nextLimit) => {
+                  setHistoryLimit(nextLimit);
+                  setHistoryPage(1);
+                  fetchHistory(historyAction, 1, nextLimit);
+                }}
+              />
+            </div>
+          </>
         )}
       </div>
     </div>

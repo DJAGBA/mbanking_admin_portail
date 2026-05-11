@@ -24,16 +24,21 @@ export default function PlansPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingPlan, setEditingPlan] = useState<Plan | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const fetchPlans = useCallback(async () => {
+  const fetchPlans = useCallback(async (options?: { page?: number }) => {
+    const nextPage = options?.page ?? page;
     setLoading(true);
     setError('');
     try {
-      const response = await getPlans(page, limit, active);
+      const response = await getPlans(nextPage, limit, active);
       if (response?.data?.items) {
         setPlans(response.data.items);
         setTotal(response.data.pagination?.total || 0);
         setTotalPages(response.data.pagination?.totalPages || 0);
+      }
+      if (options?.page !== undefined && options.page !== page) {
+        setPage(options.page);
       }
     } catch (err: unknown) {
       const error = err as Error;
@@ -54,9 +59,13 @@ export default function PlansPage() {
 
     if (process.env.NEXT_PUBLIC_USE_MOCK === 'true' && newPlan) {
       setPlans(prev => [newPlan, ...prev]);
-      setTotal(prev => prev + 1);
+      setTotal(prev => {
+        const nextTotal = prev + 1;
+        setTotalPages(Math.ceil(nextTotal / limit));
+        return nextTotal;
+      });
     } else {
-      await fetchPlans();
+      await fetchPlans({ page: 1 });
     }
     toast.success('Plan créé avec succès !');
   } catch (err: unknown) {
@@ -74,7 +83,9 @@ export default function PlansPage() {
 
       if (process.env.NEXT_PUBLIC_USE_MOCK === 'true') {
         setPlans(prev => prev.map(p =>
-          p.id === editingPlan.id ? { ...p, ...data } : p
+          p.id === editingPlan.id
+            ? { ...p, ...updatedPlan, createdAt: updatedPlan.createdAt ?? p.createdAt }
+            : p
         ));
       } else {
         await fetchPlans();
@@ -209,11 +220,15 @@ export default function PlansPage() {
         />
         <div className="flex gap-3 shrink-0">
           <button
-            onClick={() => fetchPlans()}
-            disabled={loading}
+            onClick={async () => {
+              setIsRefreshing(true);
+              await fetchPlans();
+              setIsRefreshing(false);
+            }}
+            disabled={loading || isRefreshing}
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-gray-600 hover:bg-gray-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
           >
-            <RotateCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            <RotateCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
             Actualiser
           </button>
           <button

@@ -25,6 +25,7 @@ const InputField = ({ label, error, required, id, className, ...props }: InputFi
     <input
       id={id || props.name}
       required={required}
+      autoComplete={props.autoComplete ?? 'off'}
       {...props}
       className={`w-full px-4 py-2 border rounded-lg transition-all focus:ring-2 focus:outline-none ${
         error 
@@ -123,7 +124,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
       />
       {/* Modal */}
       <div className="relative z-60 bg-white rounded-xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[95vh]">
-        <form onSubmit={handleSubmit} className="flex flex-col max-h-[95vh]">
+        <form onSubmit={handleSubmit} className="flex flex-col max-h-[95vh]" autoComplete="off">
           {/* Header */}
           <div className="p-6 border-b flex items-center justify-between">
             <h2 className="text-xl font-bold text-gray-900">

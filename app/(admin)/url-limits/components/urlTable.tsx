@@ -7,10 +7,9 @@ import { useRouter } from 'next/navigation';
 type UrlTableProps = {
   urls: UrlLimit[]
   onDelete: (id: string) => void
-  onEditUser?: (id: string, user: any) => void // Ajout pour édition
 }
 
-export function UrlTable({ urls, onDelete, onEditUser }: UrlTableProps) {
+export function UrlTable({ urls, onDelete }: UrlTableProps) {
   const router = useRouter();
 
   if (urls.length === 0) {
@@ -50,9 +49,9 @@ export function UrlTable({ urls, onDelete, onEditUser }: UrlTableProps) {
                   <div className="relative group/btn">
                     <button
                       onClick={() => router.push(`/url-limits/${url.id}`)}
-                      className="p-2 rounded-lg text-blue-600 hover:bg-blue-50 transition-colors"
+                      className="p-2 rounded-lg text-blue-900 hover:bg-blue-50 transition-colors"
                     >
-                      <Eye className="w-5 h-5" />
+                      <Eye className="w-6 h-6" />
                     </button>
                     <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover/btn:block bg-gray-900 text-white text-[10px] py-1 px-2 rounded shadow-lg whitespace-nowrap pointer-events-none z-50">
                       Voir détails
@@ -61,19 +60,17 @@ export function UrlTable({ urls, onDelete, onEditUser }: UrlTableProps) {
                   {/* Séparateur invisible */}
                   <div className="w-3 h-5" />
                   {/* Modifier (Pencil) */}
-                  {onEditUser && (
-                    <div className="relative group/btn">
-                      <button
-                        onClick={() => onEditUser(String(url.id), { userId: '1', username: 'Utilisateur', email: 'user@email.com', pointsPerMinute: 60, pointsPerHour: 1000, pointsPerDay: 10000, active: true })}
-                        className="p-2 rounded-lg text-green-600 hover:bg-green-50 transition-colors"
-                      >
-                        <Pencil className="w-5 h-5" />
-                      </button>
-                      <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover/btn:block bg-gray-900 text-white text-[10px] py-1 px-2 rounded shadow-lg whitespace-nowrap pointer-events-none z-50">
-                        Modifier limites utilisateur
-                      </span>
-                    </div>
-                  )}
+                  <div className="relative group/btn">
+                    {/* <button
+                      onClick={() => router.push(`/url-limits/${url.id}`)}
+                      className="p-2 rounded-lg text-green-600 hover:bg-green-50 transition-colors"
+                    >
+                      <Pencil className="w-5 h-5" />
+                    </button>
+                    <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover/btn:block bg-gray-900 text-white text-[10px] py-1 px-2 rounded shadow-lg whitespace-nowrap pointer-events-none z-50">
+                      Modifier
+                    </span> */}
+                  </div>
                   {/* Plus de bouton Assigner ici */}
                   {/* Séparateur invisible */}
                   <div className="w-3 h-5" />
@@ -83,7 +80,7 @@ export function UrlTable({ urls, onDelete, onEditUser }: UrlTableProps) {
                       onClick={() => onDelete(String(url.id))}
                       className="p-2 rounded-lg text-red-600 hover:bg-red-50 transition-colors"
                     >
-                      <Trash2 className="w-5 h-5" />
+                      <Trash2 className="w-6 h-6" />
                     </button>
                     <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover/btn:block bg-gray-900 text-white text-[10px] py-1 px-2 rounded shadow-lg whitespace-nowrap pointer-events-none z-50">
                       Supprimer

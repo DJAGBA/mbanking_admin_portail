@@ -52,7 +52,7 @@ export function UrlForm({ onSubmit, onCancel }: UrlFormProps) {
         )}
 
         {/* FORM */}
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off">
           <div>
             <label className="block text-sm font-semibold text-gray-900 mb-2">
               URL de l'endpoint <span className="text-red-600">*</span>
@@ -61,6 +61,7 @@ export function UrlForm({ onSubmit, onCancel }: UrlFormProps) {
               type="text"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
+              autoComplete="off"
               required
               placeholder="ex: /mpay-debit/v1/process"
               className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white font-mono"

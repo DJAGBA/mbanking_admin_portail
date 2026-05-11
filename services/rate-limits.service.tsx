@@ -130,22 +130,41 @@ export const getRateLimitHistory = async (
   dateTo?: string,
 ) => {
   if (USE_MOCK) {
+    const allItems = [
+      {
+        id: 1,
+        action: 'created' as const,
+        planName: 'premium',
+        createdAt: '2025-01-01T00:00:00Z',
+        notes: 'Plan initial',
+      },
+      {
+        id: 2,
+        action: 'updated' as const,
+        planName: 'premium',
+        createdAt: '2025-02-01T10:00:00Z',
+        notes: 'Quotas mis a jour',
+      },
+      {
+        id: 3,
+        action: 'expired' as const,
+        planName: 'premium',
+        createdAt: '2025-03-01T12:00:00Z',
+        notes: 'Plan expire',
+      },
+    ];
+    const filteredItems = action ? allItems.filter((item) => item.action === action) : allItems;
+    const total = filteredItems.length;
+    const startIndex = (page - 1) * limit;
+    const items = filteredItems.slice(startIndex, startIndex + limit);
     return {
       data: {
-        items: [
-          {
-            id: 1,
-            action: 'created' as const,
-            planName: 'premium',
-            createdAt: '2025-01-01T00:00:00Z',
-            notes: 'Plan initial',
-          }
-        ],
+        items,
         pagination: {
-          page: 1,
-          limit: 20,
-          total: 1,
-          totalPages: 1,
+          page,
+          limit,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / limit)),
         }
       }
     };

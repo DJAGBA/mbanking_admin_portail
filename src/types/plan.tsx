@@ -7,6 +7,8 @@ export type Plan = {
   pointsPerDay?: number
   description?: string
   active: boolean
+  createdAt?: string
+  updatedAt?: string
 }
 
 export type PaginatedPlans = {

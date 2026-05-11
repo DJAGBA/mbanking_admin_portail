@@ -1,7 +1,13 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { getUrlLimits, createUrlLimit, deleteUrlLimit } from '@/services/url-limits.service';
+import {
+  getUrlLimits,
+  createUrlLimit,
+  deleteUrlLimit,
+  assignUrlLimitUser,
+  updateUrlLimitUser,
+} from '@/services/url-limits.service';
 import { UrlLimit, CreateUrlRequest } from '@/src/types/url-limit';
 import { UrlTable } from './components/urlTable';
 import { AssignUrlUserStepper } from './components/urlUserForm';
@@ -41,15 +47,9 @@ export default function UrlLimitsPage() {
     setEditingUser(null); // Mode Création (POST)
     setShowAssignForm(true);
   };
-  // Handler pour ouvrir le formulaire de modification
-  const handleEditUser = (urlId: string, user: any) => {
-    setAssignUrlId(urlId);
-    setEditingUser(user);
-    setShowAssignForm(true);
-  };
 
   // Handler pour soumettre le formulaire d'assignation ou de modification (à compléter selon votre logique)
-const handleSubmitAssignUser = async (data: any) => {
+const handleSubmitAssignUser = async (userId: string, data: any) => {
     try {
       setLoading(true);
       if (editingUser) {
@@ -58,7 +58,7 @@ const handleSubmitAssignUser = async (data: any) => {
         toast.success('Limites modifiées avec succès !');
       } else {
         // Logique POST : Nouvelle assignation
-        await assignUrlLimitUser(assignUrlId!, data.userId, data);
+        await assignUrlLimitUser(assignUrlId!, userId, data);
         toast.success('Utilisateur assigné avec succès !');
       }
       
@@ -159,7 +159,6 @@ const handleSubmitAssignUser = async (data: any) => {
           <UrlTable
             urls={urls}
             onDelete={handleDelete}
-            onEditUser={handleEditUser}
           />
           <div className="border-t border-gray-200">
             <Pagination
@@ -223,10 +222,14 @@ const handleSubmitAssignUser = async (data: any) => {
       )}
 
       {showAssignForm && assignUrlId && (
-        <UrlUserForm
+        <AssignUrlUserStepper
           user={editingUser}
           onSubmit={handleSubmitAssignUser}
-          onCancel={() => { setShowAssignForm(false); setAssignUrlId(null); setEditingUser(null); }}
+          onCancel={() => {
+            setShowAssignForm(false);
+            setAssignUrlId(null);
+            setEditingUser(null);
+          }}
         />
       )}
 

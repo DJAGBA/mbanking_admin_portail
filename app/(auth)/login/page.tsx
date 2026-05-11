@@ -14,6 +14,23 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const router = useRouter();
+  const PROFILE_STORAGE_KEY = 'profile';
+
+  const buildMockProfile = (rawUsername: string) => {
+    const trimmed = rawUsername.trim();
+    const email = trimmed.includes('@') ? trimmed : `${trimmed}@example.com`;
+    const since = new Date().toLocaleDateString('fr-FR', {
+      month: 'long',
+      year: 'numeric',
+    });
+
+    return {
+      name: trimmed || 'Utilisateur',
+      email,
+      role: 'Administrateur',
+      since,
+    };
+  };
 
   // Rediriger si l'utilisateur est déjà connecté
   useEffect(() => {
@@ -38,6 +55,11 @@ export default function LoginPage() {
         Cookies.set('token', token, { expires: 1 }); // 1 jour
         // Stocker aussi dans localStorage (pour les clients-side)
         localStorage.setItem('token', token);
+      }
+
+      if (typeof window !== 'undefined') {
+        const profile = buildMockProfile(username);
+        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
       }
       
       // Utiliser replace pour éviter que l'utilisateur revienne au login avec le bouton back
@@ -81,6 +103,7 @@ export default function LoginPage() {
               placeholder="Nom d'utilisateur"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
+              autoComplete="off"
               className="w-full px-4 py-2 border border-blue-900 rounded-lg text-gray-900 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-900"
             />
           </div>
@@ -95,6 +118,7 @@ export default function LoginPage() {
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              autoComplete="off"
               className="w-full px-4 py-2 border border-blue-900 rounded-lg text-gray-900 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-900"
             />
           </div>
