@@ -55,8 +55,8 @@ export function BankTable({ banks, onEdit, onDelete }: BankTableProps) {
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
-      <table className="w-full text-base text-left bg-white">
+    <div className="overflow-x-auto">
+      <table className="w-full text-base text-left bg-white border-collapse">
         <thead className="bg-gray-50 border-b border-gray-200">
           <tr>
             <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Banque</th>
@@ -64,15 +64,14 @@ export function BankTable({ banks, onEdit, onDelete }: BankTableProps) {
             <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Identifiant</th>
             <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Version</th>
             <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Services</th>
-            <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Statut</th>
-            <th scope="col" className="px-6 py-4 text-right font-semibold text-gray-900">Actions</th>
+            <th scope="col" className="px-3 py-4 text-right font-semibold text-gray-900">Actions</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100">
           {banks.map((bank) => (
             <tr key={bank.id} className="hover:bg-gray-50/80 transition-colors">
 
-              <td className="px-6 py-4">
+              <td className="px-3 py-4">
                 <p className="font-medium text-gray-900">{bank.bankName}</p>
               </td>
 
@@ -91,19 +90,6 @@ export function BankTable({ banks, onEdit, onDelete }: BankTableProps) {
               <td className="px-6 py-4">
                 <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">
                   {bank.services?.length || 0} service(s)
-                </span>
-              </td>
-
-              <td className="px-6 py-4">
-                <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                  bank.active
-                    ? 'bg-green-100 text-green-700'
-                    : 'bg-red-100 text-red-700'
-                }`}>
-                  <span className={`w-1.5 h-1.5 rounded-full ${
-                    bank.active ? 'bg-green-600' : 'bg-red-600'
-                  }`} />
-                  {bank.active ? 'Actif' : 'Inactif'}
                 </span>
               </td>
 

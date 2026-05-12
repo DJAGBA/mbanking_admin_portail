@@ -6,6 +6,10 @@ export type BankService = {
   menuLevelId: number
   operationType?: string
   code?: string
+  menuHeader?: string
+  parentId?: number
+  parentLabel?: string
+  bankAlias?: string
 }
 
 export type Bank = {
@@ -13,13 +17,21 @@ export type Bank = {
   bankName: string
   bankAlias: string
   bankUsername: string
+  accountFormat?: string
   bankCategory: number
+  bankSpecification?: string
   version?: string
+  redirectIp?: string | null
   active?: boolean
   minValue?: string
   maxValue?: string
   bankTokenUrl?: string
+  bankAccountLinkRequestUrl?: string
+  bankAccountLinkValidateUrl?: string
+  bankAccountListUrl?: string
   bankBalanceEnquiryUrl?: string
+  bankCheckStatusUrl?: string
+  bankFailedNotifUrl?: string
   bankToWalletTransferUrl?: string
   walletToBankTransferUrl?: string
   bankToBankTransferUrl?: string
@@ -39,10 +51,18 @@ export type CreateBankRequest = {
   bankPassword: string
   minValue: string
   maxValue: string
+  accountFormat?: string
   bankCategory: number
+  bankSpecification?: string
   version?: string
+  redirectIp?: string | null
   bankTokenUrl?: string
+  bankAccountLinkRequestUrl?: string
+  bankAccountLinkValidateUrl?: string
+  bankAccountListUrl?: string
   bankBalanceEnquiryUrl?: string
+  bankCheckStatusUrl?: string
+  bankFailedNotifUrl?: string
   bankToWalletTransferUrl?: string
   walletToBankTransferUrl?: string
   bankToBankTransferUrl?: string

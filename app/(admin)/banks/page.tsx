@@ -7,7 +7,7 @@ import { BankTable } from './components/bankTable';
 import { BankForm } from './components/bankForm';
 import { Pagination } from '@/components/ui/pagination';
 import { ConfirmDialog } from '@/components/ui/confirmDialog';
-import { Plus, RotateCw, AlertCircle, X } from 'lucide-react';
+import { Plus, RotateCw, AlertCircle, X, Search } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function BanksPage() {
@@ -19,6 +19,7 @@ export default function BanksPage() {
   const [limit, setLimit] = useState(20);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [searchTerm, setSearchTerm] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editingBank, setEditingBank] = useState<Bank | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -30,12 +31,16 @@ export default function BanksPage() {
     onConfirm: () => void;
   } | null>(null);
 
-  const fetchBanks = useCallback(async () => {
+  const fetchBank = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
       const response = await getBanks(page, limit);
-      if (response?.data?.items) {
+      if (response?.data?.data?.items) {
+        setBanks(response.data.data.items);
+        setTotal(response.data.data.pagination?.total || 0);
+        setTotalPages(response.data.data.pagination?.totalPages || 0);
+      } else if (response?.data?.items) {
         setBanks(response.data.items);
         setTotal(response.data.pagination?.total || 0);
         setTotalPages(response.data.pagination?.totalPages || 0);
@@ -49,8 +54,34 @@ export default function BanksPage() {
   }, [page, limit]);
 
   useEffect(() => {
-    fetchBanks();
-  }, [fetchBanks]);
+    fetchBank();
+  }, [fetchBank]);
+//   const fetchBanks = useCallback(async () => {
+//   setLoading(true);
+//   setError('');
+//   try {
+//     const response = await getBanks(page, limit);
+
+//     // ⚡ Cas API réelle
+//     if (response?.data?.data?.items) {
+//       setBanks(response.data.data.items);
+//       setTotal(response.data.data.pagination?.total || 0);
+//       setTotalPages(response.data.data.pagination?.totalPages || 0);
+//     }
+//     // ⚡ Cas mock
+//     else if (response?.data?.items) {
+//       setBanks(response.data.items);
+//       setTotal(response.data.pagination?.total || 0);
+//       setTotalPages(response.data.pagination?.totalPages || 0);
+//     }
+//   } catch (err: unknown) {
+//     const error = err as Error;
+//     setError(error?.message || 'Erreur lors du chargement');
+//   } finally {
+//     setLoading(false);
+//   }
+// }, [page, limit]);
+
 
   const handleCreate = async (data: CreateBankRequest) => {
     try {
@@ -60,7 +91,7 @@ export default function BanksPage() {
         setBanks(prev => [newBank, ...prev]);
         setTotal(prev => prev + 1);
       } else {
-        await fetchBanks();
+        await fetchBank();
       }
       toast.success('Banque créée avec succès !');
     } catch (err: unknown) {
@@ -80,7 +111,7 @@ export default function BanksPage() {
             b.id === editingBank.id ? { ...b, ...data } : b
           ));
         } else {
-          await fetchBanks();
+          await fetchBank();
         }
         toast.success('Banque modifiée avec succès !');
       }
@@ -103,7 +134,7 @@ export default function BanksPage() {
             setBanks(prev => prev.filter(b => String(b.id) !== id));
             setTotal(prev => prev - 1);
           } else {
-            await fetchBanks();
+            await fetchBank();
           }
           setDialogOpen(false);
           toast.success('Banque supprimée avec succès !');
@@ -116,6 +147,14 @@ export default function BanksPage() {
     });
     setDialogOpen(true);
   };
+
+  const normalizedSearch = searchTerm.trim().toLowerCase();
+  const filteredBanks = normalizedSearch
+    ? banks.filter((bank) =>
+        bank.bankName.toLowerCase().includes(normalizedSearch) ||
+        bank.bankAlias.toLowerCase().includes(normalizedSearch)
+      )
+    : banks;
 
   function renderContent() {
     if (loading) {
@@ -130,31 +169,51 @@ export default function BanksPage() {
       );
     }
 
-    if (banks.length > 0) {
+    if (filteredBanks.length > 0) {
       return (
         <>
           <BankTable
-            banks={banks}
+            banks={filteredBanks}
             onEdit={(bank) => {
               setEditingBank(bank);
               setShowForm(true);
             }}
             onDelete={handleDelete}
           />
-          <div className="border-t border-gray-200">
-            <Pagination
-              page={page}
-              totalPages={totalPages}
-              total={total}
-              limit={limit}
-              onPageChange={setPage}
-              onLimitChange={(newLimit) => {
-                setLimit(newLimit);
-                setPage(1);
-              }}
-            />
-          </div>
+          {banks.length > 0 && (
+            <div className="border-t border-gray-200">
+              <Pagination
+                page={page}
+                totalPages={totalPages}
+                total={total}
+                limit={limit}
+                onPageChange={setPage}
+                onLimitChange={(newLimit) => {
+                  setLimit(newLimit);
+                  setPage(1);
+                }}
+              />
+            </div>
+          )}
         </>
+      );
+    }
+
+    if (banks.length > 0) {
+      return (
+        <div className="py-16 flex flex-col items-center justify-center">
+          <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-4">
+            <Search className="w-5 h-5 text-gray-400" />
+          </div>
+          <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucun resultat</h3>
+          <p className="text-gray-500 mb-4">Aucune banque ne correspond a votre recherche.</p>
+          <button
+            onClick={() => setSearchTerm('')}
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-gray-600 text-white font-medium rounded-lg hover:bg-gray-700 transition-colors"
+          >
+            Effacer la recherche
+          </button>
+        </div>
       );
     }
 
@@ -233,25 +292,36 @@ export default function BanksPage() {
           </div>
         )}
 
-        <div className="flex justify-end gap-3">
-          <button
-            onClick={() => fetchBanks()}
-            disabled={loading}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-gray-600 text-white font-medium rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <RotateCw className="w-4 h-4" />
-            Actualiser
-          </button>
-          <button
-            onClick={() => {
-              setEditingBank(null);
-              setShowForm(true);
-            }}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors"
-          >
-            <Plus className="w-4 h-4" />
-            Créer une banque
-          </button>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="w-full sm:max-w-sm">
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              placeholder="Recherche..."
+              className="w-full rounded-lg border border-gray-300 bg-transparent py-2.5 px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+            />
+          </div>
+          <div className="flex justify-end gap-3">
+            <button
+              onClick={() => fetchBank()}
+              disabled={loading}
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-gray-600 text-white font-medium rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <RotateCw className="w-4 h-4" />
+              Actualiser
+            </button>
+            <button
+              onClick={() => {
+                setEditingBank(null);
+                setShowForm(true);
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors"
+            >
+              <Plus className="w-4 h-4" />
+              Créer une banque
+            </button>
+          </div>
         </div>
 
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
