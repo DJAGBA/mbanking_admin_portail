@@ -9,7 +9,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        primary: '#2563eb',
+        primary: '#1e3a8a',
         'primary-foreground': '#ffffff',
         secondary: '#6b7280',
         'secondary-foreground': '#ffffff',
@@ -20,7 +20,20 @@ const config: Config = {
         foreground: '#1f2937',
         border: '#e5e7eb',
         input: '#e5e7eb',
-        ring: '#001f3f',
+        ring: '#1e3a8a',
+        blue: {
+          50: '#f0f3f9',
+          100: '#e1e7f3',
+          200: '#c3cfe7',
+          300: '#a4b7db',
+          400: '#869fd0',
+          500: '#6787c4',
+          600: '#496fb8',
+          700: '#355793',
+          800: '#28416d',
+          900: '#1e3a8a',
+          950: '#162a63',
+        },
       },
     },
     fontFamily: {

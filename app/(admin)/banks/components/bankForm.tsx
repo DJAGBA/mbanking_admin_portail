@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Bank, CreateBankRequest, UpdateBankRequest } from '@/src/types/bank';
-import { X, Plus, Trash2 } from 'lucide-react';
+import { X } from 'lucide-react';
 
 type BankFormProps = {
   bank?: Bank | null;
@@ -41,14 +41,36 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
     otpValidity: bank?.otpValidity?.toString() || '',
   });
 
-  const [services, setServices] = useState(
-    bank?.services?.map(s => ({
-      label: s.label,
-      optionDigit: s.optionDigit.toString(),
-      position: s.position.toString(),
-      menuLevelId: s.menuLevelId.toString(),
-      operationType: s.operationType || '',
-    })) || []
+  const serviceCatalog = [
+    { key: 'bank-to-wallet', label: 'Bank to Wallet' },
+    { key: 'wallet-to-bank', label: 'Wallet To Bank' },
+    { key: 'balance', label: 'Balance' },
+    { key: 'mini-statement', label: 'Mini Statement' },
+    { key: 'bank-to-bank', label: 'Bank To Bank' },
+  ];
+
+  type ServiceFormRow = {
+    key: string;
+    label: string;
+    code: string;
+    optionDigit: string;
+    position: string;
+    menuLevelId: string;
+    selected: boolean;
+  };
+
+  const [services, setServices] = useState<ServiceFormRow[]>(() =>
+    serviceCatalog.map(service => {
+      const existing = bank?.services?.find(s => s.label === service.label);
+      return {
+        ...service,
+        selected: Boolean(existing),
+        code: existing?.code || '',
+        optionDigit: existing?.optionDigit?.toString() || '',
+        position: existing?.position?.toString() || '',
+        menuLevelId: existing?.menuLevelId?.toString() || '2',
+      };
+    })
   );
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -56,23 +78,15 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const addService = () => {
-    setServices(prev => [...prev, {
-      label: '',
-      optionDigit: '',
-      position: '',
-      menuLevelId: '2',
-      operationType: '',
-    }]);
+  const toggleService = (key: string) => {
+    setServices(prev => prev.map(service =>
+      service.key === key ? { ...service, selected: !service.selected } : service
+    ));
   };
 
-  const removeService = (index: number) => {
-    setServices(prev => prev.filter((_, i) => i !== index));
-  };
-
-  const handleServiceChange = (index: number, field: string, value: string) => {
-    setServices(prev => prev.map((s, i) =>
-      i === index ? { ...s, [field]: value } : s
+  const handleServiceChange = (key: string, field: 'code' | 'optionDigit' | 'position' | 'menuLevelId', value: string) => {
+    setServices(prev => prev.map(service =>
+      service.key === key ? { ...service, [field]: value } : service
     ));
   };
 
@@ -82,6 +96,8 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
     setError('');
 
     try {
+      const selectedServices = services.filter(service => service.selected);
+
       const data: CreateBankRequest | UpdateBankRequest = {
         bankName: formData.bankName,
         bankAlias: formData.bankAlias,
@@ -108,13 +124,13 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
         ...(formData.bankFeesUrl && { bankFeesUrl: formData.bankFeesUrl }),
         ...(formData.miniStatementTreshold && { miniStatementTreshold: Number(formData.miniStatementTreshold) }),
         ...(formData.otpValidity && { otpValidity: Number(formData.otpValidity) }),
-        ...(!bank && services.length > 0 && {
-          services: services.map(s => ({
-            label: s.label,
-            optionDigit: Number(s.optionDigit),
-            position: Number(s.position),
-            menuLevelId: Number(s.menuLevelId),
-            ...(s.operationType && { operationType: s.operationType }),
+        ...(!bank && selectedServices.length > 0 && {
+          services: selectedServices.map(service => ({
+            label: service.label,
+            ...(service.code && { code: service.code }),
+            optionDigit: Number(service.optionDigit),
+            position: Number(service.position),
+            menuLevelId: Number(service.menuLevelId),
           }))
         }),
       };
@@ -145,31 +161,34 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
 
   return (
     <div
-    className="fixed inset-0 z-[100] flex items-center justify-center p-4"
-    onKeyDown={e => { if (e.key === 'Escape') onCancel(); }}
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+      onKeyDown={e => { if (e.key === 'Escape') onCancel(); }}
     >
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onCancel} />
+      <div className="fixed inset-0 bg-black/80 backdrop-blur-sm" onClick={onCancel} />
       <div
-        className="relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl mx-4 p-6 max-h-[90vh] overflow-y-auto scrollbar-rounded [&_input]:rounded-2xl [&_textarea]:rounded-2xl [&_button]:rounded-2xl"
+        className="relative bg-white rounded-2xl shadow-2xl w-full max-w-4xl mx-4 overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
       >
         {/* HEADER */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between p-6 border-b">
           <h2 className="text-xl font-bold text-gray-900">
             {bank ? 'Modifier la banque' : 'Créer une banque'}
           </h2>
-          <button onClick={onCancel} className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+          <button onClick={onCancel} className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
             <X className="w-6 h-6" />
           </button>
         </div>
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 rounded-2xl p-3 mb-4">
-            <p className="text-red-800 text-sm font-medium">{error}</p>
-          </div>
-        )}
+        <div className="p-6 overflow-y-auto space-y-6">
+          {error && (
+            <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+              <p className="text-red-800 text-sm font-medium">{error}</p>
+            </div>
+          )}
 
-        <form onSubmit={handleSubmit} autoComplete="off" className="space-y-6">
+          <form onSubmit={handleSubmit} autoComplete="off" className="space-y-6">
 
           {/* INFOS PRINCIPALES */}
           <div>
@@ -185,7 +204,6 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   value={formData.bankName}
                   onChange={handleChange}
                   required
-                  placeholder="ex: New Bank"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>
@@ -199,7 +217,6 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   value={formData.bankAlias}
                   onChange={handleChange}
                   required
-                  placeholder="ex: 22821548"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>
@@ -213,7 +230,6 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   value={formData.bankUsername}
                   onChange={handleChange}
                   required
-                  placeholder="ex: mbanking_service"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>
@@ -227,7 +243,6 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   value={formData.bankPassword}
                   onChange={handleChange}
                   required={!bank}
-                  placeholder={bank ? 'Laisser vide pour ne pas changer' : '••••••••'}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>
@@ -241,7 +256,6 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   value={formData.minValue}
                   onChange={handleChange}
                   required
-                  placeholder="ex: 5"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>
@@ -255,7 +269,6 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   value={formData.maxValue}
                   onChange={handleChange}
                   required
-                  placeholder="ex: 30"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>
@@ -270,7 +283,6 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   onChange={handleChange}
                   required
                   min={1}
-                  placeholder="ex: 1"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>
@@ -281,7 +293,6 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   name="version"
                   value={formData.version}
                   onChange={handleChange}
-                  placeholder="ex: v2"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>
@@ -292,7 +303,6 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   name="accountFormat"
                   value={formData.accountFormat}
                   onChange={handleChange}
-                  placeholder="ex: length:5:30"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>
@@ -303,7 +313,6 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   name="bankSpecification"
                   value={formData.bankSpecification}
                   onChange={handleChange}
-                  placeholder="ex: NEW"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>
@@ -314,7 +323,6 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   name="redirectIp"
                   value={formData.redirectIp}
                   onChange={handleChange}
-                  placeholder="ex: 192.168.10.10"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>
@@ -346,7 +354,6 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                     name={name}
                     value={formData[name as keyof typeof formData]}
                     onChange={handleChange}
-                    placeholder={urlPlaceholders[name] || 'https://...'}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                   />
                 </div>
@@ -358,7 +365,6 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   name="miniStatementTreshold"
                   value={formData.miniStatementTreshold}
                   onChange={handleChange}
-                  placeholder="ex: 3"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>
@@ -369,100 +375,90 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   name="otpValidity"
                   value={formData.otpValidity}
                   onChange={handleChange}
-                  placeholder="ex: 30"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>
             </div>
           </div>
 
-          {/* SERVICES — seulement à la création */}
+          {/* SERVICES — seulement a la creation */}
           {!bank && (
             <div>
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-sm font-bold text-gray-500 uppercase tracking-widest">Services USSD</h3>
-                <button
-                  type="button"
-                  onClick={addService}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-900 hover:bg-blue-950 text-white text-sm font-medium rounded-lg transition-colors"
-                >
-                  <Plus className="w-4 h-4" />
-                  Ajouter
-                </button>
               </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {services.map(service => (
+                  <div key={service.key} className="p-4">
+                    <label className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+                      <input
+                        type="checkbox"
+                        checked={service.selected}
+                        onChange={() => toggleService(service.key)}
+                        className="h-4 w-4 rounded border-gray-300 text-blue-900 focus:ring-blue-900"
+                      />
+                      {service.label}
+                    </label>
 
-              {services.length === 0 ? (
-                <p className="text-sm text-gray-400 text-center py-4 border border-dashed border-gray-200 rounded-2xl">
-                  Aucun service ajouté
-                </p>
-              ) : (
-                <div className="space-y-4">
-                  {services.map((service, index) => (
-                    <div key={index} className="border border-gray-200 rounded-2xl p-4 relative">
-                      <button
-                        type="button"
-                        onClick={() => removeService(index)}
-                        className="absolute top-3 right-3 p-1 text-red-500 hover:bg-red-50 rounded-lg"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-xs font-semibold text-gray-700 mb-1">
-                            Libellé <span className="text-red-600">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            value={service.label}
-                            onChange={(e) => handleServiceChange(index, 'label', e.target.value)}
-                            required
-                            placeholder="ex: Bank to Wallet"
-                            className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs font-semibold text-gray-700 mb-1">Type opération</label>
-                          <input
-                            type="text"
-                            value={service.operationType}
-                            onChange={(e) => handleServiceChange(index, 'operationType', e.target.value)}
-                            placeholder="ex: b2w"
-                            className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs font-semibold text-gray-700 mb-1">
-                            Chiffre USSD <span className="text-red-600">*</span>
-                          </label>
-                          <input
-                            type="number"
-                            value={service.optionDigit}
-                            onChange={(e) => handleServiceChange(index, 'optionDigit', e.target.value)}
-                            required
-                            min={1}
-                            placeholder="ex: 1"
-                            className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs font-semibold text-gray-700 mb-1">
-                            Position <span className="text-red-600">*</span>
-                          </label>
-                          <input
-                            type="number"
-                            value={service.position}
-                            onChange={(e) => handleServiceChange(index, 'position', e.target.value)}
-                            required
-                            min={1}
-                            placeholder="ex: 1"
-                            className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
-                          />
-                        </div>
+                    <div className="mt-4 space-y-3">
+                      <div>
+                        <label className="block text-xs font-semibold text-red-600 mb-1">
+                          Option <span className="text-red-600">*</span>
+                        </label>
+                        <input
+                          type="number"
+                          value={service.optionDigit}
+                          onChange={(e) => handleServiceChange(service.key, 'optionDigit', e.target.value)}
+                          required={service.selected}
+                          disabled={!service.selected}
+                          min={1}
+                          className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white disabled:bg-gray-100"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-red-600 mb-1">
+                          Position <span className="text-red-600">*</span>
+                        </label>
+                        <input
+                          type="number"
+                          value={service.position}
+                          onChange={(e) => handleServiceChange(service.key, 'position', e.target.value)}
+                          required={service.selected}
+                          disabled={!service.selected}
+                          min={1}
+                          className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white disabled:bg-gray-100"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-700 mb-1">
+                          Niveau <span className="text-red-600">*</span>
+                        </label>
+                        <select
+                          value={service.menuLevelId}
+                          onChange={(e) => handleServiceChange(service.key, 'menuLevelId', e.target.value)}
+                          required={service.selected}
+                          disabled={!service.selected}
+                          className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white disabled:bg-gray-100"
+                        >
+                          <option value="1">1</option>
+                          <option value="2">2</option>
+                          <option value="3">3</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-700 mb-1">Code</label>
+                        <input
+                          type="text"
+                          value={service.code}
+                          onChange={(e) => handleServiceChange(service.key, 'code', e.target.value)}
+                          disabled={!service.selected}
+                          className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white disabled:bg-gray-100"
+                        />
                       </div>
                     </div>
-                  ))}
-                </div>
-              )}
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
@@ -483,7 +479,8 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
               {loading ? 'Enregistrement...' : bank ? 'Modifier' : 'Créer'}
             </button>
           </div>
-        </form>
+          </form>
+        </div>
       </div>
     </div>
   );

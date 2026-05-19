@@ -13,6 +13,7 @@ export function UrlForm({ onSubmit, onCancel }: UrlFormProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [url, setUrl] = useState('');
+  const urlPattern = /^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,7 +21,14 @@ export function UrlForm({ onSubmit, onCancel }: UrlFormProps) {
     setError('');
 
     try {
-      await onSubmit({ url });
+      const normalizedUrl = url.trim();
+      if (!urlPattern.test(normalizedUrl)) {
+        setError("Format invalide. Exemple attendu: /mpay-debit/v1/process");
+        setLoading(false);
+        return;
+      }
+
+      await onSubmit({ url: normalizedUrl });
     } catch (err: unknown) {
       const error = err as Error;
       setError(error?.message || 'Une erreur est survenue');
@@ -64,6 +72,8 @@ export function UrlForm({ onSubmit, onCancel }: UrlFormProps) {
               autoComplete="off"
               required
               placeholder="ex: /mpay-debit/v1/process"
+              pattern="^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$"
+              title="Format attendu: /segment/segment, avec lettres minuscules, chiffres et tirets"
               className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white font-mono"
             />
             <p className="text-xs text-gray-500 mt-1">

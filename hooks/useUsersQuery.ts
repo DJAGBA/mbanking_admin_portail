@@ -51,6 +51,7 @@ const MOCK_DATA: ListUsersResponse = {
   },
 };
 
+
 export function useUsersQuery(options: UseUsersQueryOptions = {}) {
   const {
     page = 1,

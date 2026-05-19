@@ -77,7 +77,7 @@ export function useUsers(): UseUsersReturn {
 
   // ========== MUTATIONS ==========
 
-// Helper pour les mutations (compatible .tsx)
+// Mutation helper (tsx-compatible)
 async function withMutation<T>(
   fn: () => Promise<T>,
   setIsMutating: (v: boolean) => void,
@@ -89,7 +89,7 @@ async function withMutation<T>(
     return await fn();
   } catch (err: unknown) {
     const error = err as Error;
-    const message = error?.message || 'Erreur lors de l\'opération';
+    const message = error?.message || 'Error during operation';
     setError(message);
     console.error('[useUsers] mutation:', err);
     throw err;
@@ -101,7 +101,7 @@ async function withMutation<T>(
   const handleCreateUser = useCallback(
     async (userData: CreateUserRequest): Promise<UserData> => {
       const newUser = await withMutation(() => createUser(userData), setIsMutating, setError);
-      // Re-fetch pour avoir les données à jour (pagination cohérente)
+      // Re-fetch to keep data up to date (pagination stays consistent)
       return newUser;
     },
     [setIsMutating, setError]

@@ -243,7 +243,7 @@ export default function PlanDetailPage() {
                 onClick={handleSave}
                 className="flex-1 px-4 py-2.5 text-white font-medium rounded-lg transition-colors"
                 style={{ backgroundColor: '#1e3a8a' }}
-                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1e27a7'}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#162a63'}
                 onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#1e3a8a'}
               >
                 Enregistrer

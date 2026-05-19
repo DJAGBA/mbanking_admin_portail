@@ -3,7 +3,7 @@ import { getToken, removeToken, isTokenExpired } from './tokenUtils'
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
-  timeout: 10000,
+  timeout: 5000,
 })
 
 const redirectToLogin = () => {

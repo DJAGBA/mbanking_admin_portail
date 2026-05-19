@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { getUserById, updateUser, activateUser, deactivateUser, resetPassword, revokeTokens, deleteUser } from '@/services/users.service';
 import { UserData, UpdateUserRequest } from '@/src/types/user';
-import { ArrowLeft, AlertCircle, CheckCircle, X } from 'lucide-react';
+import { ArrowLeft, AlertCircle, X } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/confirmDialog';
 import { toast } from 'sonner'
 
@@ -202,7 +202,7 @@ export default function UserDetailPage() {
     return (
       <div className="space-y-6">
         <button onClick={() => router.back()} className="flex items-center gap-2 text-blue-600 hover:text-blue-700">
-          <ArrowLeft className="w-4 h-4" /> Retour
+          <ArrowLeft className="w-4 h-4"/> Retour
         </button>
         <p className="text-gray-600">Utilisateur non trouvé</p>
       </div>
@@ -229,7 +229,7 @@ export default function UserDetailPage() {
       <div className="flex items-center justify-between">
         <div>
           <button onClick={() => router.back()} className="flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-4">
-            <ArrowLeft className="w-4 h-4" /> Retour
+            <ArrowLeft className="w-4 h-4"/> Retour
           </button>
           <h1 className="text-3xl font-bold text-gray-900">{user.username}</h1>
           <p className="text-gray-600">{user.email}</p>
@@ -414,7 +414,7 @@ export default function UserDetailPage() {
               </button>
               <button
                 onClick={handleSave}
-                className="flex-1 px-4 py-2.5 text-white font-medium rounded-lg transition-colors" style={{ backgroundColor: '#1e3a8a' }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1e27a7'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#1e3a8a'}
+                className="flex-1 px-4 py-2.5 text-white font-medium rounded-lg transition-colors" style={{ backgroundColor: '#1e3a8a' }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#162a63'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#1e3a8a'}
               >
                 Enregistrer
               </button>

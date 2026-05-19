@@ -134,7 +134,7 @@ export default function UrlLimitDetailPage() {
   if (!urlLimit) {
     return (
       <div className="space-y-6">
-        <button onClick={() => router.back()} className="flex items-center gap-2 text-blue-600 hover:text-blue-700">
+        <button onClick={() => router.back()} className="flex items-center gap-2 text-blue-900 hover:text-blue-950">
           <ArrowLeft className="w-4 h-4" /> Retour
         </button>
         <p className="text-gray-600">URL introuvable</p>
@@ -179,7 +179,7 @@ export default function UrlLimitDetailPage() {
         <div>
           <button
             onClick={() => router.back()}
-            className="flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-4"
+            className="flex items-center gap-2 text-blue-900 hover:text-blue-950 mb-4"
           >
             <ArrowLeft className="w-4 h-4" /> Retour
           </button>

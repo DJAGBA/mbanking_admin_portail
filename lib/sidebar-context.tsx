@@ -14,15 +14,16 @@ export function SidebarProvider({ children }: { readonly children: React.ReactNo
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
 
-  // Restaurer la préférence après hydratation
+  // Restore preference after hydration
   useEffect(() => {
     try {
       const saved = localStorage.getItem('sidebar-collapsed');
       if (saved !== null) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setIsCollapsed(JSON.parse(saved));
       }
     } catch {
-      // Valeur corrompue, on garde la valeur par défaut
+      // Corrupted value, keep the default
       localStorage.removeItem('sidebar-collapsed');
     }
     setIsHydrated(true);
@@ -33,7 +34,7 @@ export function SidebarProvider({ children }: { readonly children: React.ReactNo
     try {
       localStorage.setItem('sidebar-collapsed', JSON.stringify(collapsed));
     } catch {
-      // localStorage plein ou indisponible
+      // localStorage full or unavailable
     }
   }, []);
 
@@ -52,7 +53,7 @@ export function SidebarProvider({ children }: { readonly children: React.ReactNo
 export function useSidebar(): SidebarContextType {
   const context = useContext(SidebarContext);
   if (context === undefined) {
-    throw new Error('useSidebar doit être utilisé dans un SidebarProvider');
+    throw new Error('useSidebar must be used within a SidebarProvider');
   }
   return context;
 }

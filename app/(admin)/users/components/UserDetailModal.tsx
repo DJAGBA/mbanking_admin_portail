@@ -10,7 +10,7 @@ interface UserDetailModalProps {
   onClose: () => void;
 }
 
-// Petit composant interne pour éviter la répétition des styles
+// Small internal component to avoid repeating styles
 const InfoRow = ({ label, value, isLast = false, isStatus = false }: { 
   label: string; 
   value: React.ReactNode; 
@@ -24,14 +24,14 @@ const InfoRow = ({ label, value, isLast = false, isStatus = false }: {
 );
 
 export default function UserDetailModal({ user, onClose }: UserDetailModalProps) {
-  // Gestion de la touche Échap
+  // Handle Escape key
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (e.key === 'Escape') onClose();
   }, [onClose]);
 
   useEffect(() => {
     document.addEventListener('keydown', handleKeyDown);
-    // Empêcher le scroll du body quand la modale est ouverte
+    // Prevent body scroll while the modal is open
     document.body.style.overflow = 'hidden';
     
     return () => {
@@ -40,7 +40,7 @@ export default function UserDetailModal({ user, onClose }: UserDetailModalProps)
     };
   }, [handleKeyDown]);
 
-  // Sécurité pour le SSR : on vérifie que document existe
+  // SSR safety: ensure document exists
   if (typeof document === 'undefined') return null;
 
   return createPortal(
@@ -49,7 +49,7 @@ export default function UserDetailModal({ user, onClose }: UserDetailModalProps)
       role="dialog"
       aria-modal="true"
     >
-      {/* OVERLAY avec animation de transition recommandée en vrai projet */}
+      {/* OVERLAY with transition animation (recommended in a real project) */}
       <div 
         className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" 
         onClick={onClose} 
@@ -61,7 +61,7 @@ export default function UserDetailModal({ user, onClose }: UserDetailModalProps)
         className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* HEADER fixe */}
+        {/* FIXED HEADER */}
         <div className="flex items-center justify-between p-6 border-b">
           <h2 className="text-xl font-bold text-gray-900">Détail utilisateur</h2>
           <button 
@@ -73,7 +73,7 @@ export default function UserDetailModal({ user, onClose }: UserDetailModalProps)
           </button>
         </div>
 
-        {/* CONTENU scrollable */}
+        {/* SCROLLABLE CONTENT */}
         <div className="p-6 overflow-y-auto space-y-1">
           <InfoRow label="Nom d'utilisateur" value={user.username} />
           <InfoRow label="Email" value={user.email} />
@@ -107,7 +107,7 @@ export default function UserDetailModal({ user, onClose }: UserDetailModalProps)
           <InfoRow label="Momo Code" value={user.momoCode} isLast />
         </div>
 
-        {/* FOOTER fixe */}
+        {/* FIXED FOOTER */}
         <div className="p-6 border-t bg-gray-50 flex justify-end">
           <button
             onClick={onClose}

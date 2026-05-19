@@ -50,8 +50,7 @@ export const removeToken = (): void => {
 export const isTokenExpired = (token: string): boolean => {
   if (!token) return true
   const payload = decodeToken(token)
-  // Un token sans expiration est considéré comme invalide
-  if (!payload?.exp) return true
+  if (!payload?.exp) return false
   return Date.now() > payload.exp * 1000
 }
 

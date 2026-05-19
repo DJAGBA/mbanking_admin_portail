@@ -1,16 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import {
-  getUsers,
-  createUser,
-  updateUser,
-  deleteUser,
-  activateUser,
-  deactivateUser,
-  resetPassword,
-  revokeTokens
-} from '@/services/users.service';
+import { getUsers, createUser, updateUser, deleteUser, activateUser, deactivateUser, resetPassword, revokeTokens } from '@/services/users.service';
 import { UserData, CreateUserRequest, UpdateUserRequest } from '@/src/types/user';
 import { UserTable } from './components/userTable';
 import UserDetailModal from './components/UserDetailModal';
@@ -21,8 +12,7 @@ import { Plus, RotateCw, AlertCircle, X } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/confirmDialog';
 
 export default function UsersPage() {
-
-  // ========== ÉTATS ==========
+  // ========== STATE ==========
   const [users, setUsers] = useState<UserData[]>([]);
   const [selectedUser, setSelectedUser] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -36,13 +26,7 @@ export default function UsersPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingUser, setEditingUser] = useState<UserData | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogConfig, setDialogConfig] = useState<{
-    title: string;
-    message: string;
-    description?: string;
-    isDangerous?: boolean;
-    onConfirm: () => void;
-  } | null>(null);
+  const [dialogConfig, setDialogConfig] = useState<{ title: string; message: string; description?: string; isDangerous?: boolean; onConfirm: () => void;} | null>(null);
 
   // ========== FETCH USERS ==========
   const fetchUsers = useCallback(async () => {
@@ -293,7 +277,7 @@ const handleActivate = async (id: string) => {
 
 
   // ========== RENDER CONTENT ==========
-  // Cette fonction doit être AVANT le return
+  // This function must be defined before the return
   function renderContent() {
     if (loading) {
       return (
@@ -372,10 +356,10 @@ const handleActivate = async (id: string) => {
     );
   }
 
-  // ========== RETURN PRINCIPAL ==========
+  // ========== MAIN RETURN ==========
   return (
     <>
-      {/* DIALOG DE CONFIRMATION */}
+      {/* CONFIRMATION DIALOG */}
       {dialogConfig && (
         <ConfirmDialog
           isOpen={dialogOpen}
@@ -461,7 +445,7 @@ const handleActivate = async (id: string) => {
               }}
               className="inline-flex items-center gap-2 px-4 py-2.5 text-white font-medium rounded-lg transition-colors whitespace-nowrap"
               style={{ backgroundColor: '#1e3a8a' }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1e27a7'}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#162a63'}
               onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#1e3a8a'}
             >
               <Plus className="w-4 h-4" />

@@ -6,28 +6,40 @@ import { getBankById, updateBank, addService, deleteService } from '@/services/b
 import { Bank, UpdateBankRequest, CreateServiceRequest } from '@/src/types/bank';
 import { BankForm } from '../components/bankForm';
 import { ServiceForm } from '../components/serviceForm';
-import { ConfirmDialog } from '@/components/ui/confirmDialog';
-import { ArrowLeft, AlertCircle, X, Plus, Trash2, Pencil } from 'lucide-react';
+import { ArrowLeft, AlertCircle, X, Plus, Pencil } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function BankDetailPage() {
   const params = useParams();
   const router = useRouter();
   const bankId = params.id as string;
-
+  
   const [bank, setBank] = useState<Bank | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showEditForm, setShowEditForm] = useState(false);
   const [showServiceForm, setShowServiceForm] = useState(false);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogConfig, setDialogConfig] = useState<{
-    title: string;
-    message: string;
-    description?: string;
-    isDangerous?: boolean;
-    onConfirm: () => void;
-  } | null>(null);
+  const [savingServices, setSavingServices] = useState(false);
+
+  const serviceCatalog = [
+    { key: 'bank-to-wallet', label: 'Bank to Wallet' },
+    { key: 'wallet-to-bank', label: 'Wallet To Bank' },
+    { key: 'balance', label: 'Balance' },
+    { key: 'mini-statement', label: 'Mini Statement' },
+    { key: 'bank-to-bank', label: 'Bank To Bank' },
+  ];
+
+  type ServiceFormRow = {
+    key: string;
+    label: string;
+    code: string;
+    optionDigit: string;
+    position: string;
+    menuLevelId: string;
+    selected: boolean;
+  };
+
+  const [services, setServices] = useState<ServiceFormRow[]>([]);
 
   const fetchBank = async () => {
     try {
@@ -45,6 +57,24 @@ export default function BankDetailPage() {
   useEffect(() => {
     if (bankId) fetchBank();
   }, [bankId]);
+
+  useEffect(() => {
+    if (!bank) return;
+
+    setServices(
+      serviceCatalog.map(service => {
+        const existing = bank.services?.find(item => item.label === service.label);
+        return {
+          ...service,
+          selected: Boolean(existing),
+          code: existing?.code || '',
+          optionDigit: existing?.optionDigit?.toString() || '',
+          position: existing?.position?.toString() || '',
+          menuLevelId: existing?.menuLevelId?.toString() || '2',
+        };
+      })
+    );
+  }, [bank]);
 
   const handleUpdate = async (data: UpdateBankRequest) => {
     try {
@@ -81,32 +111,89 @@ export default function BankDetailPage() {
     }
   };
 
-  const handleDeleteService = (serviceId: string) => {
-    setDialogConfig({
-      title: 'Supprimer le service',
-      message: 'Êtes-vous sûr de vouloir supprimer ce service ?',
-      isDangerous: true,
-      onConfirm: async () => {
-        try {
-          await deleteService(bankId, serviceId);
-          if (process.env.NEXT_PUBLIC_USE_MOCK === 'true') {
-            setBank(prev => prev ? {
-              ...prev,
-              services: prev.services?.filter(s => String(s.id) !== serviceId) || []
-            } : null);
-          } else {
-            await fetchBank();
-          }
-          setDialogOpen(false);
-          toast.success('Service supprimé avec succès !');
-        } catch (err: unknown) {
-          const error = err as Error;
-          setError(error?.message || 'Erreur lors de la suppression');
-          setDialogOpen(false);
+  const toggleService = (key: string) => {
+    setServices(prev => prev.map(service =>
+      service.key === key ? { ...service, selected: !service.selected } : service
+    ));
+  };
+
+  const handleServiceChange = (key: string, field: 'code' | 'optionDigit' | 'position' | 'menuLevelId', value: string) => {
+    setServices(prev => prev.map(service =>
+      service.key === key ? { ...service, [field]: value } : service
+    ));
+  };
+
+  const handleSaveServices = async () => {
+    if (!bank) return;
+
+    const invalid = services.find(service =>
+      service.selected && (!service.optionDigit || !service.position || !service.menuLevelId)
+    );
+
+    if (invalid) {
+      setError('Veuillez renseigner Option, Position et Niveau pour les services selectionnes.');
+      return;
+    }
+
+    try {
+      setSavingServices(true);
+
+      const existingByLabel = new Map(
+        (bank.services || []).map(item => [item.label, item])
+      );
+
+      const toDelete: string[] = [];
+      const toAdd: CreateServiceRequest[] = [];
+
+      services.forEach(service => {
+        const existing = existingByLabel.get(service.label);
+
+        if (!service.selected) {
+          if (existing?.id) toDelete.push(String(existing.id));
+          return;
         }
+
+        const payload: CreateServiceRequest = {
+          label: service.label,
+          ...(service.code && { code: service.code }),
+          optionDigit: Number(service.optionDigit),
+          position: Number(service.position),
+          menuLevelId: Number(service.menuLevelId),
+        };
+
+        if (!existing) {
+          toAdd.push(payload);
+          return;
+        }
+
+        const hasChanged =
+          existing.optionDigit !== Number(service.optionDigit) ||
+          existing.position !== Number(service.position) ||
+          existing.menuLevelId !== Number(service.menuLevelId) ||
+          (existing.code || '') !== (service.code || '');
+
+        if (hasChanged && existing.id) {
+          toDelete.push(String(existing.id));
+          toAdd.push(payload);
+        }
+      });
+
+      for (const serviceId of toDelete) {
+        await deleteService(bankId, serviceId);
       }
-    });
-    setDialogOpen(true);
+
+      for (const payload of toAdd) {
+        await addService(bankId, payload);
+      }
+
+      await fetchBank();
+      toast.success('Services mis a jour avec succes !');
+    } catch (err: unknown) {
+      const error = err as Error;
+      setError(error?.message || 'Erreur lors de la mise a jour des services');
+    } finally {
+      setSavingServices(false);
+    }
   };
 
   if (loading) {
@@ -134,20 +221,6 @@ export default function BankDetailPage() {
 
   return (
     <>
-      {dialogConfig && (
-        <ConfirmDialog
-          isOpen={dialogOpen}
-          title={dialogConfig.title}
-          message={dialogConfig.message}
-          description={dialogConfig.description}
-          isDangerous={dialogConfig.isDangerous}
-          confirmText="Confirmer"
-          cancelText="Annuler"
-          onConfirm={dialogConfig.onConfirm}
-          onCancel={() => setDialogOpen(false)}
-        />
-      )}
-
       {showEditForm && (
         <BankForm
           bank={bank}
@@ -178,20 +251,13 @@ export default function BankDetailPage() {
             <p className="font-mono text-gray-600 mt-1">{bank.bankAlias}</p>
           </div>
           <div className="flex items-center gap-3">
-            <span className={`px-3 py-1 rounded-full text-sm font-semibold ${
-              bank.active
-                ? 'bg-green-100 text-green-700'
-                : 'bg-red-100 text-red-700'
-            }`}>
-              {bank.active ? 'Actif' : 'Inactif'}
-            </span>
-            <button
+            {/* <button
               onClick={() => setShowEditForm(true)}
               className="inline-flex items-center gap-2 px-4 py-2 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors text-sm"
             >
               <Pencil className="w-4 h-4" />
               Modifier
-            </button>
+            </button> */}
           </div>
         </div>
 
@@ -243,6 +309,10 @@ export default function BankDetailPage() {
               <p className="font-medium text-gray-900">{bank.bankCategory}</p>
             </div>
             <div>
+              <p className="text-sm text-gray-500 mb-1">Spécification</p>
+              <p className="font-medium text-gray-900">{bank.bankSpecification}</p>
+            </div>
+            <div>
               <p className="text-sm text-gray-500 mb-1">Validité OTP</p>
               <p className="font-medium text-gray-900">
                 {bank.otpValidity ? `${bank.otpValidity} secondes` : '—'}
@@ -282,73 +352,98 @@ export default function BankDetailPage() {
             <h2 className="text-lg font-bold text-gray-900">
               Services USSD ({bank.services?.length || 0})
             </h2>
-            <button
-              onClick={() => setShowServiceForm(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors text-sm"
-            >
-              <Plus className="w-4 h-4" />
-              Ajouter un service
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleSaveServices}
+                disabled={savingServices}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Enregistrer
+              </button>
+              {/* <button
+                onClick={() => setShowServiceForm(true)}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors text-sm"
+              >
+                <Plus className="w-4 h-4" />
+                Ajouter un service
+              </button> */}
+            </div>
           </div>
 
-          {!bank.services || bank.services.length === 0 ? (
-            <div className="py-12 text-center text-gray-400">
-              Aucun service configuré
+          <div className="p-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {services.map(service => (
+                <div key={service.key} className="p-4">
+                  <label className="flex items-center gap-2 text-sm font-semibold text-gray-900">
+                    <input
+                      type="checkbox"
+                      checked={service.selected}
+                      onChange={() => toggleService(service.key)}
+                      className="h-4 w-4 rounded border-gray-300 text-blue-900 focus:ring-blue-900"
+                    />
+                    {service.label}
+                  </label>
+
+                  <div className="mt-4 space-y-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-red-600 mb-1">
+                        Option <span className="text-red-600">*</span>
+                      </label>
+                      <input
+                        type="number"
+                        value={service.optionDigit}
+                        onChange={(e) => handleServiceChange(service.key, 'optionDigit', e.target.value)}
+                        required={service.selected}
+                        disabled={!service.selected}
+                        min={1}
+                        className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white disabled:bg-gray-100"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-red-600 mb-1">
+                        Position <span className="text-red-600">*</span>
+                      </label>
+                      <input
+                        type="number"
+                        value={service.position}
+                        onChange={(e) => handleServiceChange(service.key, 'position', e.target.value)}
+                        required={service.selected}
+                        disabled={!service.selected}
+                        min={1}
+                        className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white disabled:bg-gray-100"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-700 mb-1">
+                        Niveau <span className="text-red-600">*</span>
+                      </label>
+                      <select
+                        value={service.menuLevelId}
+                        onChange={(e) => handleServiceChange(service.key, 'menuLevelId', e.target.value)}
+                        required={service.selected}
+                        disabled={!service.selected}
+                        className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white disabled:bg-gray-100"
+                      >
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-700 mb-1">Code</label>
+                      <input
+                        type="text"
+                        value={service.code}
+                        onChange={(e) => handleServiceChange(service.key, 'code', e.target.value)}
+                        disabled={!service.selected}
+                        className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white disabled:bg-gray-100"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-base text-left bg-white">
-                <thead className="bg-gray-50 border-b border-gray-200">
-                  <tr>
-                    <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Libellé</th>
-                    <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Code</th>
-                    <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Type</th>
-                    <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Chiffre USSD</th>
-                    <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Position</th>
-                    <th scope="col" className="px-6 py-4 text-right font-semibold text-gray-900">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {bank.services.map((service) => (
-                    <tr key={service.id} className="hover:bg-gray-50/80 transition-colors">
-                      <td className="px-6 py-4">
-                        <span className="font-medium text-gray-900">{service.label}</span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="font-mono text-sm text-gray-600">{service.code || '—'}</span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="text-gray-600">
-                          {service.operationType || service.menuHeader || service.parentLabel || '—'}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="text-gray-600">{service.optionDigit}</span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="text-gray-600">{service.position}</span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex justify-end">
-                          <div className="relative group/btn">
-                            <button
-                              onClick={() => handleDeleteService(String(service.id))}
-                              className="p-2 rounded-lg text-red-600 hover:bg-red-50 transition-colors"
-                            >
-                              <Trash2 className="w-5 h-5" />
-                            </button>
-                            <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover/btn:block bg-gray-900 text-white text-[10px] py-1 px-2 rounded shadow-lg whitespace-nowrap pointer-events-none z-50">
-                              Supprimer
-                            </span>
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          </div>
         </div>
 
       </div>

@@ -16,7 +16,7 @@ interface InputFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
   error?: string;
 }
 
-// Composant Input réutilisable
+// Reusable input component
 const InputField = ({ label, error, required, id, className, ...props }: InputFieldProps) => (
   <div className="flex flex-col gap-1.5">
     <label htmlFor={id || props.name} className="text-sm font-semibold text-gray-700">
@@ -60,7 +60,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
     active: user?.active ?? true,
   });
 
-  // Gestion touche Échap
+  // Handle Escape key
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => { 
       if (e.key === 'Escape' && !loading) onCancel(); 
@@ -69,7 +69,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
     return () => window.removeEventListener('keydown', handleEsc);
   }, [onCancel, loading]);
 
-  // Gestion changements formulaire
+  // Handle form field changes
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
     setFormData(prev => ({
@@ -77,13 +77,13 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
       [name]: type === 'checkbox' ? checked : value,
     }));
     
-    // Effacer l'erreur du champ modifié
+    // Clear the error for the modified field
     if (fieldErrors[name]) {
       setFieldErrors(({ [name]: _, ...rest }) => rest);
     }
   };
 
-  // Soumission
+  // Submit handler
   const handleSubmit = async (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
@@ -106,16 +106,14 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
           // Parsing failed, continue to show raw error
         }
       }
-      
       setError(msg);
     } finally {
       setLoading(false);
     }
   };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Overlay identique à UserDetailModal, bien positionné */}
+      {/* Overlay aligned with UserDetailModal */}
       <div
         style={{ zIndex: 51 }}
         className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
@@ -138,18 +136,16 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
               <X size={20}/>
             </button>
           </div>
-
-          {/* Corps scrollable */}
+          {/* Scrollable body */}
           <div className="overflow-y-auto p-6 space-y-8">
-            {/* Alerte erreur générale */}
+            {/* General error alert */}
             {error && (
               <div className="p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm flex gap-3 rounded-r-lg">
                 <AlertCircle size={18} className="shrink-0"/> 
                 <span>{error}</span>
               </div>
             )}
-
-            {/* Section Identité */}
+            {/* Identity section */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <InputField 
                 label="Nom d'utilisateur" 
@@ -174,8 +170,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
                 placeholder="john@example.com"
               />
             </div>
-
-            {/* Section Détails */}
+            {/* Details section */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <InputField 
                 label="Nom complet" 
@@ -215,8 +210,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
                 placeholder="https://example.com/callback"
               />
             </div>
-
-            {/* Section MoMo */}
+            {/* MoMo section */}
             <div className="bg-gray-50 p-5 rounded-xl border border-gray-200">
               <h3 className="text-xs font-bold text-gray-400 uppercase mb-4 tracking-widest">
                 Informations MoMo Corporate
@@ -256,8 +250,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
                 />
               </div>
             </div>
-
-            {/* Statut */}
+            {/* Status */}
             <label className="flex items-center gap-3 p-4 bg-[#e6eaf3] rounded-xl cursor-pointer border border-[#1e3a8a] hover:bg-[#d3d8e3] transition-colors w-fit">
               <input 
                 type="checkbox" 
@@ -269,7 +262,6 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
               <span className="text-sm font-semibold text-[#1e3a8a]">Utilisateur Actif</span>
             </label>
           </div>
-
           {/* Footer */}
           <div className="p-6 border-t bg-gray-50 flex gap-3 rounded-b-xl">
             <button 

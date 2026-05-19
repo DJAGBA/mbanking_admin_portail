@@ -77,6 +77,7 @@ export type UpdateBankRequest = Partial<Omit<CreateBankRequest, 'bankPassword' |
 
 export type CreateServiceRequest = {
   label: string
+  code?: string
   optionDigit: number
   position: number
   menuLevelId: number

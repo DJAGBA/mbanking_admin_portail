@@ -99,7 +99,7 @@ export const API_CONFIG = {
   USE_MOCK: process.env.NEXT_PUBLIC_USE_MOCK === 'true',
 
   // API Base URL
-  BASE_URL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api',
+  BASE_URL: process.env.NEXT_PUBLIC_API_URL || 'https://a944a265-421a-4638-b03a-bc21fc7b6531.mock.pstmn.io',
 
   // Timeouts (ms)
   TIMEOUT: 10_000,

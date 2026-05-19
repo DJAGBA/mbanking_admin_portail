@@ -5,6 +5,7 @@ import type {
   UpdateUserRequest,
   ListUsersResponse,
   GetUserResponse,
+  
 } from '@/src/types/user';
 
 // GET /users - Paginated list
@@ -385,8 +386,6 @@ export const resetPassword = async (
   };
 };
 
-
-// POST /users/:id/revoke-token - Revoke tokens
 // POST /users/:id/revoke-token - Revoke token
 export const revokeTokens = async (
   id: string
@@ -442,7 +441,6 @@ export const revokeTokens = async (
     data: response.data.data ?? null,
   };
 };
-
 
 // DELETE /users/:id - Delete
 export const deleteUser = async (id: string) => {

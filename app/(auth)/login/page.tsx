@@ -6,6 +6,7 @@ import { login } from '@/services/auth.service';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import Cookies from 'js-cookie';
+import { setToken } from '@/lib/tokenUtils';
 import type { AxiosError } from 'axios';
 
 export default function LoginPage() {
@@ -47,12 +48,13 @@ export default function LoginPage() {
 
     try {
       const response = await login(username, password);
-      
+
       // Extraire et stocker le token
-      const token = response.data?.data?.token;
+      const rawToken = response?.data?.token ?? response?.token;
+      const token = rawToken?.startsWith('Bearer ') ? rawToken.slice(7) : rawToken;
       if (token) {
         // Stocker dans les cookies (pour le middleware)
-        Cookies.set('token', token, { expires: 1 }); // 1 jour
+        setToken(token, 1);
         // Stocker aussi dans localStorage (pour les clients-side)
         localStorage.setItem('token', token);
       }
