@@ -20,7 +20,7 @@ export default function RateLimitDetailPage() {
   const [error, setError] = useState('');
   const [historyAction, setHistoryAction] = useState<string | undefined>(undefined);
   const [historyPage, setHistoryPage] = useState(1);
-  const [historyLimit, setHistoryLimit] = useState(20);
+  const [historyLimit, setHistoryLimit] = useState(5);
   const [historyTotal, setHistoryTotal] = useState(0);
   const [historyTotalPages, setHistoryTotalPages] = useState(0);
 

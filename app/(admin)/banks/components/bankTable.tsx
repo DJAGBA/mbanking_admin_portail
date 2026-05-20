@@ -4,27 +4,23 @@ import React from 'react';
 import { Bank } from '@/src/types/bank';
 import { Eye, Pencil, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-
 interface BankTableProps {
   readonly banks: Bank[];
   readonly onEdit: (bank: Bank) => void;
   readonly onDelete: (id: string) => void;
 }
-
 interface ActionButtonProps {
   onClick: () => void;
   icon: React.ElementType;
   label: string;
   variant?: 'blue' | 'green' | 'red';
 }
-
 const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionButtonProps) => {
   const variants = {
     blue: 'text-[#1e3a8a] hover:bg-[#e6eaf3]',
     green: 'text-green-600 hover:bg-green-50',
     red: 'text-red-600 hover:bg-red-50',
   };
-
   return (
     <div className="relative group/btn">
       <button
@@ -42,10 +38,8 @@ const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionBu
     </div>
   );
 };
-
 export function BankTable({ banks, onEdit, onDelete }: BankTableProps) {
   const router = useRouter();
-
   if (banks.length === 0) {
     return (
       <div className="py-12 text-center text-gray-400">
@@ -53,7 +47,6 @@ export function BankTable({ banks, onEdit, onDelete }: BankTableProps) {
       </div>
     );
   }
-
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-base text-left bg-white border-collapse">
@@ -70,29 +63,23 @@ export function BankTable({ banks, onEdit, onDelete }: BankTableProps) {
         <tbody className="divide-y divide-gray-100">
           {banks.map((bank) => (
             <tr key={bank.id} className="hover:bg-gray-50/80 transition-colors">
-
               <td className="px-3 py-4">
                 <p className="font-medium text-gray-900">{bank.bankName}</p>
               </td>
-
               <td className="px-6 py-4">
                 <span className="font-mono text-sm text-gray-600">{bank.bankAlias}</span>
               </td>
-
               <td className="px-6 py-4">
                 <span className="text-gray-600">{bank.bankUsername}</span>
               </td>
-
               <td className="px-6 py-4">
                 <span className="text-gray-600">{bank.version || '—'}</span>
               </td>
-
               <td className="px-6 py-4">
                 <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">
                   {bank.services?.length || 0} service(s)
                 </span>
               </td>
-
               <td className="px-6 py-4">
                 <div className="flex justify-end items-center gap-1">
                   <ActionButton
@@ -114,7 +101,6 @@ export function BankTable({ banks, onEdit, onDelete }: BankTableProps) {
                   />
                 </div>
               </td>
-
             </tr>
           ))}
         </tbody>

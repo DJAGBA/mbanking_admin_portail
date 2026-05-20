@@ -72,24 +72,20 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
       };
     })
   );
-
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
-
   const toggleService = (key: string) => {
     setServices(prev => prev.map(service =>
-      service.key === key ? { ...service, selected: !service.selected } : service
+    service.key === key ? { ...service, selected: !service.selected } : service
     ));
   };
-
   const handleServiceChange = (key: string, field: 'code' | 'optionDigit' | 'position' | 'menuLevelId', value: string) => {
     setServices(prev => prev.map(service =>
-      service.key === key ? { ...service, [field]: value } : service
+    service.key === key ? { ...service, [field]: value } : service
     ));
   };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -187,9 +183,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
               <p className="text-red-800 text-sm font-medium">{error}</p>
             </div>
           )}
-
           <form onSubmit={handleSubmit} autoComplete="off" className="space-y-6">
-
           {/* INFOS PRINCIPALES */}
           <div>
             <h3 className="text-sm font-bold text-gray-500 uppercase tracking-widest mb-4">Informations principales</h3>
@@ -328,7 +322,6 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
               </div>
             </div>
           </div>
-
           {/* URLs */}
           <div>
             <h3 className="text-sm font-bold text-gray-500 uppercase tracking-widest mb-4">URLs des services</h3>

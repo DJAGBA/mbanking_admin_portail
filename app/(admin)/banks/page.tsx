@@ -9,28 +9,19 @@ import { Pagination } from '@/components/ui/pagination';
 import { ConfirmDialog } from '@/components/ui/confirmDialog';
 import { Plus, RotateCw, AlertCircle, X, Search } from 'lucide-react';
 import { toast } from 'sonner';
-
 export default function BanksPage() {
-
   const [banks, setBanks] = useState<Bank[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(20);
+  const [limit, setLimit] = useState(5);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editingBank, setEditingBank] = useState<Bank | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogConfig, setDialogConfig] = useState<{
-    title: string;
-    message: string;
-    description?: string;
-    isDangerous?: boolean;
-    onConfirm: () => void;
-  } | null>(null);
-
+  const [dialogConfig, setDialogConfig] = useState<{ title: string; message: string; description?: string; isDangerous?: boolean; onConfirm: () => void; } | null>(null);
   const fetchBank = useCallback(async () => {
     setLoading(true);
     setError('');

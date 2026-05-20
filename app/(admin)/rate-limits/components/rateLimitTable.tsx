@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { RateLimit } from '@/src/types/rate-limit';
-import { Eye, Pencil, XCircle, CornerUpRight } from 'lucide-react';
+import { Eye, Pencil, XCircle, ClipboardList } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 interface RateLimitTableProps {
@@ -121,9 +121,9 @@ export function RateLimitTable({ rateLimits, onDeactivate, onEdit, onAssign }: R
                     onClick={() => router.push(`/rate-limits/${item.userId}`)}
                   />
                   <ActionButton
-                    icon={CornerUpRight}
+                    icon={ClipboardList}
                     label="Affecter un plan"
-                    variant="blue"
+                    variant="amber"
                     onClick={() => onAssign?.(String(item.userId))}
                   />
                   <ActionButton

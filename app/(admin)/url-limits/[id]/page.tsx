@@ -21,7 +21,7 @@ export default function UrlLimitDetailPage() {
   const [usersLoading, setUsersLoading] = useState(true);
   const [error, setError] = useState('');
   const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(20);
+  const [limit, setLimit] = useState(5);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [showForm, setShowForm] = useState(false);
@@ -69,12 +69,14 @@ export default function UrlLimitDetailPage() {
   const handleAssign = async (userId: string, data: AssignUrlUserRequest) => {
     try {
       await assignUrlLimitUser(urlId, userId, data);
-      setShowForm(false);
       await fetchUsers();
       toast.success('Limites assignées avec succès !');
     } catch (err: unknown) {
       const error = err as Error;
       setError(error?.message || "Erreur lors de l'assignation");
+      toast.error(error?.message || "Erreur lors de l'assignation");
+    } finally {
+      setShowForm(false);
     }
   };
 
@@ -82,13 +84,15 @@ export default function UrlLimitDetailPage() {
     if (!editingUser) return;
     try {
       await updateUrlLimitUser(urlId, String(editingUser.userId), data);
-      setEditingUser(null);
-      setShowForm(false);
       await fetchUsers();
       toast.success('Limites modifiées avec succès !');
     } catch (err: unknown) {
       const error = err as Error;
       setError(error?.message || 'Erreur lors de la modification');
+      toast.error(error?.message || 'Erreur lors de la modification');
+    } finally {
+      setEditingUser(null);
+      setShowForm(false);
     }
   };
 

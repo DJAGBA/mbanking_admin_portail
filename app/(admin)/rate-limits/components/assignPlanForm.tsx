@@ -84,7 +84,7 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
 
   const prevStep = () => setStep(prev => prev - 1);
 
-  // ✅ FIX : on empêche la soumission native du formulaire à chaque étape sauf la dernière
+  // FIX: prevent native form submission on each step except the last
   const handleFormKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -126,7 +126,7 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="fixed inset-0 bg-black/80 backdrop-blur-sm" onClick={onCancel} />
 
-      {/* ✅ FIX : remplacé <form> par <div> pour éviter toute soumission native intempestive */}
+      {/*FIX: replaced <form> with <div> to prevent accidental native submits */}
       <div
        className="relative bg-white rounded-2xl shadow-2xl w-full sm:max-w-xl md:max-w-2xl lg:max-w-3xl overflow-hidden flex flex-col max-h-[95vh]"
 
@@ -157,20 +157,20 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
           </div>
         </div>
 
-        {/* Contenu scrollable */}
+        {/* Scrollable content */}
         <div ref={contentRef} className="flex-1 overflow-y-auto p-8">
           {error && (
             <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm">{error}</div>
           )}
 
-          {/* ✅ Étape 1 — Sélection des utilisateurs */}
+          {/*Step 1 — User selection */}
 {step === 1 && (
   <div className="space-y-4">
     <label className="block text-sm font-semibold text-gray-900">
       Sélectionner les bénéficiaires ({selectedUserIds.length})
     </label>
 
-    {/* Barre de recherche */}
+    {/* Search bar */}
     <input
   type="text"
   placeholder="Rechercher un utilisateur..."
@@ -188,7 +188,7 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
       </div>
     ) : (
       <>
-        {/* Liste filtrée + paginée */}
+        {/* Filtered + paginated list */}
         <div className="border border-gray-200 rounded-xl divide-y bg-gray-50 max-h-64 overflow-y-auto">
           {users
             .filter(user =>
@@ -242,9 +242,7 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
     )}
   </div>
 )}
-
-
-          {/* ✅ Étape 2 — Configuration */}
+          {/*Step 2 — Configuration */}
           {step === 2 && (
             <div className="space-y-6">
               <div className="grid grid-cols-3 gap-4">
@@ -276,7 +274,7 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
             </div>
           )}
 
-          {/* ✅ Étape 3 — Résumé (maintenant toujours rendu correctement) */}
+          {/*Step 3 — Summary (now rendered correctly) */}
           {step === 3 && (
             <div className="space-y-6">
               <div className="bg-gray-50 rounded-2xl p-6 border border-gray-200">
@@ -355,7 +353,7 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
               Suivant <ChevronRight className="w-4 h-4" />
             </button>
           ) : (
-            //  FIX : bouton de confirmation utilise onClick à la place de type="submit"
+            // FIX: confirm button uses onClick instead of type="submit"
             <button
               type="button"
               onClick={handleSubmit}

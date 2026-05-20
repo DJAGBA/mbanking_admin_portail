@@ -18,7 +18,7 @@ export default function RateLimitsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(20);
+  const [limit, setLimit] = useState(5);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [planName, setPlanName] = useState<string | undefined>(undefined);
@@ -30,14 +30,7 @@ export default function RateLimitsPage() {
   const [editingRateLimit, setEditingRateLimit] = useState<RateLimit | null>(null);
   const [showCustomForm, setShowCustomForm] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogConfig, setDialogConfig] = useState<{
-    title: string;
-    message: string;
-    description?: string;
-    isDangerous?: boolean;
-    onConfirm: () => void;
-  } | null>(null);
-
+  const [dialogConfig, setDialogConfig] = useState<{ title: string; message: string; description?: string; isDangerous?: boolean; onConfirm: () => void;} | null>(null);
   const fetchRateLimits = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -106,7 +99,6 @@ export default function RateLimitsPage() {
   });
   setDialogOpen(true);
 };
-
   const handleEdit = (userId: string) => {
     const rateLimit = rateLimits.find(r => String(r.userId) === userId);
     if (rateLimit) {
@@ -115,7 +107,6 @@ export default function RateLimitsPage() {
       setShowCustomForm(true);
     }
   };
-
   function renderContent() {
     if (loading) {
       return (
@@ -125,7 +116,6 @@ export default function RateLimitsPage() {
         </div>
       );
     }
-
     if (rateLimits.length > 0) {
       return (
         <>
@@ -155,7 +145,6 @@ export default function RateLimitsPage() {
         </>
       );
     }
-
     return (
       <div className="py-20 flex flex-col items-center justify-center">
         <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mb-6">
@@ -264,13 +253,12 @@ export default function RateLimitsPage() {
           <button
             onClick={() => fetchRateLimits()}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-gray-600 hover:bg-gray-700 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-gray-600 hover:bg-gray-700 text-white text-base font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <RotateCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             Actualiser
           </button>
         </div>
-
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
           {renderContent()}
         </div>

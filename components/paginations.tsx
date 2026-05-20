@@ -21,8 +21,9 @@ export function Pagination({
 }: PaginationProps) {
   if (total === 0) return null;
 
-  const startItem = (page - 1) * limit + 1;
-  const endItem = Math.min(page * limit, total);
+  const safeLimit = Number.isFinite(limit) && limit > 0 ? limit : 5;
+  const startItem = (page - 1) * safeLimit + 1;
+  const endItem = Math.min(page * safeLimit, total);
 
   return (
     <nav
@@ -45,11 +46,11 @@ export function Pagination({
           </label>
           <select
             id="pagination-limit"
-            value={limit}
+            value={safeLimit}
             onChange={(e) => onLimitChange(Number(e.target.value))}
             className="px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
           >
-            {[10, 20, 50, 100].map((val) => (
+            {[5, 10, 20, 50, 100].map((val) => (
               <option key={val} value={val}>{val}</option>
             ))}
           </select>

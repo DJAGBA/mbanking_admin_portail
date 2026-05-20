@@ -44,7 +44,7 @@ export function usePlans(): UsePlansReturn {
     totalPages: 0,
   });
 
-  // Helper pour les mutations
+  // Mutation helper
   const withMutation = useCallback(
     async <T>(fn: () => Promise<T>): Promise<T> => {
       setIsMutating(true);
@@ -53,7 +53,7 @@ export function usePlans(): UsePlansReturn {
         return await fn();
       } catch (err: unknown) {
         const error = err as Error;
-        const message = error?.message || "Erreur lors de l'opération";
+        const message = error?.message || "Error during operation";
         setError(message);
         throw err;
       } finally {
@@ -63,7 +63,7 @@ export function usePlans(): UsePlansReturn {
     []
   );
 
-  // Fetch liste
+  // Fetch list
   const fetchPlans = useCallback(
     async (page = 1, limit = 20, active?: boolean) => {
       setIsFetching(true);
@@ -81,7 +81,7 @@ export function usePlans(): UsePlansReturn {
         }
       } catch (err: unknown) {
         const error = err as Error;
-        setError(error?.message || 'Erreur lors du chargement');
+        setError(error?.message || 'Error while loading');
       } finally {
         setIsFetching(false);
       }
@@ -89,7 +89,7 @@ export function usePlans(): UsePlansReturn {
     []
   );
 
-  // Fetch par ID
+  // Fetch by ID
   const fetchPlanById = useCallback(
     async (id: string): Promise<Plan | null> => {
       setIsFetching(true);
@@ -99,7 +99,7 @@ export function usePlans(): UsePlansReturn {
         return plan;
       } catch (err: unknown) {
         const error = err as Error;
-        setError(error?.message || 'Plan non trouvé');
+        setError(error?.message || 'Plan not found');
         return null;
       } finally {
         setIsFetching(false);
@@ -108,7 +108,7 @@ export function usePlans(): UsePlansReturn {
     []
   );
 
-  // Créer
+  // Create
   const handleCreatePlan = useCallback(
     async (data: CreatePlanRequest): Promise<Plan> => {
       return withMutation(() => createPlan(data));
@@ -116,7 +116,7 @@ export function usePlans(): UsePlansReturn {
     [withMutation]
   );
 
-  // Modifier
+  // Update
   const handleUpdatePlan = useCallback(
     async (id: string, data: UpdatePlanRequest): Promise<Plan> => {
       const updated = await withMutation(() => updatePlan(id, data));
@@ -126,12 +126,12 @@ export function usePlans(): UsePlansReturn {
     [withMutation]
   );
 
-  // Sélectionner
+  // Select
   const selectPlan = useCallback((plan: Plan | null) => {
     setSelectedPlan(plan);
   }, []);
 
-  // Effacer l'erreur
+  // Clear error
   const clearError = useCallback(() => setError(null), []);
 
   return {

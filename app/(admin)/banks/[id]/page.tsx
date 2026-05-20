@@ -8,19 +8,16 @@ import { BankForm } from '../components/bankForm';
 import { ServiceForm } from '../components/serviceForm';
 import { ArrowLeft, AlertCircle, X, Plus, Pencil } from 'lucide-react';
 import { toast } from 'sonner';
-
 export default function BankDetailPage() {
   const params = useParams();
   const router = useRouter();
   const bankId = params.id as string;
-  
   const [bank, setBank] = useState<Bank | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showEditForm, setShowEditForm] = useState(false);
   const [showServiceForm, setShowServiceForm] = useState(false);
   const [savingServices, setSavingServices] = useState(false);
-
   const serviceCatalog = [
     { key: 'bank-to-wallet', label: 'Bank to Wallet' },
     { key: 'wallet-to-bank', label: 'Wallet To Bank' },
@@ -28,7 +25,6 @@ export default function BankDetailPage() {
     { key: 'mini-statement', label: 'Mini Statement' },
     { key: 'bank-to-bank', label: 'Bank To Bank' },
   ];
-
   type ServiceFormRow = {
     key: string;
     label: string;
@@ -38,9 +34,7 @@ export default function BankDetailPage() {
     menuLevelId: string;
     selected: boolean;
   };
-
   const [services, setServices] = useState<ServiceFormRow[]>([]);
-
   const fetchBank = async () => {
     try {
       setLoading(true);
@@ -53,14 +47,11 @@ export default function BankDetailPage() {
       setLoading(false);
     }
   };
-
   useEffect(() => {
     if (bankId) fetchBank();
   }, [bankId]);
-
   useEffect(() => {
     if (!bank) return;
-
     setServices(
       serviceCatalog.map(service => {
         const existing = bank.services?.find(item => item.label === service.label);
@@ -75,7 +66,6 @@ export default function BankDetailPage() {
       })
     );
   }, [bank]);
-
   const handleUpdate = async (data: UpdateBankRequest) => {
     try {
       await updateBank(bankId, data);
@@ -91,7 +81,6 @@ export default function BankDetailPage() {
       setError(error?.message || 'Erreur lors de la modification');
     }
   };
-
   const handleAddService = async (data: CreateServiceRequest) => {
     try {
       const newService = await addService(bankId, data);
@@ -110,49 +99,38 @@ export default function BankDetailPage() {
       setError(error?.message || "Erreur lors de l'ajout du service");
     }
   };
-
   const toggleService = (key: string) => {
     setServices(prev => prev.map(service =>
       service.key === key ? { ...service, selected: !service.selected } : service
     ));
   };
-
   const handleServiceChange = (key: string, field: 'code' | 'optionDigit' | 'position' | 'menuLevelId', value: string) => {
     setServices(prev => prev.map(service =>
       service.key === key ? { ...service, [field]: value } : service
     ));
   };
-
   const handleSaveServices = async () => {
     if (!bank) return;
-
     const invalid = services.find(service =>
       service.selected && (!service.optionDigit || !service.position || !service.menuLevelId)
     );
-
     if (invalid) {
       setError('Veuillez renseigner Option, Position et Niveau pour les services selectionnes.');
       return;
     }
-
     try {
       setSavingServices(true);
-
       const existingByLabel = new Map(
         (bank.services || []).map(item => [item.label, item])
       );
-
       const toDelete: string[] = [];
       const toAdd: CreateServiceRequest[] = [];
-
       services.forEach(service => {
         const existing = existingByLabel.get(service.label);
-
         if (!service.selected) {
           if (existing?.id) toDelete.push(String(existing.id));
           return;
         }
-
         const payload: CreateServiceRequest = {
           label: service.label,
           ...(service.code && { code: service.code }),
@@ -160,32 +138,26 @@ export default function BankDetailPage() {
           position: Number(service.position),
           menuLevelId: Number(service.menuLevelId),
         };
-
         if (!existing) {
           toAdd.push(payload);
           return;
         }
-
         const hasChanged =
           existing.optionDigit !== Number(service.optionDigit) ||
           existing.position !== Number(service.position) ||
           existing.menuLevelId !== Number(service.menuLevelId) ||
           (existing.code || '') !== (service.code || '');
-
         if (hasChanged && existing.id) {
           toDelete.push(String(existing.id));
           toAdd.push(payload);
         }
       });
-
       for (const serviceId of toDelete) {
         await deleteService(bankId, serviceId);
       }
-
       for (const payload of toAdd) {
         await addService(bankId, payload);
       }
-
       await fetchBank();
       toast.success('Services mis a jour avec succes !');
     } catch (err: unknown) {
@@ -195,7 +167,6 @@ export default function BankDetailPage() {
       setSavingServices(false);
     }
   };
-
   if (loading) {
     return (
       <div className="py-20 flex flex-col items-center justify-center">
@@ -207,7 +178,6 @@ export default function BankDetailPage() {
       </div>
     );
   }
-
   if (!bank) {
     return (
       <div className="space-y-6">
@@ -218,7 +188,6 @@ export default function BankDetailPage() {
       </div>
     );
   }
-
   return (
     <>
       {showEditForm && (
@@ -228,16 +197,13 @@ export default function BankDetailPage() {
           onCancel={() => setShowEditForm(false)}
         />
       )}
-
       {showServiceForm && (
         <ServiceForm
           onSubmit={handleAddService}
           onCancel={() => setShowServiceForm(false)}
         />
       )}
-
       <div className="space-y-6">
-
         {/* HEADER */}
         <div className="flex items-center justify-between">
           <div>
@@ -260,7 +226,6 @@ export default function BankDetailPage() {
             </button> */}
           </div>
         </div>
-
         {/* ERROR */}
         {error && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-4">
@@ -273,7 +238,6 @@ export default function BankDetailPage() {
             </button>
           </div>
         )}
-
         {/* INFOS PRINCIPALES */}
         <div className="bg-white rounded-lg border border-gray-200 p-6">
           <h2 className="text-lg font-bold text-gray-900 mb-6">Informations</h2>
@@ -324,7 +288,6 @@ export default function BankDetailPage() {
             </div>
           </div>
         </div>
-
         {/* URLs */}
         <div className="bg-white rounded-lg border border-gray-200 p-6">
           <h2 className="text-lg font-bold text-gray-900 mb-6">URLs des services</h2>
@@ -345,7 +308,6 @@ export default function BankDetailPage() {
             ))}
           </div>
         </div>
-
         {/* SERVICES USSD */}
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="p-6 border-b border-gray-200 flex items-center justify-between">
@@ -369,7 +331,6 @@ export default function BankDetailPage() {
               </button> */}
             </div>
           </div>
-
           <div className="p-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {services.map(service => (

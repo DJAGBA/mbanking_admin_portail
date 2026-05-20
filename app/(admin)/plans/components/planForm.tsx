@@ -105,7 +105,7 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
                 required
                 maxLength={50}
                 autoComplete="off"
-                placeholder="ex: standard, premium..."
+                placeholder="ex: Free,standard, premium..."
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent bg-white disabled:bg-gray-100 disabled:cursor-not-allowed"
               />
               <p className="text-xs text-gray-500 mt-1 text-right">
@@ -125,7 +125,7 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
                 onChange={handleChange}
                 maxLength={100}
                 autoComplete="off"
-                placeholder="ex: Plan Standard, Plan Premium..."
+                placeholder="ex: Free Plan, Standard Plan, Premium Plan..."
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent bg-white"
               />
               <p className="text-xs text-gray-500 mt-1 text-right">

@@ -12,24 +12,15 @@ type ServiceFormProps = {
 export function ServiceForm({ onSubmit, onCancel }: ServiceFormProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [formData, setFormData] = useState({
-    label: '',
-    optionDigit: '',
-    position: '',
-    menuLevelId: '2',
-    operationType: '',
-  });
-
+  const [formData, setFormData] = useState({ label: '', optionDigit: '', position: '', menuLevelId: '2', operationType: '',});
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
-
     try {
       const data: CreateServiceRequest = {
         label: formData.label,
@@ -46,7 +37,6 @@ export function ServiceForm({ onSubmit, onCancel }: ServiceFormProps) {
       setLoading(false);
     }
   };
-
   return (
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center p-4"
@@ -66,17 +56,14 @@ export function ServiceForm({ onSubmit, onCancel }: ServiceFormProps) {
             <X className="w-6 h-6" />
           </button>
         </div>
-
         {/* ERROR */}
         {error && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-4">
             <p className="text-red-800 text-sm font-medium">{error}</p>
           </div>
         )}
-
         {/* FORM */}
         <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
-
           <div>
             <label className="block text-sm font-semibold text-gray-900 mb-2">
               Libellé <span className="text-red-600">*</span>
@@ -91,7 +78,6 @@ export function ServiceForm({ onSubmit, onCancel }: ServiceFormProps) {
               className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
             />
           </div>
-
           <div>
             <label className="block text-sm font-semibold text-gray-900 mb-2">
               Type d&apos;opération
@@ -105,7 +91,6 @@ export function ServiceForm({ onSubmit, onCancel }: ServiceFormProps) {
               className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
             />
           </div>
-
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-semibold text-gray-900 mb-2">
@@ -153,7 +138,6 @@ export function ServiceForm({ onSubmit, onCancel }: ServiceFormProps) {
               />
             </div>
           </div>
-
           {/* FOOTER */}
           <div className="flex gap-3 pt-2">
             <button

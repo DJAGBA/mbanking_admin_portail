@@ -9,6 +9,7 @@ import type {
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === 'true';
 
+// GET /rate-limits
 export const getRateLimits = async (
   page: number = 1,
   limit: number = 20,
@@ -63,6 +64,7 @@ export const getRateLimits = async (
   return response.data;
 };
 
+// GET /rate-limits/users/:userId
 export const getRateLimitByUser = async (userId: string) => {
   if (USE_MOCK) {
     return {
@@ -90,6 +92,7 @@ export const getRateLimitByUser = async (userId: string) => {
   return response.data.data;
 };
 
+// POST /rate-limits/users/:userId/assign
 export const assignPlan = async (userId: string, data: AssignPlanRequest) => {
   if (USE_MOCK) {
     return { userId, ...data };
@@ -100,6 +103,7 @@ export const assignPlan = async (userId: string, data: AssignPlanRequest) => {
   return response.data.data;
 };
 
+// PATCH /rate-limits/users/:userId/custom-limits
 export const updateCustomLimits = async (
   userId: string,
   data: UpdateCustomLimitsRequest
@@ -113,6 +117,7 @@ export const updateCustomLimits = async (
   return response.data.data;
 };
 
+// DELETE /rate-limits/users/:userId
 export const deactivateUserPlan = async (userId: string) => {
   if (USE_MOCK) {
     return { success: true };
@@ -121,6 +126,7 @@ export const deactivateUserPlan = async (userId: string) => {
   return response.data;
 };
 
+// GET /rate-limits/users/:userId/history
 export const getRateLimitHistory = async (
   userId: string,
   page: number = 1,
