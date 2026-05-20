@@ -6,7 +6,7 @@ import { login } from '@/services/auth.service';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import Cookies from 'js-cookie';
-import { setToken } from '@/lib/tokenUtils';
+import { setToken, isTokenExpired, removeToken } from '@/lib/tokenUtils';
 import type { AxiosError } from 'axios';
 
 export default function LoginPage() {
@@ -16,6 +16,20 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const router = useRouter();
   const PROFILE_STORAGE_KEY = 'profile';
+
+  const extractToken = (payload: unknown): string | undefined => {
+    if (!payload || typeof payload !== 'object') return undefined;
+    const data = payload as Record<string, unknown>;
+    const nestedData = data.data as Record<string, unknown> | undefined;
+    const rawToken =
+      (data.token as string | undefined) ??
+      (data.accessToken as string | undefined) ??
+      (nestedData?.token as string | undefined) ??
+      (nestedData?.accessToken as string | undefined);
+
+    if (!rawToken) return undefined;
+    return rawToken.startsWith('Bearer ') ? rawToken.slice(7) : rawToken;
+  };
 
   const buildMockProfile = (rawUsername: string) => {
     const trimmed = rawUsername.trim();
@@ -36,6 +50,10 @@ export default function LoginPage() {
   // Rediriger si l'utilisateur est déjà connecté
   useEffect(() => {
     const token = Cookies.get('token');
+    if (token && isTokenExpired(token)) {
+      removeToken();
+      return;
+    }
     if (token) {
       router.replace('/dashboard');
     }
@@ -50,13 +68,15 @@ export default function LoginPage() {
       const response = await login(username, password);
 
       // Extraire et stocker le token
-      const rawToken = response?.data?.token ?? response?.token;
-      const token = rawToken?.startsWith('Bearer ') ? rawToken.slice(7) : rawToken;
+      const token = extractToken(response);
       if (token) {
         // Stocker dans les cookies (pour le middleware)
         setToken(token, 1);
         // Stocker aussi dans localStorage (pour les clients-side)
         localStorage.setItem('token', token);
+      } else {
+        setError('Token manquant dans la reponse du serveur.');
+        return;
       }
 
       if (typeof window !== 'undefined') {

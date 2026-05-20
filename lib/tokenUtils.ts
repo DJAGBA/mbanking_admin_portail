@@ -32,6 +32,7 @@ const decodeToken = (token: string): TokenPayload | null => {
 export const setToken = (token: string, expiresInDays = DEFAULT_EXPIRY_DAYS): void => {
   Cookies.set(TOKEN_KEY, token, {
     expires: expiresInDays,
+    path: '/',
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'strict',
   })
@@ -42,7 +43,7 @@ export const getToken = (): string | undefined => {
 }
 
 export const removeToken = (): void => {
-  Cookies.remove(TOKEN_KEY)
+  Cookies.remove(TOKEN_KEY, { path: '/' })
   // Legacy : suppression de l'ancien stockage localStorage
   localStorage.removeItem(TOKEN_KEY)
 }
