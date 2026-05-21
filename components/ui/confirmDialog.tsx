@@ -127,7 +127,7 @@ export function ConfirmDialog({
             className={`px-4 py-2 rounded-lg text-white font-medium transition-colors disabled:opacity-50 flex items-center gap-2 ${
               isDangerous
                 ? 'bg-red-600 hover:bg-red-700 focus-visible:ring-red-500'
-                : 'bg-[#1e3a8a] hover:bg-[#162a63] focus-visible:ring-[#1e3a8a]'
+                : 'bg-blue-900 hover:bg-blue-900 focus-visible:ring-blue-900'
             } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2`}
           >
             {loading && (

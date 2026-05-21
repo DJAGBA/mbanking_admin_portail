@@ -11,8 +11,8 @@ const FILTER_OPTIONS = [
   { 
     label: 'Tous', 
     value: undefined, 
-    activeClass: 'bg-[#1e3a8a] text-white shadow-sm',
-    inactiveClass: 'text-gray-600 hover:text-[#1e3a8a] hover:bg-[#e6eaf3]'
+    activeClass: 'bg-blue-900 text-white shadow-sm',
+    inactiveClass: 'text-gray-600 hover:text-blue-900 hover:bg-blue-900/10'
   },
   { 
     label: 'Actifs', 

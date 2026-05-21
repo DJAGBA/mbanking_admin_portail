@@ -4,12 +4,10 @@ import React, { useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Plan } from '@/src/types/plan';
 import { X } from 'lucide-react';
-
 interface PlanDetailModalProps {
   plan: Plan;
   onClose: () => void;
 }
-
 const InfoRow = ({ label, value, isLast = false, isStatus = false }: {
   label: string;
   value: React.ReactNode;
@@ -21,7 +19,6 @@ const InfoRow = ({ label, value, isLast = false, isStatus = false }: {
     <span className={`text-gray-900 ${isStatus ? '' : 'font-semibold'}`}>{value || '—'}</span>
   </div>
 );
-
 export default function PlanDetailModal({ plan, onClose }: PlanDetailModalProps) {
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (e.key === 'Escape') onClose();
@@ -68,19 +65,16 @@ export default function PlanDetailModal({ plan, onClose }: PlanDetailModalProps)
             <X className="w-6 h-6" />
           </button>
         </div>
-
         {/* Contenu scrollable */}
         <div className="p-6 overflow-y-auto space-y-1">
           <InfoRow label="Nom" value={plan.name} />
           <InfoRow label="Nom d'affichage" value={plan.displayName} />
-
           <div className="flex justify-between py-2 border-b border-gray-100">
             <span className="text-gray-500 font-medium">Description</span>
             <span className="text-gray-900 text-sm max-w-[250px] text-right">
               {plan.description || '—'}
             </span>
           </div>
-
           {/* Section Quotas */}
           <div className="pt-2">
             <InfoRow label="Points par minute" value={plan.pointsPerMinute?.toLocaleString()} />
@@ -100,7 +94,6 @@ export default function PlanDetailModal({ plan, onClose }: PlanDetailModalProps)
               </span>
             }
           />
-
           {/* Dates */}
           <div className="pt-2">
             <InfoRow
@@ -130,7 +123,6 @@ export default function PlanDetailModal({ plan, onClose }: PlanDetailModalProps)
             />
           </div>
         </div>
-
         {/* Footer - Bouton de fermeture rouge */}
         <div className="p-6 border-t bg-gray-50 flex justify-end">
           <button

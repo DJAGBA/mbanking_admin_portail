@@ -4,7 +4,6 @@ type PlanFiltersProps = {
   active: boolean | undefined
   onActiveChange: (value: boolean | undefined) => void
 }
-
 export function PlanFilters({ active, onActiveChange }: PlanFiltersProps) {
   return (
     <div className="flex items-center gap-3">

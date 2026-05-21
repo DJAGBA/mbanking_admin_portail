@@ -30,7 +30,7 @@ const InputField = ({ label, error, required, id, className, ...props }: InputFi
       className={`w-full px-4 py-2 border rounded-lg transition-all focus:ring-2 focus:outline-none ${
         error 
           ? 'border-red-500 focus:ring-red-200' 
-          : 'border-gray-300 focus:ring-blue-100 focus:border-blue-600'
+          : 'border-gray-300 focus:ring-blue-900/20 focus:border-blue-900'
       } ${props.disabled ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : 'bg-white text-gray-900'} ${className || ''}`}
     />
     {error && (
@@ -251,15 +251,15 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
               </div>
             </div>
             {/* Status */}
-            <label className="flex items-center gap-3 p-4 bg-[#e6eaf3] rounded-xl cursor-pointer border border-[#1e3a8a] hover:bg-[#d3d8e3] transition-colors w-fit">
+            <label className="flex items-center gap-3 p-4 bg-blue-900/10 rounded-xl cursor-pointer border border-blue-900 hover:bg-blue-900/20 transition-colors w-fit">
               <input 
                 type="checkbox" 
                 name="active" 
                 checked={formData.active} 
                 onChange={handleChange}
-                className="w-5 h-5 rounded border-gray-300 text-[#1e3a8a] focus:ring-[#1e3a8a]"
+                className="w-5 h-5 rounded border-gray-300 text-blue-900 focus:ring-blue-900"
               />
-              <span className="text-sm font-semibold text-[#1e3a8a]">Utilisateur Actif</span>
+              <span className="text-sm font-semibold text-blue-900">Utilisateur Actif</span>
             </label>
           </div>
           {/* Footer */}
@@ -275,7 +275,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
             <button 
               type="submit" 
               disabled={loading}
-              className="flex-1 px-4 py-2.5 bg-[#1e3a8a] hover:bg-[#162a63] text-white rounded-lg font-semibold transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+              className="flex-1 px-4 py-2.5 bg-blue-900 hover:bg-blue-900 text-white rounded-lg font-semibold transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
               {user ? 'Mettre à jour' : "Créer l'utilisateur"}

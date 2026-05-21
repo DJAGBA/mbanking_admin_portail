@@ -2,14 +2,12 @@
 
 import { useState } from 'react';
 import { Plan, CreatePlanRequest, UpdatePlanRequest } from '@/src/types/plan';
-import { X } from 'lucide-react';
-
+import { X } from 'lucide-react'
 type PlanFormProps = Readonly<{
   plan?: Plan | null;
   onSubmit: (data: CreatePlanRequest | UpdatePlanRequest) => Promise<void>;
   onCancel: () => void;
 }>;
-
 export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -21,17 +19,14 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
     pointsPerDay: plan?.pointsPerDay || '',
     description: plan?.description || '',
   });
-
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
-
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
     setError('');
-
     try {
       const data = {
         name: formData.name,
@@ -41,7 +36,6 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
         ...(formData.pointsPerDay && { pointsPerDay: Number(formData.pointsPerDay) }),
         ...(formData.description && { description: formData.description }),
       };
-
       await onSubmit(data);
     } catch (err: unknown) {
       const error = err as Error;
@@ -50,7 +44,6 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
       setLoading(false);
     }
   };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       {/* Overlay */}
@@ -59,7 +52,6 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
         onClick={onCancel}
         aria-hidden="true"
       />
-
       {/* Modal */}
       <div
         className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]"
@@ -80,7 +72,6 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
             <X className="w-6 h-6" />
           </button>
         </div>
-
         {/* Corps scrollable */}
         <div className="p-6 overflow-y-auto space-y-4">
           {/* Error */}
@@ -89,7 +80,6 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
               <p className="text-red-800 text-sm font-medium">{error}</p>
             </div>
           )}
-
           <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off">
             <div>
               <label htmlFor="name" className="block text-sm font-semibold text-gray-900 mb-2">
@@ -112,7 +102,6 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
                 {formData.name.length}
               </p>
             </div>
-
             <div>
               <label htmlFor="displayName" className="block text-sm font-semibold text-gray-900 mb-2">
                 Nom d&apos;affichage
@@ -132,7 +121,6 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
                 {formData.displayName.length}
               </p>
             </div>
-
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label htmlFor="pointsPerMinute" className="block text-sm font-semibold text-gray-900 mb-2">
@@ -183,7 +171,6 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
                 />
               </div>
             </div>
-
             <div>
               <label htmlFor="description" className="block text-sm font-semibold text-gray-900 mb-2">
                 Description
@@ -203,7 +190,6 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
                 {formData.description.length}
               </p>
             </div>
-
             {/* Footer */}
             <div className="flex gap-3 pt-2">
               <button
@@ -216,7 +202,7 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 px-4 py-2.5 text-white font-medium rounded-lg bg-blue-900 hover:bg-blue-950 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 px-4 py-2.5 text-white font-medium rounded-lg bg-blue-900 hover:bg-blue-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? 'Enregistrement...' : plan ? 'Modifier' : 'Créer'}
               </button>

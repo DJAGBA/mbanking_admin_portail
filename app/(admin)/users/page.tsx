@@ -1,5 +1,4 @@
 'use client';
-
 import { useState, useEffect, useCallback } from 'react';
 import { getUsers, createUser, updateUser, deleteUser, activateUser, deactivateUser, resetPassword, revokeTokens } from '@/services/users.service';
 import { UserData, CreateUserRequest, UpdateUserRequest } from '@/src/types/user';
@@ -10,7 +9,6 @@ import { UserForm } from './components/userForm';
 import { Pagination } from '@/components/ui/pagination';
 import { Plus, RotateCw, AlertCircle, X } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/confirmDialog';
-
 export default function UsersPage() {
   // ========== STATE ==========
   const [users, setUsers] = useState<UserData[]>([]);
@@ -27,7 +25,6 @@ export default function UsersPage() {
   const [editingUser, setEditingUser] = useState<UserData | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogConfig, setDialogConfig] = useState<{ title: string; message: string; description?: string; isDangerous?: boolean; onConfirm: () => void;} | null>(null);
-
   // ========== FETCH USERS ==========
   const fetchUsers = useCallback(async () => {
     setLoading(true);
@@ -46,11 +43,9 @@ export default function UsersPage() {
       setLoading(false);
     }
   }, [page, limit, search, active]);
-
   useEffect(() => {
     fetchUsers();
   }, [fetchUsers]);
-
   // ========== HANDLERS ==========
   const handleCreate = async (data: CreateUserRequest) => {
     try {
@@ -73,7 +68,6 @@ export default function UsersPage() {
       setError(error?.message || 'Erreur lors de la création');
     }
   };
-
   const handleUpdate = async (data: UpdateUserRequest) => {
     try {
       if (editingUser) {
@@ -87,7 +81,6 @@ export default function UsersPage() {
       setError(error?.message || 'Erreur lors de la mise à jour');
     }
   };
-
   const handleDelete = async (id: string) => {
     setDialogConfig({
       title: "Supprimer l'utilisateur",
@@ -128,7 +121,6 @@ export default function UsersPage() {
     });
     setDialogOpen(true);
   };
-
 const handleActivate = async (id: string) => {
   setDialogConfig({
     title: "Activer l'utilisateur",
@@ -158,8 +150,6 @@ const handleActivate = async (id: string) => {
   });
   setDialogOpen(true);
 };
-
-
  const handleDeactivate = async (id: string) => {
   setDialogConfig({
     title: "Désactiver l'utilisateur",
@@ -191,7 +181,6 @@ const handleActivate = async (id: string) => {
   });
   setDialogOpen(true);
 };
-
   const handleResetPassword = async (id: string) => {
     setDialogConfig({
       title: 'Réinitialiser le mot de passe',
@@ -231,8 +220,6 @@ const handleActivate = async (id: string) => {
     });
     setDialogOpen(true);
   };
-
-
   const handleRevokeToken = async (id: string) => {
     setDialogConfig({
       title: "Révoquer les tokens",
@@ -274,23 +261,17 @@ const handleActivate = async (id: string) => {
     });
     setDialogOpen(true);
   };
-
-
   // ========== RENDER CONTENT ==========
   // This function must be defined before the return
   function renderContent() {
     if (loading) {
       return (
         <div className="py-20 flex flex-col items-center justify-center">
-          <div
-            className="w-10 h-10 rounded-full border-4 border-gray-200 animate-spin mb-4"
-            style={{ borderTopColor: '#1e3a8a' }}
-          ></div>
+          <div className="w-10 h-10 rounded-full border-4 border-gray-200 border-t-blue-900 animate-spin mb-4"></div>
           <p className="text-gray-600 font-medium">Chargement...</p>
         </div>
       );
     }
-
     if (users.length > 0) {
       return (
         <>
@@ -331,7 +312,6 @@ const handleActivate = async (id: string) => {
         </>
       );
     }
-
     return (
       <div className="py-20 flex flex-col items-center justify-center">
         <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mb-6">
@@ -346,8 +326,7 @@ const handleActivate = async (id: string) => {
             setEditingUser(null);
             setShowForm(true);
           }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-white font-medium rounded-lg transition-colors"
-          style={{ backgroundColor: '#1e3a8a' }}
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-white font-medium rounded-lg transition-colors bg-blue-900 hover:bg-blue-900"
         >
           <Plus className="w-4 h-4" />
           Créer un utilisateur
@@ -355,7 +334,6 @@ const handleActivate = async (id: string) => {
       </div>
     );
   }
-
   // ========== MAIN RETURN ==========
   return (
     <>
@@ -373,9 +351,7 @@ const handleActivate = async (id: string) => {
           onCancel={() => setDialogOpen(false)}
         />
       )}
-
       <div className="space-y-6">
-
         {/* PAGE HEADER */}
        <div>
        <h1 className="text-3xl font-bold text-gray-900 mb-2">Utilisateurs</h1>
@@ -383,7 +359,6 @@ const handleActivate = async (id: string) => {
            Administrez les comptes utilisateurs, gérez les habilitations et surveillez les accès à la plateforme mbanking.
        </p>
        </div>
-
         {/* ERROR ALERT */}
         {error && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-4">
@@ -396,7 +371,6 @@ const handleActivate = async (id: string) => {
             </button>
           </div>
         )}
-
         {/* FORM MODAL */}
         {showForm && (
           <UserForm
@@ -414,7 +388,6 @@ const handleActivate = async (id: string) => {
             }}
           />
         )}
-
         {/* TOOLBAR */}
         <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
           <div className="flex-1 min-w-0">
@@ -443,17 +416,13 @@ const handleActivate = async (id: string) => {
                 setEditingUser(null);
                 setShowForm(true);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-white font-medium rounded-lg transition-colors whitespace-nowrap"
-              style={{ backgroundColor: '#1e3a8a' }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#162a63'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#1e3a8a'}
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-white font-medium rounded-lg transition-colors whitespace-nowrap bg-blue-900 hover:bg-blue-900"
             >
               <Plus className="w-4 h-4" />
               Créer un utilisateur
             </button>
           </div>
         </div>
-
         {/* FILTERS */}
         <UserFilters
           search={search}
@@ -467,12 +436,10 @@ const handleActivate = async (id: string) => {
             setPage(1);
           }}
         />
-
         {/* CONTENT CARD */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
           {renderContent()}
         </div>
-
       </div>
     </>
   );

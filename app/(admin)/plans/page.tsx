@@ -12,7 +12,6 @@ import { Plus, RotateCw, AlertCircle, X } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function PlansPage() {
-
   const [plans, setPlans] = useState<Plan[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -25,7 +24,6 @@ export default function PlansPage() {
   const [editingPlan, setEditingPlan] = useState<Plan | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
-
   const fetchPlans = useCallback(async (options?: { page?: number }) => {
     const nextPage = options?.page ?? page;
     setLoading(true);
@@ -47,7 +45,6 @@ export default function PlansPage() {
       setLoading(false);
     }
   }, [page, limit, active]);
-
   useEffect(() => {
     fetchPlans();
   }, [fetchPlans]);
@@ -151,7 +148,7 @@ export default function PlansPage() {
             setEditingPlan(null);
             setShowForm(true);
           }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-900 text-white font-medium rounded-lg transition-colors"
         >
           <Plus className="w-4 h-4" />
           Créer un plan
@@ -189,7 +186,6 @@ export default function PlansPage() {
           }}
         />
       )}
-
       {/* PAGE HEADER */}
       <div>
         <h1 className="text-3xl font-bold text-gray-900 mb-2">Plans tarifaires</h1>
@@ -236,7 +232,7 @@ export default function PlansPage() {
               setEditingPlan(null);
               setShowForm(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-900 text-white font-medium rounded-lg transition-colors"
           >
             <Plus className="w-4 h-4" />
             Créer un plan

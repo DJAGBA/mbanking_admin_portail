@@ -3,20 +3,17 @@
 import React from 'react';
 import { Plan } from '@/src/types/plan';
 import { Eye, Pencil } from 'lucide-react';
-
 interface PlanTableProps {
   readonly plans: readonly Plan[];
   readonly onEdit: (plan: Plan) => void;
   readonly onDetail?: (plan: Plan) => void;
 }
-
 interface ActionButtonProps {
   onClick: () => void;
   icon: React.ElementType;
   label: string;
   variant?: 'blue' | 'green';
 }
-
 const StatusBadge = ({ active }: { active: boolean }) => (
   <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold ${
     active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
@@ -25,16 +22,14 @@ const StatusBadge = ({ active }: { active: boolean }) => (
     {active ? 'Actif' : 'Inactif'}
   </span>
 );
-
 const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionButtonProps) => {
   const variants = {
-    blue: 'text-[#1e3a8a] hover:bg-[#e6eaf3]',
+    blue: 'text-blue-900 hover:bg-blue-900/10',
     green: 'text-green-600 hover:bg-green-50',
   };
-
   return (
     <div className="relative group/btn">
-      <button
+      <button 
         onClick={onClick}
         className={`p-2 rounded-lg transition-all ${variants[variant]}`}
         aria-label={label}
@@ -49,9 +44,7 @@ const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionBu
     </div>
   );
 };
-
 export function PlanTable({ plans, onEdit, onDetail }: PlanTableProps) {
-
   if (plans.length === 0) {
     return (
       <div className="py-12 text-center text-gray-400">
@@ -59,7 +52,6 @@ export function PlanTable({ plans, onEdit, onDetail }: PlanTableProps) {
       </div>
     );
   }
-
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm text-left bg-white">

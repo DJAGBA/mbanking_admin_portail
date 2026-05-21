@@ -14,14 +14,12 @@ interface UserTableProps {
   readonly onDelete: (id: string) => void;
   readonly onDetail?: (user: UserData) => void;
 }
-
 interface ActionButtonProps {
   onClick: () => void;
   icon: React.ElementType;
   label: string;
   variant?: 'blue' | 'red' | 'purple' | 'yellow' | 'green';
 }
-
 const StatusBadge = ({ active }: { active: boolean }) => (
   <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold ${
     active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
@@ -33,7 +31,7 @@ const StatusBadge = ({ active }: { active: boolean }) => (
 
 const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionButtonProps) => {
   const variants = {
-    blue: 'text-[#1e3a8a] hover:bg-[#e6eaf3]',
+    blue: 'text-blue-900 hover:bg-blue-900/10',
     red: 'text-red-600 hover:bg-red-50',
     purple: 'text-purple-600 hover:bg-purple-50',
     yellow: 'text-yellow-600 hover:bg-yellow-50',
