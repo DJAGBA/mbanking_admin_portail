@@ -148,8 +148,8 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
           <div className="flex items-center gap-4">
             {[1, 2, 3].map((s) => (
               <div key={s} className="flex-1 flex flex-col gap-2">
-                <div className={`h-2 rounded-full transition-all duration-500 ${s <= step ? 'bg-[#1e3a8a]' : 'bg-gray-100'}`} />
-                <span className={`text-[10px] uppercase font-bold tracking-wider ${s === step ? 'text-[#1e3a8a]' : 'text-gray-400'}`}>
+                <div className={`h-2 rounded-full transition-all duration-500 ${s <= step ? 'bg-blue-900' : 'bg-gray-100'}`} />
+                <span className={`text-[10px] uppercase font-bold tracking-wider ${s === step ? 'text-blue-900' : 'text-gray-400'}`}>
                   {s === 1 ? 'Sélection' : s === 2 ? 'Config' : 'Résumé'}
                 </span>
               </div>
@@ -205,7 +205,7 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
                 <div
                   className={`w-5 h-5 rounded border flex items-center justify-center mr-4 shrink-0 ${
                     selectedUserIds.includes(String(user.id))
-                      ? 'bg-[#1e3a8a] border-[#1e3a8a]'
+                      ? 'bg-blue-900 border-blue-900'
                       : 'bg-white border-gray-300'
                   }`}
                 >
@@ -248,27 +248,27 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
               <div className="grid grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-gray-700 mb-2 uppercase">Quota/min</label>
-                  <input type="number" name="customPointsPerMinute" value={formData.customPointsPerMinute} onChange={handleChange} min={1} placeholder="50" className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#1e3a8a] text-gray-900" />
+                  <input type="number" name="customPointsPerMinute" value={formData.customPointsPerMinute} onChange={handleChange} min={1} placeholder="50" className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-900 text-gray-900" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-gray-700 mb-2 uppercase">Quota/heure</label>
-                  <input type="number" name="customPointsPerHour" value={formData.customPointsPerHour} onChange={handleChange} min={1} placeholder="1000" className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#1e3a8a] text-gray-900" />
+                  <input type="number" name="customPointsPerHour" value={formData.customPointsPerHour} onChange={handleChange} min={1} placeholder="1000" className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-900 text-gray-900" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-gray-700 mb-2 uppercase">Quota/jour</label>
-                  <input type="number" name="customPointsPerDay" value={formData.customPointsPerDay} onChange={handleChange} min={1} placeholder="10000" className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#1e3a8a] text-gray-900" />
+                  <input type="number" name="customPointsPerDay" value={formData.customPointsPerDay} onChange={handleChange} min={1} placeholder="10000" className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-900 text-gray-900" />
                 </div>
               </div>
 
               <div>
                 <label className="block text-sm font-semibold text-gray-900 mb-3">Date d'expiration</label>
-                <input type="datetime-local" name="endDate" min={minDateTime} value={formData.endDate} onChange={handleChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#1e3a8a] outline-none text-gray-900" />
+                <input type="datetime-local" name="endDate" min={minDateTime} value={formData.endDate} onChange={handleChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-900 outline-none text-gray-900" />
                 <p className="text-xs text-gray-500 mt-1">Minimum : maintenant</p>
               </div>
 
               <div>
                 <label className="block text-sm font-semibold text-gray-900 mb-3">Notes</label>
-                <textarea name="notes" value={formData.notes} onChange={handleChange} rows={3} maxLength={500} className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-[#1e3a8a] resize-none text-gray-900" placeholder="Raison de l'affectation..." />
+                <textarea name="notes" value={formData.notes} onChange={handleChange} rows={3} maxLength={500} className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-900 resize-none text-gray-900" placeholder="Raison de l'affectation..." />
                 <p className="text-xs text-gray-500 mt-1">{formData.notes.length}/500</p>
               </div>
             </div>
@@ -279,20 +279,20 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
             <div className="space-y-6">
               <div className="bg-gray-50 rounded-2xl p-6 border border-gray-200">
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="p-2 bg-[#1e3a8a] rounded-lg"><CheckCircle2 className="w-5 h-5 text-white" /></div>
+                  <div className="p-2 bg-blue-900 rounded-lg"><CheckCircle2 className="w-5 h-5 text-white" /></div>
                   <h3 className="text-lg font-bold text-gray-900">Résumé général</h3>
                 </div>
 
                 <div className="space-y-4 text-sm">
                   <div className="flex justify-between border-b border-gray-200 pb-2">
                     <span className="text-gray-600">Plan</span>
-                    <span className="font-mono text-[#1e3a8a] font-bold uppercase">{initialPlanName}</span>
+                    <span className="font-mono text-blue-900 font-bold uppercase">{initialPlanName}</span>
                   </div>
                   <div className="border-b border-gray-200 pb-2">
                     <span className="text-gray-600 block mb-2">Utilisateurs ({selectedUserIds.length})</span>
                     <div className="flex flex-wrap gap-1">
                       {selectedUsers.map(u => (
-                        <span key={u.id} className="px-2 py-1 bg-[#1e3a8a] text-white text-xs rounded-full">{u.username}</span>
+                        <span key={u.id} className="px-2 py-1 bg-blue-900 text-white text-xs rounded-full">{u.username}</span>
                       ))}
                     </div>
                   </div>
@@ -348,7 +348,7 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
             <button
               type="button"
               onClick={nextStep}
-              className="flex-[2] px-8 py-3 bg-[#1e3a8a] hover:bg-[#162a63] text-white font-semibold rounded-lg transition-all flex items-center justify-center gap-2"
+              className="flex-[2] px-8 py-3 bg-blue-900 hover:bg-blue-900 text-white font-semibold rounded-lg transition-all flex items-center justify-center gap-2"
             >
               Suivant <ChevronRight className="w-4 h-4" />
             </button>
@@ -358,7 +358,7 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
               type="button"
               onClick={handleSubmit}
               disabled={loading}
-              className="flex-[2] px-8 py-3 bg-[#1e3a8a] hover:bg-[#162a63] text-white font-semibold rounded-lg transition-all disabled:opacity-50"
+              className="flex-[2] px-8 py-3 bg-blue-900 hover:bg-blue-900 text-white font-semibold rounded-lg transition-all disabled:opacity-50"
             >
               {loading ? 'Traitement...' : "Confirmer l'envoi"}
             </button>

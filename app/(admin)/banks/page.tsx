@@ -151,10 +151,7 @@ export default function BanksPage() {
     if (loading) {
       return (
         <div className="py-20 flex flex-col items-center justify-center">
-          <div
-            className="w-10 h-10 rounded-full border-4 border-gray-200 animate-spin mb-4"
-            style={{ borderTopColor: '#1e3a8a' }}
-          />
+          <div className="w-10 h-10 rounded-full border-4 border-gray-200 border-t-blue-900 animate-spin mb-4" />
           <p className="text-gray-600 font-medium">Chargement...</p>
         </div>
       );
@@ -222,7 +219,7 @@ export default function BanksPage() {
             setEditingBank(null);
             setShowForm(true);
           }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-900 text-white font-medium rounded-lg transition-colors"
         >
           <Plus className="w-4 h-4" />
           Créer une banque
@@ -290,7 +287,7 @@ export default function BanksPage() {
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder="Recherche..."
-              className="w-full rounded-lg border border-gray-300 bg-transparent py-2.5 px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
+              className="w-full rounded-lg border border-gray-300 bg-transparent py-2.5 px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-900"
             />
           </div>
           <div className="flex justify-end gap-3">
@@ -307,7 +304,7 @@ export default function BanksPage() {
                 setEditingBank(null);
                 setShowForm(true);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-900 text-white font-medium rounded-lg transition-colors"
             >
               <Plus className="w-4 h-4" />
               Créer une banque

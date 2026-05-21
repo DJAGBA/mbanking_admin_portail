@@ -1,12 +1,10 @@
 'use client';
-
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { getPlanById, updatePlan } from '@/services/plans.service';
 import { Plan, UpdatePlanRequest } from '@/src/types/plan';
 import { ArrowLeft, AlertCircle, X } from 'lucide-react';
 import { toast } from 'sonner';
-
 export default function PlanDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -16,7 +14,6 @@ export default function PlanDetailPage() {
   const [error, setError] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState<UpdatePlanRequest>({});
-
   useEffect(() => {
     const fetchPlan = async () => {
       try {
@@ -30,17 +27,15 @@ export default function PlanDetailPage() {
           pointsPerDay: response?.pointsPerDay || undefined,
           description: response?.description || '',
         });
-      } catch (err: unknown) {
+      } catch (err: unknown){
         const error = err as Error;
         setError(error?.message || 'Erreur lors du chargement');
       } finally {
         setLoading(false);
       }
     };
-
     if (planId) fetchPlan();
   }, [planId]);
-
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData((prev: UpdatePlanRequest) => ({
@@ -50,7 +45,6 @@ export default function PlanDetailPage() {
         : value
     }));
   };
-
   const handleSave = async () => {
     try {
       setError('');
@@ -64,7 +58,6 @@ export default function PlanDetailPage() {
       setError(error?.message || 'Erreur lors de la mise à jour');
     }
   };
-
   if (loading) {
     return (
       <div className="py-20 flex flex-col items-center justify-center">
@@ -76,27 +69,24 @@ export default function PlanDetailPage() {
       </div>
     );
   }
-
   if (!plan) {
     return (
       <div className="space-y-6">
-        <button onClick={() => router.back()} className="flex items-center gap-2 text-blue-600 hover:text-blue-700">
+        <button onClick={() => router.back()} className="flex items-center gap-2 text-blue-900 hover:text-blue-900">
           <ArrowLeft className="w-4 h-4" /> Retour
         </button>
         <p className="text-gray-600">Plan non trouvé</p>
       </div>
     );
   }
-
   return (
     <div className="space-y-6">
-
       {/* HEADER */}
       <div className="flex items-center justify-between">
         <div>
           <button
             onClick={() => router.back()}
-            className="flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-4"
+            className="flex items-center gap-2 text-blue-900 hover:text-blue-900 mb-4"
           >
             <ArrowLeft className="w-4 h-4" /> Retour
           </button>
@@ -111,7 +101,6 @@ export default function PlanDetailPage() {
           {plan.active ? 'Actif' : 'Inactif'}
         </span>
       </div>
-
       {/* ERROR ALERT */}
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-4">
@@ -124,7 +113,6 @@ export default function PlanDetailPage() {
           </button>
         </div>
       )}
-
       {/* QUOTAS */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white rounded-lg border border-gray-200 p-6 text-center">
@@ -145,11 +133,9 @@ export default function PlanDetailPage() {
           <p className="text-xs text-gray-400 mt-1">req/jour</p>
         </div>
       </div>
-
       {/* DETAILS */}
       <div className="bg-white rounded-lg border border-gray-200 p-6">
         <h2 className="text-lg font-bold text-gray-900 mb-6">Informations</h2>
-
         {isEditing ? (
           <div className="space-y-4">
             <div>
@@ -163,10 +149,9 @@ export default function PlanDetailPage() {
                 value={formData.displayName || ''}
                 onChange={handleInputChange}
                 required
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:bg-blue-900 bg-white"
               />
             </div>
-
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label htmlFor="pointsPerMinute" className="block text-sm font-semibold text-gray-900 mb-2">
@@ -195,7 +180,7 @@ export default function PlanDetailPage() {
                   onChange={handleInputChange}
                   min={1}
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:bg-blue-900 bg-white"
                 />
               </div>
               <div>
@@ -209,11 +194,10 @@ export default function PlanDetailPage() {
                   value={formData.pointsPerDay || ''}
                   onChange={handleInputChange}
                   min={1}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:bg-blue-900 bg-white"
                 />
               </div>
             </div>
-
             <div>
               <label htmlFor="description" className="block text-sm font-semibold text-gray-900 mb-2">
                 Description
@@ -225,13 +209,12 @@ export default function PlanDetailPage() {
                 onChange={handleInputChange}
                 rows={3}
                 maxLength={255}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white resize-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:bg-blue-900 bg-white resize-none"
               />
               <p className="text-xs text-gray-500 mt-1">
                 {(formData.description || '').length}/255 caractères
               </p>
             </div>
-
             <div className="flex gap-3">
               <button
                 onClick={() => setIsEditing(false)}
@@ -262,15 +245,13 @@ export default function PlanDetailPage() {
                 <p className="text-gray-900 font-medium">{plan.displayName}</p>
               </div>
             </div>
-
             <div>
               <p className="text-sm text-gray-600 mb-1">Description</p>
               <p className="text-gray-900 font-medium">{plan.description || '—'}</p>
             </div>
-
             <button
               onClick={() => setIsEditing(true)}
-              className="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors"
+              className="px-4 py-2 bg-blue-900 text-white font-medium rounded-lg hover:bg-blue-900 transition-colors"
             >
               Modifier
             </button>

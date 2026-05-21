@@ -150,7 +150,7 @@ export function ServiceForm({ onSubmit, onCancel }: ServiceFormProps) {
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 px-4 py-2.5 text-white font-medium rounded-lg bg-blue-900 hover:bg-blue-950 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 px-4 py-2.5 text-white font-medium rounded-lg bg-blue-900 hover:bg-blue-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? 'Enregistrement...' : 'Ajouter'}
             </button>

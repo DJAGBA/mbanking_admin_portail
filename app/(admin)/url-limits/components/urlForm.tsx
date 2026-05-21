@@ -93,7 +93,7 @@ export function UrlForm({ onSubmit, onCancel }: UrlFormProps) {
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 px-4 py-2.5 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-blue-900 hover:bg-blue-950"
+              className="flex-1 px-4 py-2.5 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-blue-900 hover:bg-blue-900"
             >
               {loading ? 'Enregistrement...' : 'Déclarer'}
             </button>

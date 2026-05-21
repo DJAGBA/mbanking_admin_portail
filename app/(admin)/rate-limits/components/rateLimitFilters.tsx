@@ -1,14 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-
 type RateLimitFiltersProps = {
   planName: string | undefined;
   active: boolean | undefined;
   onPlanNameChange: (value: string | undefined) => void;
   onActiveChange: (value: boolean | undefined) => void;
 };
-
 export function RateLimitFilters({
   planName,
   active,
@@ -16,7 +14,6 @@ export function RateLimitFilters({
   onActiveChange,
 }: RateLimitFiltersProps) {
   const [planInput, setPlanInput] = useState(planName || '');
-
   return (
     <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
       {/* FILTRE PAR NOM DE PLAN */}
@@ -45,7 +42,7 @@ export function RateLimitFilters({
             className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all duration-200 border border-gray-200 ${
               active === undefined
                 ? 'bg-blue-900 text-white shadow-sm'
-                : 'text-gray-600 hover:text-blue-900 hover:bg-blue-50'
+                : 'text-gray-600 hover:text-white hover:bg-blue-900'
             }`}
           >
             Tous

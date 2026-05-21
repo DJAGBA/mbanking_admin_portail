@@ -4,21 +4,18 @@ import React from 'react';
 import { RateLimit } from '@/src/types/rate-limit';
 import { Eye, Pencil, XCircle, ClipboardList } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-
 interface RateLimitTableProps {
   readonly rateLimits: RateLimit[];
   readonly onDeactivate: (userId: string) => void;
   readonly onEdit?: (userId: string) => void;
   readonly onAssign?: (userId: string) => void;
 }
-
 interface ActionButtonProps {
   onClick: () => void;
   icon: React.ElementType;
   label: string;
   variant?: 'blue' | 'red' | 'green' | 'amber';
 }
-
 const StatusBadge = ({ active }: { active: boolean }) => (
   <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold ${
     active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
@@ -27,15 +24,13 @@ const StatusBadge = ({ active }: { active: boolean }) => (
     {active ? 'Actif' : 'Inactif'}
   </span>
 );
-
 const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionButtonProps) => {
   const variants = {
-    blue: 'text-[#1e3a8a] hover:bg-[#e6eaf3]',
+    blue: 'text-blue-900 hover:bg-blue-900',
     red: 'text-red-600 hover:bg-red-50',
     green: 'text-green-600 hover:bg-green-50',
     amber: 'text-amber-600 hover:bg-amber-50',
   };
-
   return (
     <div className="relative group/btn">
       <button
@@ -53,10 +48,8 @@ const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionBu
     </div>
   );
 };
-
 export function RateLimitTable({ rateLimits, onDeactivate, onEdit, onAssign }: RateLimitTableProps) {
   const router = useRouter();
-
   if (rateLimits.length === 0) {
     return (
       <div className="py-12 text-center text-gray-400">
@@ -64,7 +57,6 @@ export function RateLimitTable({ rateLimits, onDeactivate, onEdit, onAssign }: R
       </div>
     );
   }
-
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-base text-left bg-white">

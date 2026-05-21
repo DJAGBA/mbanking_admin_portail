@@ -1,13 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import {
-  getUrlLimits,
-  createUrlLimit,
-  deleteUrlLimit,
-  assignUrlLimitUser,
-  updateUrlLimitUser,
-} from '@/services/url-limits.service';
+import { getUrlLimits,createUrlLimit,deleteUrlLimit,assignUrlLimitUser,updateUrlLimitUser,} from '@/services/url-limits.service';
 import { UrlLimit, CreateUrlRequest } from '@/src/types/url-limit';
 import { UrlTable } from './components/urlTable';
 import { AssignUrlUserStepper } from './components/urlUserForm';
@@ -16,9 +10,7 @@ import { Pagination } from '@/components/ui/pagination';
 import { ConfirmDialog } from '@/components/ui/confirmDialog';
 import { Plus, RotateCw, AlertCircle, X } from 'lucide-react';
 import { toast } from 'sonner';
-
 export default function UrlLimitsPage() {
-
   const [urls, setUrls] = useState<UrlLimit[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -28,41 +20,33 @@ export default function UrlLimitsPage() {
   const [totalPages, setTotalPages] = useState(0);
   const [showForm, setShowForm] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogConfig, setDialogConfig] = useState<{
-    title: string;
-    message: string;
-    description?: string;
-    isDangerous?: boolean;
+  const [dialogConfig, setDialogConfig] = useState<{title: string; message: string; description?: string; isDangerous?: boolean;
     onConfirm: () => void;
   } | null>(null);
-
-  // Pour l'assignation et la modification de limites utilisateur
+  // User limit assignment and updates
   const [showAssignForm, setShowAssignForm] = useState(false);
   const [assignUrlId, setAssignUrlId] = useState<string | null>(null);
   const [editingUser, setEditingUser] = useState<any>(null);
-
-  // Handler pour ouvrir le formulaire d'assignation
+  // Handler to open the assignment form
   const handleAssignUser = (urlId: string) => {
     setAssignUrlId(urlId);
-    setEditingUser(null); // Mode Création (POST)
+    setEditingUser(null); // Create mode (POST)
     setShowAssignForm(true);
   };
-
-  // Handler pour soumettre le formulaire d'assignation ou de modification (à compléter selon votre logique)
+  // Handler to submit the assignment or update form (adjust to your logic)
 const handleSubmitAssignUser = async (userId: string, data: any) => {
     try {
       setLoading(true);
       if (editingUser) {
-        // Logique PUT : Modification des quotas d'un utilisateur existant
+        // PUT: update quotas for an existing user
         await updateUrlLimitUser(assignUrlId!, editingUser.userId, data);
         toast.success('Limites modifiées avec succès !');
       } else {
-        // Logique POST : Nouvelle assignation
+        // POST: new assignment
         await assignUrlLimitUser(assignUrlId!, userId, data);
         toast.success('Utilisateur assigné avec succès !');
       }
-      
-      await fetchUrls(); // Rafraîchir la table pour voir les changements
+      await fetchUrls(); // Refresh the table to see updates
       setShowAssignForm(false);
       setAssignUrlId(null);
       setEditingUser(null);
@@ -73,7 +57,6 @@ const handleSubmitAssignUser = async (userId: string, data: any) => {
       setLoading(false);
     }
   };
-
   const fetchUrls = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -91,11 +74,9 @@ const handleSubmitAssignUser = async (userId: string, data: any) => {
       setLoading(false);
     }
   }, [page, limit]);
-
   useEffect(() => {
     fetchUrls();
   }, [fetchUrls]);
-
   const handleCreate = async (data: CreateUrlRequest) => {
     try {
       const newUrl = await createUrlLimit(data);
@@ -112,7 +93,6 @@ const handleSubmitAssignUser = async (userId: string, data: any) => {
       setError(error?.message || 'Erreur lors de la création');
     }
   };
-
   const handleDelete = (id: string) => {
     setDialogConfig({
       title: "Supprimer l'URL",
@@ -139,20 +119,15 @@ const handleSubmitAssignUser = async (userId: string, data: any) => {
     });
     setDialogOpen(true);
   };
-
   function renderContent() {
     if (loading) {
       return (
         <div className="py-20 flex flex-col items-center justify-center">
-          <div
-            className="w-10 h-10 rounded-full border-4 border-gray-200 animate-spin mb-4"
-            style={{ borderTopColor: '#1e3a8a' }}
-          />
+          <div className="w-10 h-10 rounded-full border-4 border-gray-200 border-t-blue-900 animate-spin mb-4" />
           <p className="text-gray-600 font-medium">Chargement...</p>
         </div>
       );
     }
-
     if (urls.length > 0) {
       return (
         <>
@@ -176,7 +151,6 @@ const handleSubmitAssignUser = async (userId: string, data: any) => {
         </>
       );
     }
-
     return (
       <div className="py-20 flex flex-col items-center justify-center">
         <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mb-6">
@@ -188,7 +162,7 @@ const handleSubmitAssignUser = async (userId: string, data: any) => {
         <p className="text-gray-500 mb-6">Commencez par déclarer une URL</p>
         <button
           onClick={() => setShowForm(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-900 text-white font-medium rounded-lg transition-colors"
         >
           <Plus className="w-4 h-4" />
           Déclarer une nouvelle URL
@@ -263,7 +237,7 @@ const handleSubmitAssignUser = async (userId: string, data: any) => {
           </button>
           <button
             onClick={() => setShowForm(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-900 text-white font-medium rounded-lg transition-colors"
           >
             <Plus className="w-4 h-4" />
             Déclarer une nouvelle URL

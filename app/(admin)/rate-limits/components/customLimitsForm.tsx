@@ -93,7 +93,7 @@ export function CustomLimitsForm({ rateLimit, onSubmit, onCancel }: CustomLimits
               <input
                 type="number" name="customPointsPerMinute" value={formData.customPointsPerMinute}
                 onChange={handleChange} min={1} placeholder={String(rateLimit.pointsPerMinute)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900"
               />
             </div>
             <div>
@@ -101,7 +101,7 @@ export function CustomLimitsForm({ rateLimit, onSubmit, onCancel }: CustomLimits
               <input
                 type="number" name="customPointsPerHour" value={formData.customPointsPerHour}
                 onChange={handleChange} min={1} placeholder={String(rateLimit.pointsPerHour)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900"
               />
             </div>
             <div>
@@ -109,7 +109,7 @@ export function CustomLimitsForm({ rateLimit, onSubmit, onCancel }: CustomLimits
               <input
                 type="number" name="customPointsPerDay" value={formData.customPointsPerDay}
                 onChange={handleChange} min={1} placeholder={rateLimit.pointsPerDay?.toString() || '—'}
-                className="w-full px-3 py-2 border border-gray-300 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a]"
+                className="w-full px-3 py-2 border border-gray-300 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900"
               />
             </div>
           </div>
@@ -118,7 +118,7 @@ export function CustomLimitsForm({ rateLimit, onSubmit, onCancel }: CustomLimits
             <textarea
               name="notes" value={formData.notes} onChange={handleChange}
               rows={3} maxLength={500} placeholder="Note libre (max 500 caractères)"
-              className="w-full px-4 py-2 border border-gray-300 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1e3a8a] resize-none"
+              className="w-full px-4 py-2 border border-gray-300 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 resize-none"
             />
             <p className="text-xs text-gray-500 mt-1">{formData.notes.length}/500</p>
           </div>
@@ -128,7 +128,7 @@ export function CustomLimitsForm({ rateLimit, onSubmit, onCancel }: CustomLimits
           <button type="button" onClick={onCancel} className="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl">
             Annuler
           </button>
-          <button type="submit" disabled={loading} onClick={handleSubmit} className="flex-1 px-4 py-2.5 bg-[#1e3a8a] hover:bg-[#162a63] text-white font-medium rounded-xl disabled:opacity-50">
+          <button type="submit" disabled={loading} onClick={handleSubmit} className="flex-1 px-4 py-2.5 bg-blue-900 hover:bg-blue-900 text-white font-medium rounded-xl disabled:opacity-50">
             {loading ? 'Enregistrement...' : 'Enregistrer'}
           </button>
         </div>

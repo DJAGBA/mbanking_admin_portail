@@ -399,7 +399,7 @@ const handleActivate = async (id: string) => {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent transition-all bg-white"
+              className="w-full px-4 py-2.5 border border-blue-900 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent transition-all bg-white"
             />
           </div>
           <div className="flex gap-3 shrink-0">

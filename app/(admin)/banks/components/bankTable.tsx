@@ -17,7 +17,7 @@ interface ActionButtonProps {
 }
 const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionButtonProps) => {
   const variants = {
-    blue: 'text-[#1e3a8a] hover:bg-[#e6eaf3]',
+    blue: 'text-[#1e3a8a] hover:bg-[#e6eaf3]', 
     green: 'text-green-600 hover:bg-green-50',
     red: 'text-red-600 hover:bg-red-50',
   };
@@ -76,7 +76,7 @@ export function BankTable({ banks, onEdit, onDelete }: BankTableProps) {
                 <span className="text-gray-600">{bank.version || '—'}</span>
               </td>
               <td className="px-6 py-4">
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-900 text-white">
                   {bank.services?.length || 0} service(s)
                 </span>
               </td>
