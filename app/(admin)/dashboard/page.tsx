@@ -20,7 +20,6 @@ const MODULES = [
   { key: 'urlLimits', label: 'URL Limits', icon: Link, color: 'text-[#88D8B0]', bg: 'bg-[#88D8B0]/20', href: '/url-limits', fetch: () => getUrlLimits(1, 1) },
   { key: 'banks', label: 'Banques', icon: Building2, color: 'text-[#4ECDC4]', bg: 'bg-[#4ECDC4]/10', href: '/banks', fetch: () => getBanks(1, 1) },
 ];
-
 const AREA_DATA = {
   day: [
     { name: 'Lun', utilisateurs: 18, plans: 8 },
