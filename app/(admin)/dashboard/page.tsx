@@ -27,7 +27,7 @@ const AREA_DATA = {
     { name: 'Mar', utilisateurs: 22, plans: 12 },
     { name: 'Mer', utilisateurs: 15, plans: 10 },
     { name: 'Jeu', utilisateurs: 28, plans: 14 },
-    { name: 'Ven', utilisateurs: 35, plans: 20 },
+    { name: 'Ven', utilisateurs: 20, plans: 35 },
     { name: 'Sam', utilisateurs: 20, plans: 9 },
     { name: 'Dim', utilisateurs: 12, plans: 6 },
   ],
@@ -38,8 +38,8 @@ const AREA_DATA = {
     { name: 'S4', utilisateurs: 130, plans: 65 },
   ],
   month: [
-    { name: 'Jan', utilisateurs: 40, plans: 20 },
-    { name: 'Fev', utilisateurs: 70, plans: 35 },
+    { name: 'Jan', utilisateurs: 20, plans: 40 },
+    { name: 'Fev', utilisateurs: 35, plans: 70 },
     { name: 'Mar', utilisateurs: 55, plans: 45 },
     { name: 'Avr', utilisateurs: 90, plans: 60 },
     { name: 'Mai', utilisateurs: 130, plans: 80 },
@@ -48,8 +48,8 @@ const AREA_DATA = {
     { name: 'Aout', utilisateurs: 80, plans: 50 },
     { name: 'Sep', utilisateurs: 95, plans: 65 },
     { name: 'Oct', utilisateurs: 120, plans: 80 },
-    { name: 'Nov', utilisateurs: 150, plans: 90 },
-    { name: 'Dec', utilisateurs: 180, plans: 100 },
+    { name: 'Nov', utilisateurs:90, plans: 150 },
+    { name: 'Dec', utilisateurs: 100, plans: 180 },
   ],
 };
 
