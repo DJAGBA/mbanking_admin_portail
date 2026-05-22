@@ -26,7 +26,7 @@ const StatusBadge = ({ active }: { active: boolean }) => (
 );
 const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionButtonProps) => {
   const variants = {
-    blue: 'text-blue-900 hover:bg-blue-900',
+    blue: 'text-blue-900 hover:bg-blue-50',
     red: 'text-red-600 hover:bg-red-50',
     green: 'text-green-600 hover:bg-green-50',
     amber: 'text-amber-600 hover:bg-amber-50',

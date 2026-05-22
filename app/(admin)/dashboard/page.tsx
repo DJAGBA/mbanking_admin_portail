@@ -7,10 +7,7 @@ import { getPlans } from '@/services/plans.service';
 import { getRateLimits } from '@/services/rate-limits.service';
 import { getUrlLimits } from '@/services/url-limits.service';
 import { getBanks } from '@/services/bank.service';
-import {
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, BarChart, Bar,
-} from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,ResponsiveContainer, BarChart, Bar } from 'recharts';
 import { Users, DollarSign, Zap, Link, Building2 } from 'lucide-react';
 
 const MODULES = [
@@ -32,9 +29,10 @@ const AREA_DATA = {
   ],
   week: [
     { name: 'S1', utilisateurs: 120, plans: 60 },
-    { name: 'S2', utilisateurs: 140, plans: 70 },
-    { name: 'S3', utilisateurs: 160, plans: 85 },
-    { name: 'S4', utilisateurs: 130, plans: 65 },
+    { name: 'S2', utilisateurs: 70, plans: 140 },
+    { name: 'S3', utilisateurs: 100, plans: 85 },
+    { name: 'S4', utilisateurs: 100, plans: 105 },
+    { name: 'S5', utilisateurs: 80, plans: 120 },
   ],
   month: [
     { name: 'Jan', utilisateurs: 20, plans: 40 },
@@ -196,7 +194,6 @@ export default function DashboardPage() {
             </BarChart>
           </ResponsiveContainer>
         </SectionCard>
-
         <SectionCard title="Top Plans">
           <div className="space-y-4">
             {topPlans.map(item => (
@@ -231,9 +228,13 @@ export default function DashboardPage() {
               );
             })}
           </div>
+           {/* Footer
+      <div className="px-6 py-4 border-t border-[#E6D941] text-xs text-gray-600 text-center">
+        {!displayCollapsed && '© Mbanking-admin 2026'}
+      </div> */}
         </SectionCard>
       </div>
-
     </div>
+    
   );
 }
