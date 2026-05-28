@@ -5,7 +5,8 @@ import { getUrlLimits,createUrlLimit,deleteUrlLimit,assignUrlLimitUser,updateUrl
 import { UrlLimit, CreateUrlRequest } from '@/src/types/url-limit';
 import { UrlTable } from './components/urlTable';
 import { AssignUrlUserStepper } from './components/urlUserForm';
-import { UrlForm } from './components/urlForm';
+// import { UrlForm } from './components/urlForm';
+import { DeclareUrlUserWizard } from './components/declareurluser';
 import { Pagination } from '@/components/ui/pagination';
 import { ConfirmDialog } from '@/components/ui/confirmDialog';
 import { Plus, RotateCw, AlertCircle, X } from 'lucide-react';
@@ -18,7 +19,7 @@ export default function UrlLimitsPage() {
   const [limit, setLimit] = useState(5);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
-  const [showForm, setShowForm] = useState(false);
+  const [showWizard, setShowWizard] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogConfig, setDialogConfig] = useState<{title: string; message: string; description?: string; isDangerous?: boolean;
     onConfirm: () => void;
@@ -80,7 +81,7 @@ const handleSubmitAssignUser = async (userId: string, data: any) => {
   const handleCreate = async (data: CreateUrlRequest) => {
     try {
       const newUrl = await createUrlLimit(data);
-      setShowForm(false);
+      setShowWizard(false);
       if (process.env.NEXT_PUBLIC_USE_MOCK === 'true' && newUrl) {
         setUrls(prev => [newUrl, ...prev]);
         setTotal(prev => prev + 1);
@@ -161,7 +162,7 @@ const handleSubmitAssignUser = async (userId: string, data: any) => {
         <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucune URL déclarée</h3>
         <p className="text-gray-500 mb-6">Commencez par déclarer une URL</p>
         <button
-          onClick={() => setShowForm(true)}
+          onClick={() => setShowWizard(true)}
           className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-900 text-white font-medium rounded-lg transition-colors"
         >
           <Plus className="w-4 h-4" />
@@ -188,10 +189,10 @@ const handleSubmitAssignUser = async (userId: string, data: any) => {
       )}
 
 
-      {showForm && (
-        <UrlForm
+      {showWizard && (
+        <DeclareUrlUserWizard
           onSubmit={handleCreate}
-          onCancel={() => setShowForm(false)}
+          onCancel={() => setShowWizard(false)}
         />
       )}
 
@@ -236,7 +237,7 @@ const handleSubmitAssignUser = async (userId: string, data: any) => {
             Actualiser
           </button>
           <button
-            onClick={() => setShowForm(true)}
+            onClick={() => setShowWizard(true)}
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-900 text-white font-medium rounded-lg transition-colors"
           >
             <Plus className="w-4 h-4" />
