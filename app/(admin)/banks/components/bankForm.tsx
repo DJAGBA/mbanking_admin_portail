@@ -197,6 +197,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   name="bankName"
                   value={formData.bankName}
                   onChange={handleChange}
+                  placeholder="Nom complet de la banque"
                   required
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
@@ -209,6 +210,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   type="text"
                   name="bankAlias"
                   value={formData.bankAlias}
+                  placeholder="Alias de la banque"
                   onChange={handleChange}
                   required
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
@@ -223,6 +225,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   name="bankUsername"
                   value={formData.bankUsername}
                   onChange={handleChange}
+                  placeholder="Identifiant du connecteur"
                   required
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
@@ -236,6 +239,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   name="bankPassword"
                   value={formData.bankPassword}
                   onChange={handleChange}
+                  placeholder={' mots de passe'}
                   required={!bank}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
@@ -249,6 +253,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   name="minValue"
                   value={formData.minValue}
                   onChange={handleChange}
+                  placeholder="1"
                   required
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
@@ -262,6 +267,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   name="maxValue"
                   value={formData.maxValue}
                   onChange={handleChange}
+                  placeholder="10"
                   required
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
@@ -277,6 +283,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   onChange={handleChange}
                   required
                   min={1}
+                  placeholder="1"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>
@@ -297,6 +304,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   name="accountFormat"
                   value={formData.accountFormat}
                   onChange={handleChange}
+                  placeholder="Format du numéro de compte"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>
@@ -307,6 +315,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   name="bankSpecification"
                   value={formData.bankSpecification}
                   onChange={handleChange}
+                  placeholder="Spécification de la banque"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>
@@ -317,6 +326,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   name="redirectIp"
                   value={formData.redirectIp}
                   onChange={handleChange}
+                  placeholder="Adresse IP de redirection"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>
@@ -347,6 +357,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                     name={name}
                     value={formData[name as keyof typeof formData]}
                     onChange={handleChange}
+                    placeholder={urlPlaceholders[name as keyof typeof urlPlaceholders] || ''}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                   />
                 </div>
@@ -358,6 +369,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   name="miniStatementTreshold"
                   value={formData.miniStatementTreshold}
                   onChange={handleChange}
+                  placeholder="Montant minimum pour mini-relevé"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>
@@ -368,6 +380,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   name="otpValidity"
                   value={formData.otpValidity}
                   onChange={handleChange}
+                  placeholder="Durée de validité de l'OTP en secondes"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>

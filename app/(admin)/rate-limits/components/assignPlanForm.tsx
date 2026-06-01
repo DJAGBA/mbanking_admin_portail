@@ -30,8 +30,12 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
     customPointsPerHour: '',
     customPointsPerDay: '',
     endDate: '',
+    durationDays: '1',
     notes: '',
   });
+  // Met à jour endDate automatiquement à chaque fois qu'on arrive à l'étape 2 (config)
+  // NOTE: on ne pré-remplit plus la date d'expiration ici — l'expiration est calculée
+  // uniquement lors de la soumission et affichée dans le résumé.
 
   useEffect(() => {
     const fetchUsers = async () => {
@@ -79,6 +83,15 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
       return;
     }
     setError('');
+    // Si on passe à l'étape 3 (résumé), calculer la date d'expiration pour l'affichage
+    if (step === 2) {
+      const days = Number(formData.durationDays) || 1;
+      const now = new Date();
+      now.setSeconds(0, 0);
+      const expiration = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+      expiration.setSeconds(0, 0);
+      setFormData(prev => ({ ...prev, endDate: expiration.toISOString() }));
+    }
     setStep(prev => prev + 1);
   };
 
@@ -95,11 +108,15 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
     setLoading(true);
     setError('');
 
-    if (formData.endDate && new Date(formData.endDate) <= new Date()) {
-      setError("La date d'expiration doit être strictement après maintenant.");
-      setLoading(false);
-      return;
-    }
+    // Calcule la date d'expiration : à partir de `durationDays` si présent, sinon +100 jours
+    const days = Number(formData.durationDays);
+    const now = new Date();
+    now.setSeconds(0, 0);
+    const expiration = new Date(
+      now.getTime() + ((Number.isFinite(days) && days >= 1) ? days : 100) * 24 * 60 * 60 * 1000
+    );
+    expiration.setSeconds(0, 0);
+    const endDate = expiration.toISOString();
 
     try {
       const data: AssignPlanRequest = {
@@ -107,7 +124,7 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
         ...(formData.customPointsPerMinute && { customPointsPerMinute: Number(formData.customPointsPerMinute) }),
         ...(formData.customPointsPerHour && { customPointsPerHour: Number(formData.customPointsPerHour) }),
         ...(formData.customPointsPerDay && { customPointsPerDay: Number(formData.customPointsPerDay) }),
-        ...(formData.endDate && { endDate: formData.endDate }),
+        endDate,
         ...(formData.notes && { notes: formData.notes }),
       };
 
@@ -252,20 +269,25 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-gray-700 mb-2 uppercase">Quota/heure</label>
-                  <input type="number" name="customPointsPerHour" value={formData.customPointsPerHour} onChange={handleChange} min={1} placeholder="1000" className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-900 text-gray-900" />
+                  <input type="number" name="customPointsPerHour" value={formData.customPointsPerHour} onChange={handleChange} min={1} placeholder="100" className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-900 text-gray-900" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-gray-700 mb-2 uppercase">Quota/jour</label>
-                  <input type="number" name="customPointsPerDay" value={formData.customPointsPerDay} onChange={handleChange} min={1} placeholder="10000" className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-900 text-gray-900" />
+                  <input type="number" name="customPointsPerDay" value={formData.customPointsPerDay} onChange={handleChange} min={1} placeholder="1000" className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-900 text-gray-900" />
                 </div>
               </div>
-
-              <div>
-                <label className="block text-sm font-semibold text-gray-900 mb-3">Date d'expiration</label>
-                <input type="datetime-local" name="endDate" min={minDateTime} value={formData.endDate} onChange={handleChange} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-900 outline-none text-gray-900" />
-                <p className="text-xs text-gray-500 mt-1">Minimum : maintenant</p>
+              <div className="mt-4 w-48">
+                <label className="block text-sm font-semibold text-gray-900 mb-2">Durée (jours)</label>
+                <input
+                  type="number"
+                  name="durationDays"
+                  value={formData.durationDays}
+                  onChange={handleChange}
+                  min={1}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+                />
+                <p className="text-xs text-gray-500 mt-1">Nombre de jours avant expiration</p>
               </div>
-
               <div>
                 <label className="block text-sm font-semibold text-gray-900 mb-3">Notes</label>
                 <textarea name="notes" value={formData.notes} onChange={handleChange} rows={3} maxLength={500} className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-900 resize-none text-gray-900" placeholder="Raison de l'affectation..." />
@@ -309,7 +331,13 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
                   <div className="flex justify-between border-b border-gray-200 pb-2">
                     <span className="text-gray-600">Expiration</span>
                     <span className={formData.endDate ? 'text-amber-600 font-medium' : 'text-green-600 font-medium'}>
-                      {formData.endDate ? new Date(formData.endDate).toLocaleString() : 'Permanente'}
+                      {formData.endDate
+                        ? new Date(formData.endDate).toLocaleDateString(undefined, {
+                            year: 'numeric',
+                            month: '2-digit',
+                            day: '2-digit'
+                          })
+                        : 'Permanente'}
                     </span>
                   </div>
                   {formData.notes && (

@@ -48,7 +48,6 @@ export default function PlanDetailModal({ plan, onClose }: PlanDetailModalProps)
         onClick={onClose}
         aria-hidden="true"
       />
-
       {/* Modal avec coins arrondis */}
       <div
         className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]"

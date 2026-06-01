@@ -21,8 +21,14 @@ export default function RootLayout({
 }: {
   readonly children: React.ReactNode
 }) {
+  const isDev = process.env.NODE_ENV === 'development';
+
   return (
-    <html lang="en" className={cn("font-sans", inter.variable, playfair.variable)}>
+    <html
+      lang="en"
+      className={cn("font-sans", inter.variable, playfair.variable)}
+      suppressHydrationWarning={isDev}
+    >
       <body className="text-base">
         <QueryProvider>
           <ThemeProvider>

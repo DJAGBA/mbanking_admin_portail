@@ -5,7 +5,6 @@ import { UserData } from '@/src/types/user';
 import { Pagination } from '@/components/paginations';
 
 const USERS_PER_PAGE = 5;
-
 export function DeclareUrlUserWizard({ onSubmit, onCancel }: any) {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -15,6 +14,7 @@ export function DeclareUrlUserWizard({ onSubmit, onCancel }: any) {
   const [selectedUsers, setSelectedUsers] = useState<UserData[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [userPage, setUserPage] = useState(1);
+  const [usersPerPage, setUsersPerPage] = useState(USERS_PER_PAGE);
   const contentRef = useRef<HTMLDivElement>(null);
 
   const [formData, setFormData] = useState({
@@ -28,7 +28,8 @@ export function DeclareUrlUserWizard({ onSubmit, onCancel }: any) {
     const fetchUsers = async () => {
       try {
         const response = await getUsers(1, 100);
-        if (response?.data?.items) setUsers(response.data.items);
+        const items = response?.data?.items ?? [];
+        setUsers(items);
       } catch (err) {
         console.error('Erreur chargement utilisateurs:', err);
       } finally {
@@ -52,10 +53,10 @@ export function DeclareUrlUserWizard({ onSubmit, onCancel }: any) {
       u.email.toLowerCase().includes(searchTerm.toLowerCase())
     )), [users, searchTerm]);
 
-  const totalUserPages = Math.ceil(filteredUsers.length / USERS_PER_PAGE);
+  const totalUserPages = Math.ceil(filteredUsers.length / usersPerPage);
   const paginatedUsers = filteredUsers.slice(
-    (userPage - 1) * USERS_PER_PAGE,
-    userPage * USERS_PER_PAGE
+    (userPage - 1) * usersPerPage,
+    userPage * usersPerPage
   );
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -214,9 +215,15 @@ export function DeclareUrlUserWizard({ onSubmit, onCancel }: any) {
                     page={userPage}
                     totalPages={totalUserPages}
                     total={filteredUsers.length}
-                    limit={USERS_PER_PAGE}
-                    onPageChange={setUserPage}
-                    onLimitChange={() => {}}
+                    limit={usersPerPage}
+                    onPageChange={(newPage) => {
+                      const boundedPage = Math.min(Math.max(1, newPage), Math.max(1, totalUserPages));
+                      setUserPage(boundedPage);
+                    }}
+                    onLimitChange={(newLimit) => {
+                      setUsersPerPage(newLimit);
+                      setUserPage(1);
+                    }}
                   />
                 </>
               )}

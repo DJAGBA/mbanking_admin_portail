@@ -10,7 +10,6 @@ interface PaginationProps {
   readonly onPageChange: (page: number) => void;
   readonly onLimitChange: (limit: number) => void;
 }
-
 export function Pagination({
   page,
   totalPages,

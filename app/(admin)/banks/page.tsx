@@ -53,13 +53,13 @@ export default function BanksPage() {
 //   try {
 //     const response = await getBanks(page, limit);
 
-//     // ⚡ Cas API réelle
+//     //  Cas API réelle
 //     if (response?.data?.data?.items) {
 //       setBanks(response.data.data.items);
 //       setTotal(response.data.data.pagination?.total || 0);
 //       setTotalPages(response.data.data.pagination?.totalPages || 0);
 //     }
-//     // ⚡ Cas mock
+//     //  Cas mock
 //     else if (response?.data?.items) {
 //       setBanks(response.data.items);
 //       setTotal(response.data.pagination?.total || 0);

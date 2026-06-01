@@ -94,7 +94,10 @@ export const getUsers = async (
     throw new Error(errorMsg || 'Erreur lors de la récupération des utilisateurs');
   }
   
-  return response.data;
+  return {
+    status: response.data.status,
+    data: response.data.data,
+  };
 };
 
 // GET /users/:id - Details

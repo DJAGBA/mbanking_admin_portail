@@ -57,18 +57,13 @@ function MenuItemLink({
     </Link>
   );
 }
-
 // ========== COMPOSANT PRINCIPAL ==========
-
 export default function Sidebar() {
   const pathname = usePathname();
   const { isCollapsed, isHydrated } = useSidebar();
-
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(href + '/');
-
   const displayCollapsed = isHydrated ? isCollapsed : false;
-
   return (
     <aside
       className={`border-r flex flex-col h-screen fixed left-0 top-0 z-50 transition-all duration-300 ease-in-out bg-[#FAE251] border-[#E6D941] ${

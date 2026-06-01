@@ -27,7 +27,6 @@ api.interceptors.request.use((config) => {
   
   return config
 })
-
 // Handle errors
 api.interceptors.response.use(
   (response) => response,
@@ -50,7 +49,7 @@ api.interceptors.response.use(
         removeToken()
         redirectToLogin()
         return Promise.reject(new Error('Session expirée. Veuillez vous reconnecter.'))
-
+        
       case 4012:
         removeToken()
         redirectToLogin()
@@ -70,7 +69,13 @@ api.interceptors.response.use(
 
       default:
         if (!error.response) {
-          return Promise.reject(new Error('Erreur réseau. Vérifiez votre connexion.'))
+          // Log detailed info for debugging network issues (temporary)
+          // eslint-disable-next-line no-console
+          console.error('Network error: ', {
+            message: error.message,
+            request: error.request,
+          });
+          return Promise.reject(new Error(error.message || 'Erreur réseau. Vérifiez votre connexion.'))
         }
         return Promise.reject(new Error(description || message || 'Une erreur est survenue'))
     }
