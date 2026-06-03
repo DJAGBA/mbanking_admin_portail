@@ -9,6 +9,7 @@ interface RateLimitTableProps {
   readonly onDeactivate: (userId: string) => void;
   readonly onEdit?: (userId: string) => void;
   readonly onAssign?: (userId: string) => void;
+   readonly onDetail?: (userId: string) => void
 }
 interface ActionButtonProps {
   onClick: () => void;

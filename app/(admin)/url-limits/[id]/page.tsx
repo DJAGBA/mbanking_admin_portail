@@ -165,18 +165,19 @@ export default function UrlLimitDetailPage() {
       {showForm && (
       <AssignUrlUserStepper
   user={editingUser}
-  onSubmit={async (userId, data) => {
+  onSubmit={async (userId: string, data: UpdateUrlUserRequest | AssignUrlUserRequest) => {
     if (editingUser) {
       await handleUpdate(data as UpdateUrlUserRequest);
     } else {
       await handleAssign(userId, data as AssignUrlUserRequest);
     }
   }}
-          onCancel={() => {
-            setShowForm(false);
-            setEditingUser(null);
-          }}
-        />
+  onCancel={() => {
+    setShowForm(false);
+    setEditingUser(null);
+  }}
+/>
+
       )}
 
       <div className="space-y-6">

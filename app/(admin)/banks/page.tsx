@@ -30,22 +30,17 @@ export default function BanksPage() {
     onConfirm: () => void;
   } | null>(null);
 
-  // Récupération des banques avec gestion de structure flexible (Postman & API)
   const fetchBanks = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
       const response = await getBanks(page, limit);
-      
-      // Extraction intelligente du niveau de données (gère response.data ou response.data.data)
-      const apiResult = response?.data?.data 
-        ? response.data.data 
-        : (response?.data ? response.data : response);
+      const apiResult = response;
 
-      if (apiResult?.items) {
-        setBanks(apiResult.items);
-        setTotal(apiResult.pagination?.total || 0);
-        setTotalPages(apiResult.pagination?.totalPages || 0);
+      if (apiResult?.data?.items) {
+        setBanks(apiResult.data.items);
+        setTotal(apiResult.data.pagination?.total || 0);
+        setTotalPages(apiResult.data.pagination?.totalPages || 0);
       } else {
         setBanks([]);
         setTotal(0);

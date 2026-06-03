@@ -119,16 +119,16 @@ export default function RateLimitsPage() {
     if (rateLimits.length > 0) {
       return (
         <>
-          <RateLimitTable
-            rateLimits={rateLimits}
-            onAssign={(userId) => {
-              setSelectedUserId(userId);
-              setShowAssignForm(true);
-            }}
-            onEdit={handleEdit}
-            onDeactivate={handleDeactivate}
-            onDetail={(userId) => setDetailUserId(userId)}
-          />
+         <RateLimitTable
+  rateLimits={rateLimits}
+  onAssign={(userId) => {
+    setSelectedUserId(userId);
+    setShowAssignForm(true);
+  }}
+  onEdit={handleEdit}
+  onDeactivate={handleDeactivate}
+  onDetail={(userId) => { return setDetailUserId(userId); }}
+/>
           <div className="border-t border-gray-200">
             <Pagination
               page={page}

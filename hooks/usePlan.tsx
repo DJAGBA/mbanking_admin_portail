@@ -45,23 +45,23 @@ export function usePlans(): UsePlansReturn {
   });
 
   // Mutation helper
-  const withMutation = useCallback(
-    async <T>(fn: () => Promise<T>): Promise<T> => {
-      setIsMutating(true);
-      setError(null);
-      try {
-        return await fn();
-      } catch (err: unknown) {
-        const error = err as Error;
-        const message = error?.message || "Error during operation";
-        setError(message);
-        throw err;
-      } finally {
-        setIsMutating(false);
-      }
-    },
-    []
-  );
+ const withMutation = useCallback(
+  async <T,>(fn: () => Promise<T>): Promise<T> => {
+    setIsMutating(true);
+    setError(null);
+    try {
+      return await fn();
+    } catch (err: unknown) {
+      const error = err as Error;
+      const message = error?.message || "Error during operation";
+      setError(message);
+      throw err;
+    } finally {
+      setIsMutating(false);
+    }
+  },
+  []
+);
 
   // Fetch list
   const fetchPlans = useCallback(

@@ -10,47 +10,42 @@ interface UseUsersQueryOptions {
   search?: string;
   active?: boolean;
   enabled?: boolean;
-  useMockOnError?: boolean; // Contrôle explicite
+  useMockOnError?: boolean;
 }
 
 const MOCK_DATA: ListUsersResponse = {
-  data: [
-    {
-      id: '1',
-      username: 'john_doe',
-      name: 'John Doe',
-      email: 'john@example.com',
-      active: true,
-      createdAt: '2024-01-15T10:30:00.000Z',
-      updatedAt: '2024-06-20T14:00:00.000Z',
+  status: { code: 200, message: "Success" },
+  data: {
+    items: [
+      {
+        id: "1",
+        username: "john_doe",
+        name: "John Doe",
+        email: "john@example.com",
+        active: true,
+        createdAt: "2026-05-15T10:30:00.000Z",
+        updatedAt: "2026-06-03T14:00:00.000Z",
+      },
+      {
+        id: "2",
+        username: "jane_smith",
+        name: "Jane Smith",
+        email: "jane@example.com",
+        active: true,
+        createdAt: "2026-05-20T08:15:00.000Z",
+        updatedAt: "2026-06-02T09:30:00.000Z",
+      },
+    ],
+    pagination: {
+      page: 1,
+      limit: 20,
+      total: 2,
+      totalPages: 1,
+      hasNext: false,
+      hasPrev: false,
     },
-    {
-      id: '2',
-      username: 'jane_smith',
-      name: 'Jane Smith',
-      email: 'jane@example.com',
-      active: true,
-      createdAt: '2024-02-10T08:15:00.000Z',
-      updatedAt: '2024-06-18T09:30:00.000Z',
-    },
-    {
-      id: '3',
-      username: 'bob_johnson',
-      name: 'Bob Johnson',
-      email: 'bob@example.com',
-      active: false,
-      createdAt: '2024-03-05T16:45:00.000Z',
-      updatedAt: '2024-05-30T11:20:00.000Z',
-    },
-  ],
-  pagination: {
-    page: 1,
-    limit: 20,
-    total: 3,
-    totalPages: 1,
   },
 };
-
 
 export function useUsersQuery(options: UseUsersQueryOptions = {}) {
   const {
@@ -81,15 +76,22 @@ export function useUsersQuery(options: UseUsersQueryOptions = {}) {
       return getUsers(validatedPage, validatedLimit, search, active);
     },
     enabled,
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    gcTime: 1000 * 60 * 30, // 30 minutes
+    staleTime: 1000 * 60 * 5,
+    gcTime: 1000 * 60 * 30,
     retry: 1,
     refetchOnWindowFocus: false,
   });
 
   return {
-    users: query.data?.data ?? [],
-    pagination: query.data?.pagination ?? { page: 1, limit: 20, total: 0, totalPages: 0 },
+    users: query.data?.data?.items ?? [],
+    pagination: query.data?.data?.pagination ?? {
+      page: 1,
+      limit: 20,
+      total: 0,
+      totalPages: 0,
+      hasNext: false,
+      hasPrev: false,
+    },
     isLoading: query.isLoading,
     isFetching: query.isFetching,
     isError: query.isError,

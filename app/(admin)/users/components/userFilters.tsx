@@ -3,9 +3,12 @@
 import React from 'react';
 
 interface UserFiltersProps {
+  readonly search: string; 
   readonly active?: boolean;
+  readonly onSearchChange: (value: string) => void; 
   readonly onActiveChange: (active?: boolean) => void;
 }
+
 
 const FILTER_OPTIONS = [
   { 
