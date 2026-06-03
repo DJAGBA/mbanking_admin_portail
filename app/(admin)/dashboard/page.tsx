@@ -64,7 +64,6 @@ const topPlans = [
 
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    // Ajout de w-full et overflow-hidden pour empêcher les graphiques de casser la grille Tailwind
     <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm w-full overflow-hidden">
       <h2 className="text-lg font-bold text-gray-900 mb-6">{title}</h2>
       {children}
@@ -87,13 +86,7 @@ export default function DashboardPage() {
       MODULES.forEach((m, i) => {
         if (results[i].status === 'fulfilled') {
           const resValue = (results[i] as PromiseFulfilledResult<any>).value;
-          
-          // Extraction adaptative sécurisée (gère resValue.data.data ou resValue.data ou resValue directement)
-          const targetNode = resValue?.data?.data 
-            ? resValue.data.data 
-            : (resValue?.data ? resValue.data : resValue);
-            
-          newValues[m.key] = targetNode?.pagination?.total || 0;
+          newValues[m.key] = resValue?.data?.pagination?.total ?? 0;
         } else {
           newValues[m.key] = 0;
         }
@@ -113,7 +106,6 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Cartes stats */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         {MODULES.map(m => {
           const Icon = m.icon;
@@ -137,7 +129,6 @@ export default function DashboardPage() {
         })}
       </div>
 
-      {/* Activité - pleine largeur */}
       <SectionCard title="Activité de la plateforme">
         <div className="flex flex-wrap gap-2 mb-4">
           {(['day', 'week', 'month'] as const).map((p) => (
@@ -155,8 +146,6 @@ export default function DashboardPage() {
             </button>
           ))}
         </div>
-        
-        {/* Un conteneur avec une hauteur fixe pour stabiliser Recharts */}
         <div className="w-full h-[350px]">
           <ResponsiveContainer width="100%" height="100%" minWidth={100}>
             <AreaChart data={AREA_DATA[period]} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -181,7 +170,6 @@ export default function DashboardPage() {
         </div>
       </SectionCard>
 
-      {/* Ligne du bas : Versions + Top Plans + Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <SectionCard title="Versions API">
           <div className="w-full h-[200px]">
