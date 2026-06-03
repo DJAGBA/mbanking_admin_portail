@@ -3,15 +3,13 @@ import { getToken, removeToken, isTokenExpired } from './tokenUtils'
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
-  timeout: 5000,
+  timeout: 10000,
 })
-
 const redirectToLogin = () => {
   if (globalThis.window?.location.pathname !== '/login') {
     globalThis.window.location.href = '/login'
   }
 }
-
 // Add JWT token to requests
 api.interceptors.request.use((config) => {
   const token = getToken()
@@ -70,7 +68,6 @@ api.interceptors.response.use(
       default:
         if (!error.response) {
           // Log detailed info for debugging network issues (temporary)
-          // eslint-disable-next-line no-console
           console.error('Network error: ', {
             message: error.message,
             request: error.request,

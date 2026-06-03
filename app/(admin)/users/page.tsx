@@ -132,13 +132,14 @@ const handleActivate = async (id: string) => {
         onConfirm: async () => {
           try {
             const updatedUser = await activateUser(id);
-            setUsers((prev) =>
-              prev.map((u) => (u.id === updatedUser.id ? updatedUser : u))
-            );
+           if (!updatedUser) {
+               setUsers(prev => prev.map(u => u.id === id ? { ...u, active: false } : u));
+            } else {
+              await fetchUsers(); // recharge depuis l’API si pas de data
+            }
             setDialogOpen(false);
           } catch (err: unknown) {
-            const error = err as Error;
-            setError(error?.message || "Erreur lors de l'activation");
+            setError((err as Error).message || "Erreur lors de l'activation");
             setDialogOpen(false);
           }
         },
@@ -150,7 +151,8 @@ const handleActivate = async (id: string) => {
   });
   setDialogOpen(true);
 };
- const handleDeactivate = async (id: string) => {
+
+const handleDeactivate = async (id: string) => {
   setDialogConfig({
     title: "Désactiver l'utilisateur",
     message: "Êtes-vous sûr de désactiver cet utilisateur ?",
@@ -163,13 +165,14 @@ const handleActivate = async (id: string) => {
         onConfirm: async () => {
           try {
             const updatedUser = await deactivateUser(id);
-            setUsers((prev) =>
-              prev.map((u) => (u.id === updatedUser.id ? updatedUser : u))
-            );
+           if (!updatedUser) {
+               setUsers(prev => prev.map(u => u.id === id ? { ...u, active: false } : u));
+            } else {
+              await fetchUsers(); // recharge depuis l’API si pas de data
+            }
             setDialogOpen(false);
           } catch (err: unknown) {
-            const error = err as Error;
-            setError(error?.message || "Erreur lors de la désactivation");
+            setError((err as Error).message || "Erreur lors de la désactivation");
             setDialogOpen(false);
           }
         },
@@ -181,6 +184,7 @@ const handleActivate = async (id: string) => {
   });
   setDialogOpen(true);
 };
+
   const handleResetPassword = async (id: string) => {
     setDialogConfig({
       title: 'Réinitialiser le mot de passe',
@@ -399,7 +403,11 @@ const handleActivate = async (id: string) => {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-4 py-2.5 border border-blue-900 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:border-transparent transition-all bg-white"
+              className="w-full px-4 py-2.5 border border-blue-900 rounded-lg 
+           text-gray-900 placeholder-gray-400 
+           focus:outline-none focus:ring-2 focus:ring-blue-900 
+           focus:border-transparent transition-all bg-white"
+
             />
           </div>
           <div className="flex gap-3 shrink-0">

@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { getUsers } from '@/services/users.service';
 import { getPlans } from '@/services/plans.service';
 import { getRateLimits } from '@/services/rate-limits.service';
 import { getUrlLimits } from '@/services/url-limits.service';
 import { getBanks } from '@/services/bank.service';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,ResponsiveContainer, BarChart, Bar } from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import { Users, DollarSign, Zap, Link, Building2 } from 'lucide-react';
 
 const MODULES = [
@@ -17,6 +17,7 @@ const MODULES = [
   { key: 'urlLimits', label: 'URL Limits', icon: Link, color: 'text-[#88D8B0]', bg: 'bg-[#88D8B0]/20', href: '/url-limits', fetch: () => getUrlLimits(1, 1) },
   { key: 'banks', label: 'Banques', icon: Building2, color: 'text-[#4ECDC4]', bg: 'bg-[#4ECDC4]/10', href: '/banks', fetch: () => getBanks(1, 1) },
 ];
+
 const AREA_DATA = {
   day: [
     { name: 'Lun', utilisateurs: 18, plans: 8 },
@@ -32,7 +33,6 @@ const AREA_DATA = {
     { name: 'S2', utilisateurs: 70, plans: 140 },
     { name: 'S3', utilisateurs: 100, plans: 85 },
     { name: 'S4', utilisateurs: 100, plans: 105 },
-    { name: 'S5', utilisateurs: 80, plans: 120 },
   ],
   month: [
     { name: 'Jan', utilisateurs: 20, plans: 40 },
@@ -45,7 +45,7 @@ const AREA_DATA = {
     { name: 'Aout', utilisateurs: 80, plans: 50 },
     { name: 'Sep', utilisateurs: 95, plans: 65 },
     { name: 'Oct', utilisateurs: 120, plans: 80 },
-    { name: 'Nov', utilisateurs:90, plans: 150 },
+    { name: 'Nov', utilisateurs: 90, plans: 150 },
     { name: 'Dec', utilisateurs: 100, plans: 180 },
   ],
 };
@@ -53,18 +53,19 @@ const AREA_DATA = {
 const barData = [
   { name: 'v1', valeur: 123 },
   { name: 'v2', valeur: 53 },
-  { name: 'v3', valeur: 23 },
+  { name: 'v3', valeur: 150 },
 ];
 
 const topPlans = [
-  { name: 'Premium', value: 85 },
+  { name: 'Premium', value: 35 },
   { name: 'Standard', value: 60 },
-  { name: 'Free', value: 35 },
+  { name: 'Free', value: 85 },
 ];
 
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+    // Ajout de w-full et overflow-hidden pour empêcher les graphiques de casser la grille Tailwind
+    <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm w-full overflow-hidden">
       <h2 className="text-lg font-bold text-gray-900 mb-6">{title}</h2>
       {children}
     </div>
@@ -77,27 +78,41 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [period, setPeriod] = useState<'day' | 'week' | 'month'>('week');
 
-  useEffect(() => {
-    const fetchAll = async () => {
-      try {
-        const results = await Promise.allSettled(MODULES.map(m => m.fetch()));
-        const newValues: Record<string, number> = {};
-        MODULES.forEach((m, i) => {
-          newValues[m.key] = results[i].status === 'fulfilled'
-            ? (results[i] as PromiseFulfilledResult<any>).value?.data?.pagination?.total || 0
-            : 0;
-        });
-        setValues(newValues);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchAll();
+  const fetchAllStats = useCallback(async () => {
+    setLoading(true);
+    try {
+      const results = await Promise.allSettled(MODULES.map(m => m.fetch()));
+      const newValues: Record<string, number> = {};
+
+      MODULES.forEach((m, i) => {
+        if (results[i].status === 'fulfilled') {
+          const resValue = (results[i] as PromiseFulfilledResult<any>).value;
+          
+          // Extraction adaptative sécurisée (gère resValue.data.data ou resValue.data ou resValue directement)
+          const targetNode = resValue?.data?.data 
+            ? resValue.data.data 
+            : (resValue?.data ? resValue.data : resValue);
+            
+          newValues[m.key] = targetNode?.pagination?.total || 0;
+        } else {
+          newValues[m.key] = 0;
+        }
+      });
+
+      setValues(newValues);
+    } catch (error) {
+      console.error("Erreur lors du traitement des compteurs de statistiques", error);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchAllStats();
+  }, [fetchAllStats]);
 
   return (
     <div className="space-y-6">
-
       {/* Cartes stats */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         {MODULES.map(m => {
@@ -114,7 +129,7 @@ export default function DashboardPage() {
               {loading ? (
                 <div className="h-7 w-12 bg-gray-100 rounded animate-pulse mb-1" />
               ) : (
-                <p className="text-2xl font-bold text-gray-900">{values[m.key]}</p>
+                <p className="text-2xl font-bold text-gray-900">{values[m.key] ?? 0}</p>
               )}
               <p className="text-sm text-gray-500">{m.label}</p>
             </button>
@@ -125,75 +140,63 @@ export default function DashboardPage() {
       {/* Activité - pleine largeur */}
       <SectionCard title="Activité de la plateforme">
         <div className="flex flex-wrap gap-2 mb-4">
-          <button
-            type="button"
-            onClick={() => setPeriod('day')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-              period === 'day'
-                ? 'bg-[#A78BFA]/15 text-[#6D28D9] border-[#A78BFA]/30'
-                : 'bg-white text-gray-600 border-gray-200 hover:border-[#A78BFA]/30'
-            }`}
-          >
-            Jour
-          </button>
-          <button
-            type="button"
-            onClick={() => setPeriod('week')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-              period === 'week'
-                ? 'bg-[#A78BFA]/15 text-[#6D28D9] border-[#A78BFA]/30'
-                : 'bg-white text-gray-600 border-gray-200 hover:border-[#A78BFA]/30'
-            }`}
-          >
-            Semaine
-          </button>
-          <button
-            type="button"
-            onClick={() => setPeriod('month')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-              period === 'month'
-                ? 'bg-[#A78BFA]/15 text-[#6D28D9] border-[#A78BFA]/30'
-                : 'bg-white text-gray-600 border-gray-200 hover:border-[#A78BFA]/30'
-            }`}
-          >
-            Mois
-          </button>
+          {(['day', 'week', 'month'] as const).map((p) => (
+            <button
+              key={p}
+              type="button"
+              onClick={() => setPeriod(p)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                period === p
+                  ? 'bg-[#A78BFA]/15 text-[#6D28D9] border-[#A78BFA]/30'
+                  : 'bg-white text-gray-600 border-gray-200 hover:border-[#A78BFA]/30'
+              }`}
+            >
+              {p === 'day' ? 'Jour' : p === 'week' ? 'Semaine' : 'Mois'}
+            </button>
+          ))}
         </div>
-        <ResponsiveContainer width="100%" height={350}>
-          <AreaChart data={AREA_DATA[period]}>
-            <defs>
-              <linearGradient id="colorUsers" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#A78BFA" stopOpacity={0.25} />
-                <stop offset="95%" stopColor="#A78BFA" stopOpacity={0} />
-              </linearGradient>
-              <linearGradient id="colorPlans" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#A8E6CF" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="#A8E6CF" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-            <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
-            <YAxis tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e5e7eb', fontSize: '12px' }} />
-            <Area type="monotone" dataKey="utilisateurs" stroke="#A78BFA" strokeWidth={2} fill="url(#colorUsers)" name="Utilisateurs" />
-            <Area type="monotone" dataKey="plans" stroke="#A8E6CF" strokeWidth={2} fill="url(#colorPlans)" name="Plans" />
-          </AreaChart>
-        </ResponsiveContainer>
+        
+        {/* Un conteneur avec une hauteur fixe pour stabiliser Recharts */}
+        <div className="w-full h-[350px]">
+          <ResponsiveContainer width="100%" height="100%" minWidth={100}>
+            <AreaChart data={AREA_DATA[period]} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+              <defs>
+                <linearGradient id="colorUsers" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#A78BFA" stopOpacity={0.25} />
+                  <stop offset="95%" stopColor="#A78BFA" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="colorPlans" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#A8E6CF" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="#A8E6CF" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+              <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
+              <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e5e7eb', fontSize: '12px' }} />
+              <Area type="monotone" dataKey="utilisateurs" stroke="#A78BFA" strokeWidth={2} fill="url(#colorUsers)" name="Utilisateurs" />
+              <Area type="monotone" dataKey="plans" stroke="#A8E6CF" strokeWidth={2} fill="url(#colorPlans)" name="Plans" />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
       </SectionCard>
 
       {/* Ligne du bas : Versions + Top Plans + Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <SectionCard title="Versions API">
-          <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={barData} layout="vertical">
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
-              <XAxis type="number" tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
-              <YAxis dataKey="name" type="category" tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} width={40} />
-              <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e5e7eb', fontSize: '12px' }} />
-              <Bar dataKey="valeur" fill="#94A3B8" radius={[0, 6, 6, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          <div className="w-full h-[200px]">
+            <ResponsiveContainer width="100%" height="100%" minWidth={100}>
+              <BarChart data={barData} layout="vertical" margin={{ top: 0, right: 10, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
+                <XAxis type="number" tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
+                <YAxis dataKey="name" type="category" tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} width={40} />
+                <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e5e7eb', fontSize: '12px' }} />
+                <Bar dataKey="valeur" fill="#94A3B8" radius={[0, 6, 6, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </SectionCard>
+
         <SectionCard title="Top Plans">
           <div className="space-y-4">
             {topPlans.map(item => (
@@ -228,13 +231,8 @@ export default function DashboardPage() {
               );
             })}
           </div>
-           {/* Footer
-      <div className="px-6 py-4 border-t border-[#E6D941] text-xs text-gray-600 text-center">
-        {!displayCollapsed && '© Mbanking-admin 2026'}
-      </div> */}
         </SectionCard>
       </div>
     </div>
-    
   );
 }

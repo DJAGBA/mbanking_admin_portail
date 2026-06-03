@@ -9,6 +9,7 @@ import { Pagination } from '@/components/ui/pagination';
 import { ConfirmDialog } from '@/components/ui/confirmDialog';
 import { Plus, RotateCw, AlertCircle, X, Search } from 'lucide-react';
 import { toast } from 'sonner';
+
 export default function BanksPage() {
   const [banks, setBanks] = useState<Bank[]>([]);
   const [loading, setLoading] = useState(false);
@@ -21,58 +22,46 @@ export default function BanksPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingBank, setEditingBank] = useState<Bank | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogConfig, setDialogConfig] = useState<{ title: string; message: string; description?: string; isDangerous?: boolean; onConfirm: () => void; } | null>(null);
-  const fetchBank = useCallback(async () => {
+  const [dialogConfig, setDialogConfig] = useState<{
+    title: string;
+    message: string;
+    description?: string;
+    isDangerous?: boolean;
+    onConfirm: () => void;
+  } | null>(null);
+
+  // Récupération des banques avec gestion de structure flexible (Postman & API)
+  const fetchBanks = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
       const response = await getBanks(page, limit);
-      if (response?.data?.data?.items) {
-        setBanks(response.data.data.items);
-        setTotal(response.data.data.pagination?.total || 0);
-        setTotalPages(response.data.data.pagination?.totalPages || 0);
-      } else if (response?.data?.items) {
-        setBanks(response.data.items);
-        setTotal(response.data.pagination?.total || 0);
-        setTotalPages(response.data.pagination?.totalPages || 0);
+      
+      // Extraction intelligente du niveau de données (gère response.data ou response.data.data)
+      const apiResult = response?.data?.data 
+        ? response.data.data 
+        : (response?.data ? response.data : response);
+
+      if (apiResult?.items) {
+        setBanks(apiResult.items);
+        setTotal(apiResult.pagination?.total || 0);
+        setTotalPages(apiResult.pagination?.totalPages || 0);
+      } else {
+        setBanks([]);
+        setTotal(0);
+        setTotalPages(0);
       }
     } catch (err: unknown) {
       const error = err as Error;
-      setError(error?.message || 'Erreur lors du chargement');
+      setError(error?.message || 'Erreur lors du chargement des banques');
     } finally {
       setLoading(false);
     }
   }, [page, limit]);
 
   useEffect(() => {
-    fetchBank();
-  }, [fetchBank]);
-//   const fetchBanks = useCallback(async () => {
-//   setLoading(true);
-//   setError('');
-//   try {
-//     const response = await getBanks(page, limit);
-
-//     //  Cas API réelle
-//     if (response?.data?.data?.items) {
-//       setBanks(response.data.data.items);
-//       setTotal(response.data.data.pagination?.total || 0);
-//       setTotalPages(response.data.data.pagination?.totalPages || 0);
-//     }
-//     //  Cas mock
-//     else if (response?.data?.items) {
-//       setBanks(response.data.items);
-//       setTotal(response.data.pagination?.total || 0);
-//       setTotalPages(response.data.pagination?.totalPages || 0);
-//     }
-//   } catch (err: unknown) {
-//     const error = err as Error;
-//     setError(error?.message || 'Erreur lors du chargement');
-//   } finally {
-//     setLoading(false);
-//   }
-// }, [page, limit]);
-
+    fetchBanks();
+  }, [fetchBanks]);
 
   const handleCreate = async (data: CreateBankRequest) => {
     try {
@@ -82,7 +71,7 @@ export default function BanksPage() {
         setBanks(prev => [newBank, ...prev]);
         setTotal(prev => prev + 1);
       } else {
-        await fetchBank();
+        await fetchBanks();
       }
       toast.success('Banque créée avec succès !');
     } catch (err: unknown) {
@@ -102,7 +91,7 @@ export default function BanksPage() {
             b.id === editingBank.id ? { ...b, ...data } : b
           ));
         } else {
-          await fetchBank();
+          await fetchBanks();
         }
         toast.success('Banque modifiée avec succès !');
       }
@@ -125,7 +114,7 @@ export default function BanksPage() {
             setBanks(prev => prev.filter(b => String(b.id) !== id));
             setTotal(prev => prev - 1);
           } else {
-            await fetchBank();
+            await fetchBanks();
           }
           setDialogOpen(false);
           toast.success('Banque supprimée avec succès !');
@@ -193,8 +182,8 @@ export default function BanksPage() {
           <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-4">
             <Search className="w-5 h-5 text-gray-400" />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucun resultat</h3>
-          <p className="text-gray-500 mb-4">Aucune banque ne correspond a votre recherche.</p>
+          <h3 className="text-lg font-semibold text-gray-900 mb-2">Aucun résultat</h3>
+          <p className="text-gray-500 mb-4">Aucune banque ne correspond à votre recherche.</p>
           <button
             onClick={() => setSearchTerm('')}
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-gray-600 text-white font-medium rounded-lg hover:bg-gray-700 transition-colors"
@@ -219,7 +208,7 @@ export default function BanksPage() {
             setEditingBank(null);
             setShowForm(true);
           }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-900 text-white font-medium rounded-lg transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors"
         >
           <Plus className="w-4 h-4" />
           Créer une banque
@@ -262,7 +251,6 @@ export default function BanksPage() {
       )}
 
       <div className="space-y-6">
-
         <div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Banques partenaires</h1>
           <p className="text-gray-600">Gestion des banques et leurs services USSD</p>
@@ -292,7 +280,7 @@ export default function BanksPage() {
           </div>
           <div className="flex justify-end gap-3">
             <button
-              onClick={() => fetchBank()}
+              onClick={() => fetchBanks()}
               disabled={loading}
               className="inline-flex items-center gap-2 px-4 py-2.5 bg-gray-600 text-white font-medium rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
@@ -304,7 +292,7 @@ export default function BanksPage() {
                 setEditingBank(null);
                 setShowForm(true);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-900 text-white font-medium rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors"
             >
               <Plus className="w-4 h-4" />
               Créer une banque
@@ -315,7 +303,6 @@ export default function BanksPage() {
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
           {renderContent()}
         </div>
-
       </div>
     </>
   );

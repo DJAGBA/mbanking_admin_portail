@@ -24,6 +24,8 @@ export default function PlansPage() {
   const [editingPlan, setEditingPlan] = useState<Plan | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
+
+  // Récupération des plans depuis l'API
   const fetchPlans = useCallback(async (options?: { page?: number }) => {
     const nextPage = options?.page ?? page;
     setLoading(true);
@@ -45,62 +47,52 @@ export default function PlansPage() {
       setLoading(false);
     }
   }, [page, limit, active]);
+
   useEffect(() => {
     fetchPlans();
   }, [fetchPlans]);
 
- const handleCreate = async (data: CreatePlanRequest) => {
-  try {
-    const newPlan = await createPlan(data);
-    setShowForm(false);
-
-    if (process.env.NEXT_PUBLIC_USE_MOCK === 'true' && newPlan) {
-      setPlans(prev => [newPlan, ...prev]);
-      setTotal(prev => {
-        const nextTotal = prev + 1;
-        setTotalPages(Math.ceil(nextTotal / limit));
-        return nextTotal;
-      });
-    } else {
-      await fetchPlans({ page: 1 });
-    }
-    toast.success('Plan créé avec succès !');
-  } catch (err: unknown) {
-    const error = err as Error;
-    setError(error?.message || 'Erreur lors de la création');
-  }
-};
-
- const handleUpdate = async (data: UpdatePlanRequest) => {
-  try {
-    if (editingPlan) {
-      const updatedPlan = await updatePlan(String(editingPlan.id), data);
-      setEditingPlan(null);
+  // Création d'un plan (100% API)
+  const handleCreate = async (data: CreatePlanRequest) => {
+    try {
+      await createPlan(data);
       setShowForm(false);
-
-      if (process.env.NEXT_PUBLIC_USE_MOCK === 'true') {
-        setPlans(prev => prev.map(p =>
-          p.id === editingPlan.id
-            ? { ...p, ...updatedPlan, createdAt: updatedPlan.createdAt ?? p.createdAt }
-            : p
-        ));
-      } else {
-        await fetchPlans();
-      }
-      toast.success('Plan modifié avec succès !');
+      
+      // On force le rechargement de la première page depuis le vrai serveur
+      await fetchPlans({ page: 1 });
+      
+      toast.success('Plan créé avec succès !');
+    } catch (err: unknown) {
+      const error = err as Error;
+      setError(error?.message || 'Erreur lors de la création');
     }
-  } catch (err: unknown) {
-    const error = err as Error;
-    setError(error?.message || 'Erreur lors de la modification');
-  }
-};
+  };
+
+  // Modification d'un plan (100% API)
+  const handleUpdate = async (data: UpdatePlanRequest) => {
+    try {
+      if (editingPlan) {
+        await updatePlan(String(editingPlan.id), data);
+        setEditingPlan(null);
+        setShowForm(false);
+
+        // On rafraîchit la liste actuelle depuis le vrai serveur
+        await fetchPlans();
+        
+        toast.success('Plan modifié avec succès !');
+      }
+    } catch (err: unknown) {
+      const error = err as Error;
+      setError(error?.message || 'Erreur lors de la modification');
+    }
+  };
 
   // ========== RENDER CONTENT ==========
   function renderContent() {
     if (loading) {
       return (
         <div className="py-20 flex flex-col items-center justify-center">
-          <div className="w-10 h-10 rounded-full border-4 border-gray-200 bg-blue-900 animate-spin mb-4" />
+          <div className="w-10 h-10 rounded-full border-4 border-gray-200 border-t-blue-900 animate-spin mb-4" />
           <p className="text-gray-600 font-medium">Chargement...</p>
         </div>
       );
@@ -148,7 +140,7 @@ export default function PlansPage() {
             setEditingPlan(null);
             setShowForm(true);
           }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-900 text-white font-medium rounded-lg transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors"
         >
           <Plus className="w-4 h-4" />
           Créer un plan
@@ -186,6 +178,7 @@ export default function PlansPage() {
           }}
         />
       )}
+
       {/* PAGE HEADER */}
       <div>
         <h1 className="text-3xl font-bold text-gray-900 mb-2">Plans tarifaires</h1>
@@ -232,7 +225,7 @@ export default function PlansPage() {
               setEditingPlan(null);
               setShowForm(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-900 text-white font-medium rounded-lg transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors"
           >
             <Plus className="w-4 h-4" />
             Créer un plan
