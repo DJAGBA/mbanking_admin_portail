@@ -2,7 +2,7 @@ export interface LoginRequest {
   username: string;
   password: string;
 }
-
+// LoginResponse
 export interface LoginResponse {
   status: {
     code: number;

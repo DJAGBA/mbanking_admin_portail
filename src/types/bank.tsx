@@ -1,3 +1,4 @@
+//the types for the bank module, which includes the BankService type for individual services offered by a bank, the Bank type for the overall bank information and configuration, and the request and response types for creating, updating and listing banks and their services
 export type BankService = {
   id: number
   label: string
@@ -11,7 +12,7 @@ export type BankService = {
   parentLabel?: string
   bankAlias?: string
 }
-
+// the Bank type for the overall bank information and configuration, including details about the bank, its API endpoints, limits and services offered
 export type Bank = {
   id: number
   bankName: string
@@ -43,7 +44,7 @@ export type Bank = {
   createdAt?: string
   updatedAt?: string
 }
-
+// the request type for creating a bank, which includes all the necessary information and configuration for the bank, as well as an optional array of services to be created along with the bank
 export type CreateBankRequest = {
   bankName: string
   bankAlias: string

@@ -10,7 +10,7 @@ export type Plan = {
   createdAt?: string
   updatedAt?: string
 }
-
+// Type definitions for the Plan entity, including the main Plan type with all its properties, as well as types for creating and updating a plan, and the response types for listing and getting a plan, which include status information and pagination details for the list response
 export type PaginatedPlans = {
   items: Plan[]
   pagination: {
