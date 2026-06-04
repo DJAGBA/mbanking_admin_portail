@@ -8,6 +8,7 @@ type PlanFormProps = Readonly<{
   onSubmit: (data: CreatePlanRequest | UpdatePlanRequest) => Promise<void>;
   onCancel: () => void;
 }>;
+// Modal form component for creating/editing a plan
 export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -19,10 +20,12 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
     pointsPerDay: plan?.pointsPerDay || '',
     description: plan?.description || '',
   });
+  // Handle input changes for all form fields
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
+  // Handle form submission for both create and update
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);

@@ -3,7 +3,7 @@
 import Sidebar from '@/components/ui/sidebar';
 import Navbar from '@/components/ui/navbar';
 import { SidebarProvider, useSidebar } from '@/lib/sidebar-context';
-
+// Internal component to manage the layout and state of the dashboard, including the sidebar collapse/expand functionality and rendering the navbar and main content area
 function DashboardContent({
   children,
 }: Readonly<{
@@ -25,7 +25,7 @@ function DashboardContent({
     </div>
   );
 }
-
+// The main layout component for the admin dashboard, which wraps the content with a sidebar and navbar, and manages the state for the sidebar collapse/expand functionality using a context provider
 export default function DashboardLayout({
   children,
 }: Readonly<{

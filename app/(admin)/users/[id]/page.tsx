@@ -7,12 +7,10 @@ import { UserData, UpdateUserRequest } from '@/src/types/user';
 import { ArrowLeft, AlertCircle, X } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/confirmDialog';
 import { toast } from 'sonner'
-
 export default function UserDetailPage() {
   const params = useParams();
   const router = useRouter();
   const userId = params.id as string;
-
   const [user, setUser] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -26,7 +24,6 @@ export default function UserDetailPage() {
     isDangerous?: boolean;
     onConfirm: () => void;
   } | null>(null);
-
   useEffect(() => {
     const fetchUser = async () => {
       try {
@@ -51,15 +48,14 @@ export default function UserDetailPage() {
         setLoading(false);
       }
     };
-
     if (userId) fetchUser();
   }, [userId]);
-
+// Handle input changes for the edit form
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
-
+// Save changes made in the edit form
   const handleSave = async () => {
     try {
       setError('');
@@ -83,7 +79,7 @@ export default function UserDetailPage() {
       setError(error?.message || 'Erreur lors de la mise à jour');
     }
   };
-
+// Handlers for activate, deactivate, reset password, revoke tokens, and delete actions with confirmation dialogs
   const handleActivate = async () => {
     setDialogConfig({
       title: 'Activer l\'utilisateur',
@@ -103,7 +99,7 @@ export default function UserDetailPage() {
     });
     setDialogOpen(true);
   };
-
+// Similar structure for deactivation, reset password, revoke tokens, and delete with appropriate messages and error handling
   const handleDeactivate = async () => {
     setDialogConfig({
       title: 'Désactiver l\'utilisateur',
@@ -125,7 +121,7 @@ export default function UserDetailPage() {
     });
     setDialogOpen(true);
   };
-
+// Handler for resetting password with confirmation dialog
   const handleResetPassword = async () => {
     setDialogConfig({
       title: 'Réinitialiser le mot de passe',
@@ -146,7 +142,7 @@ export default function UserDetailPage() {
     });
     setDialogOpen(true);
   };
-
+// Handler for revoking tokens with confirmation dialog
   const handleRevokeTokens = async () => {
     setDialogConfig({
       title: 'Révoquer les tokens',
@@ -168,7 +164,7 @@ export default function UserDetailPage() {
     });
     setDialogOpen(true);
   };
-
+// Handler for deleting user with confirmation dialog
   const handleDelete = async () => {
     setDialogConfig({
       title: 'Supprimer l\'utilisateur',

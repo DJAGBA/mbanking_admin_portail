@@ -7,6 +7,7 @@ type RateLimitFiltersProps = {
   onPlanNameChange: (value: string | undefined) => void;
   onActiveChange: (value: boolean | undefined) => void;
 };
+// Component for filtering rate limits by plan name and status (active/inactive/all)
 export function RateLimitFilters({
   planName,
   active,
@@ -32,7 +33,6 @@ export function RateLimitFilters({
           className="px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white w-40"
         />
       </div>
-
       {/* FILTRE PAR STATUT */}
       <div className="flex items-center gap-3">
         <span className="text-sm font-medium text-gray-500">Statut</span>

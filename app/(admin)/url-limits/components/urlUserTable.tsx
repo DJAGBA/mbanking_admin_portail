@@ -8,7 +8,7 @@ type UrlUserTableProps = {
   onEdit: (user: UrlLimitUser) => void
   onDelete: (userId: string) => void
 }
-
+// Component to display a table of users assigned to a URL limit, with their quotas and actions to edit or delete the assignment
 export function UrlUserTable({ users, onEdit, onDelete }: UrlUserTableProps) {
   if (users.length === 0) {
     return (
@@ -17,7 +17,6 @@ export function UrlUserTable({ users, onEdit, onDelete }: UrlUserTableProps) {
       </div>
     );
   }
-
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-base text-left bg-white">

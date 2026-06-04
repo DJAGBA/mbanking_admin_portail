@@ -4,12 +4,10 @@ import React, { useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { UserData } from '@/src/types/user';
 import { X } from 'lucide-react';
-
 interface UserDetailModalProps {
   user: UserData;
   onClose: () => void;
 }
-
 // Small internal component to avoid repeating styles
 const InfoRow = ({ label, value, isLast = false, isStatus = false }: { 
   label: string; 
@@ -22,7 +20,6 @@ const InfoRow = ({ label, value, isLast = false, isStatus = false }: {
     <span className={`text-gray-900 ${isStatus ? '' : 'font-semibold'}`}>{value || '—'}</span>
   </div>
 );
-
 export default function UserDetailModal({ user, onClose }: UserDetailModalProps) {
   // Handle Escape key
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
@@ -33,16 +30,13 @@ export default function UserDetailModal({ user, onClose }: UserDetailModalProps)
     document.addEventListener('keydown', handleKeyDown);
     // Prevent body scroll while the modal is open
     document.body.style.overflow = 'hidden';
-    
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = 'unset';
     };
   }, [handleKeyDown]);
-
   // SSR safety: ensure document exists
   if (typeof document === 'undefined') return null;
-
   return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
@@ -55,7 +49,6 @@ export default function UserDetailModal({ user, onClose }: UserDetailModalProps)
         onClick={onClose} 
         aria-hidden="true"
       />
-
       {/* MODAL */}
       <div
         className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]"
@@ -78,7 +71,6 @@ export default function UserDetailModal({ user, onClose }: UserDetailModalProps)
           <InfoRow label="Nom d'utilisateur" value={user.username} />
           <InfoRow label="Email" value={user.email} />
           <InfoRow label="Nom complet" value={user.name} />
-          
           <InfoRow 
             label="Statut" 
             isStatus
@@ -90,7 +82,6 @@ export default function UserDetailModal({ user, onClose }: UserDetailModalProps)
               </span>
             } 
           />
-
           <InfoRow label="Version" value={user.version} />
           <InfoRow label="Opération" value={user.operation} />
           
@@ -100,13 +91,11 @@ export default function UserDetailModal({ user, onClose }: UserDetailModalProps)
               {user.callbackUrl || '—'}
             </span>
           </div>
-
           <InfoRow label="Compte Momo Corporate" value={user.corporateMomoAccount} />
           <InfoRow label="Code Momo Corporate" value={user.corporateMomoCode} />
           <InfoRow label="Momo Alias" value={user.momoAlias} />
           <InfoRow label="Momo Code" value={user.momoCode} isLast />
         </div>
-
         {/* FIXED FOOTER */}
         <div className="p-6 border-t bg-gray-50 flex justify-end">
           <button

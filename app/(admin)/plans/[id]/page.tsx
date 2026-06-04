@@ -36,6 +36,8 @@ export default function PlanDetailPage() {
     };
     if (planId) fetchPlan();
   }, [planId]);
+
+  // Handle input changes for the edit form
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData((prev: UpdatePlanRequest) => ({
@@ -45,6 +47,7 @@ export default function PlanDetailPage() {
         : value
     }));
   };
+  // Save changes made in the edit form
   const handleSave = async () => {
     try {
       setError('');

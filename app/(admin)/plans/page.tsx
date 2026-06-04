@@ -10,7 +10,6 @@ import PlanDetailModal from './components/planDetailModal';
 import { Pagination } from '@/components/ui/pagination';
 import { Plus, RotateCw, AlertCircle, X } from 'lucide-react';
 import { toast } from 'sonner';
-
 export default function PlansPage() {
   const [plans, setPlans] = useState<Plan[]>([]);
   const [loading, setLoading] = useState(true);
@@ -24,8 +23,7 @@ export default function PlansPage() {
   const [editingPlan, setEditingPlan] = useState<Plan | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
-
-  // Récupération des plans depuis l'API
+  // Retrieving plans from the API
   const fetchPlans = useCallback(async (options?: { page?: number }) => {
     const nextPage = options?.page ?? page;
     setLoading(true);
@@ -52,15 +50,13 @@ export default function PlansPage() {
     fetchPlans();
   }, [fetchPlans]);
 
-  // Création d'un plan (100% API)
+  // Creating a plan (100% API)
   const handleCreate = async (data: CreatePlanRequest) => {
     try {
       await createPlan(data);
       setShowForm(false);
-      
-      // On force le rechargement de la première page depuis le vrai serveur
+      // reloading first page from real server
       await fetchPlans({ page: 1 });
-      
       toast.success('Plan créé avec succès !');
     } catch (err: unknown) {
       const error = err as Error;
@@ -68,17 +64,15 @@ export default function PlansPage() {
     }
   };
 
-  // Modification d'un plan (100% API)
+  // Updating a plan (100% API)
   const handleUpdate = async (data: UpdatePlanRequest) => {
     try {
       if (editingPlan) {
         await updatePlan(String(editingPlan.id), data);
         setEditingPlan(null);
         setShowForm(false);
-
-        // On rafraîchit la liste actuelle depuis le vrai serveur
+        // We refresh the current list from the real server
         await fetchPlans();
-        
         toast.success('Plan modifié avec succès !');
       }
     } catch (err: unknown) {
@@ -86,7 +80,6 @@ export default function PlansPage() {
       setError(error?.message || 'Erreur lors de la modification');
     }
   };
-
   // ========== RENDER CONTENT ==========
   function renderContent() {
     if (loading) {
@@ -125,7 +118,6 @@ export default function PlansPage() {
         </>
       );
     }
-
     return (
       <div className="py-20 flex flex-col items-center justify-center">
         <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mb-6">
@@ -148,7 +140,6 @@ export default function PlansPage() {
       </div>
     );
   }
-
   // ========== RETURN ==========
   return (
     <div className="space-y-6">
@@ -237,7 +228,6 @@ export default function PlansPage() {
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
         {renderContent()}
       </div>
-
     </div>
   );
 }

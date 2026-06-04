@@ -3,13 +3,12 @@
 import { useState } from 'react';
 import { Bank, CreateBankRequest, UpdateBankRequest } from '@/src/types/bank';
 import { X } from 'lucide-react';
-
 type BankFormProps = {
   bank?: Bank | null;
   onSubmit: (data: CreateBankRequest | UpdateBankRequest) => Promise<void>;
   onCancel: () => void;
 };
-
+// Component for the form to create or edit a partner bank, with fields for bank details and service URLs, including validation and error handling
 export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -41,6 +40,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
     otpValidity: bank?.otpValidity?.toString() || '',
   });
 
+  // Catalog of available services to select when creating a new bank, with mapping to form fields for code, option digit, position, and menu level
   const serviceCatalog = [
     { key: 'bank-to-wallet', label: 'Bank to Wallet' },
     { key: 'wallet-to-bank', label: 'Wallet To Bank' },
@@ -58,7 +58,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
     menuLevelId: string;
     selected: boolean;
   };
-
+// State to manage the list of services in the form, initialized based on the existing bank's services if editing, or from the catalog if creating a new bank
   const [services, setServices] = useState<ServiceFormRow[]>(() =>
     serviceCatalog.map(service => {
       const existing = bank?.services?.find(s => s.label === service.label);
@@ -86,6 +86,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
     service.key === key ? { ...service, [field]: value } : service
     ));
   };
+  // Handler for form submission to create or update a bank, with validation of required fields and transformation of form data into the API request format, including error handling and loading state management
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -139,7 +140,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
       setLoading(false);
     }
   };
-
+// Catalog of placeholder URLs for the service endpoints, used to guide the user when filling out the form for creating or editing a bank
   const urlPlaceholders: Record<string, string> = {
     bankTokenUrl: 'https://connector.example.tg/api/mbanking/auth',
     bankAccountLinkRequestUrl: 'https://connector.example.tg/api/subscription/account-link-request',
@@ -184,7 +185,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
             </div>
           )}
           <form onSubmit={handleSubmit} autoComplete="off" className="space-y-6">
-          {/* INFOS PRINCIPALES */}
+          {/* MAIN INFORMATION */}
           <div>
             <h3 className="text-sm font-bold text-gray-500 uppercase tracking-widest mb-4">Informations principales</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -387,7 +388,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
             </div>
           </div>
 
-          {/* SERVICES — seulement a la creation */}
+          {/* SERVICES — only at creation*/}
           {!bank && (
             <div>
               <div className="flex items-center justify-between mb-4">
@@ -405,7 +406,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                       />
                       {service.label}
                     </label>
-
+                    
                     <div className="mt-4 space-y-3">
                       <div>
                         <label className="block text-xs font-semibold text-red-600 mb-1">

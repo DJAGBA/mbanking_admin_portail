@@ -5,7 +5,6 @@ import { getUrlLimits,createUrlLimit,deleteUrlLimit,assignUrlLimitUser,updateUrl
 import { UrlLimit, CreateUrlRequest } from '@/src/types/url-limit';
 import { UrlTable } from './components/urlTable';
 import { AssignUrlUserStepper } from './components/urlUserForm';
-// import { UrlForm } from './components/urlForm';
 import { DeclareUrlUserWizard } from './components/declareurluser';
 import { Pagination } from '@/components/ui/pagination';
 import { ConfirmDialog } from '@/components/ui/confirmDialog';
@@ -78,6 +77,7 @@ const handleSubmitAssignUser = async (userId: string, data: any) => {
   useEffect(() => {
     fetchUrls();
   }, [fetchUrls]);
+  // Handler to open the delete confirmation dialog for a URL limit
   const handleCreate = async (data: CreateUrlRequest) => {
     try {
       const newUrl = await createUrlLimit(data);
@@ -94,6 +94,7 @@ const handleSubmitAssignUser = async (userId: string, data: any) => {
       setError(error?.message || 'Erreur lors de la création');
     }
   };
+  // Handler to open the delete confirmation dialog for a URL limit
   const handleDelete = (id: string) => {
     setDialogConfig({
       title: "Supprimer l'URL",

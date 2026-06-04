@@ -12,7 +12,7 @@ import { ConfirmDialog } from '@/components/ui/confirmDialog';
 import { RotateCw, AlertCircle, X } from 'lucide-react';
 import { toast } from 'sonner';
 import RateLimitDetailModal from './components/rateLimitDetailModal';
-
+// Main page component for managing rate limits, including listing, filtering, assigning plans, editing custom limits, and viewing details
 export default function RateLimitsPage() {
   const [rateLimits, setRateLimits] = useState<RateLimit[]>([]);
   const [loading, setLoading] = useState(true);
@@ -52,7 +52,7 @@ export default function RateLimitsPage() {
   useEffect(() => {
     fetchRateLimits();
   }, [fetchRateLimits]);
-
+// Handle the assignment of a plan to one or multiple users with API call and error handling
   const handleAssign = async (userIds: string[], data: AssignPlanRequest) => {
     try {
       setLoading(true);
@@ -70,7 +70,7 @@ export default function RateLimitsPage() {
       setLoading(false);
     }
   };
-
+// Handle the deactivation of a user's plan with confirmation dialogs and API call
   const handleDeactivate = (userId: string) => {
   setDialogConfig({
     title: 'Désactiver le plan',
@@ -99,6 +99,7 @@ export default function RateLimitsPage() {
   });
   setDialogOpen(true);
 };
+// Props for the CustomLimitsForm component, which includes the current rate limit details and handlers for submission and cancellation
   const handleEdit = (userId: string) => {
     const rateLimit = rateLimits.find(r => String(r.userId) === userId);
     if (rateLimit) {

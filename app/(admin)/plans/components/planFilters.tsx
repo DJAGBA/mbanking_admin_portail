@@ -1,9 +1,9 @@
 'use client';
-
 type PlanFiltersProps = {
   active: boolean | undefined
   onActiveChange: (value: boolean | undefined) => void
 }
+// Component for filtering plans by status (active/inactive/all)
 export function PlanFilters({ active, onActiveChange }: PlanFiltersProps) {
   return (
     <div className="flex items-center gap-3">

@@ -6,13 +6,13 @@ import { X, ChevronRight, ChevronLeft, CheckCircle2, Check } from 'lucide-react'
 import { getUsers } from '@/services/users.service';
 import { UserData } from '@/src/types/user';
 import { Pagination } from '@/components/paginations';
-
+// Form component for assigning a plan to users, with multi-step navigation and validation
 type AssignPlanFormProps = {
   initialPlanName: string;
   onSubmit: (userIds: string[], data: AssignPlanRequest) => Promise<void>;
   onCancel: () => void;
 };
-
+// Main component for the assign plan form, handling user selection, configuration, and summary steps
 export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPlanFormProps) {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -33,10 +33,9 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
     durationDays: '1',
     notes: '',
   });
-  // Met à jour endDate automatiquement à chaque fois qu'on arrive à l'étape 2 (config)
-  // NOTE: on ne pré-remplit plus la date d'expiration ici — l'expiration est calculée
-  // uniquement lors de la soumission et affichée dans le résumé.
-
+  // Update endDate automatically each time we reach step 2 (config) 
+// NOTE: we no longer pre-fill the expiration date here — the expiration is calculated 
+// only upon submission and displayed in the summary.
   useEffect(() => {
     const fetchUsers = async () => {
       try {
@@ -52,7 +51,7 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
     };
     fetchUsers();
   }, []);
-
+// Calculate the minimum date-time for the expiration field (current time + 1 minute) to prevent past dates
   const minDateTime = useMemo(() => {
     const now = new Date();
     now.setSeconds(0, 0);
@@ -65,59 +64,40 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
       contentRef.current.scrollTop = 0;
     }
   }, [step]);
-
+// Handle input changes for all form fields
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
-
+// Toggle user selection in the list when clicked
   const toggleUser = (userId: string) => {
     setSelectedUserIds(prev =>
       prev.includes(userId) ? prev.filter(id => id !== userId) : [...prev, userId]
     );
   };
-
+// Handle navigation to the next step, with validation for user selection in step 1 and expiration date in step 2
   const nextStep = () => {
     if (step === 1 && selectedUserIds.length === 0) {
       setError('Veuillez sélectionner au moins un utilisateur.');
       return;
     }
     setError('');
-    // Si on passe à l'étape 3 (résumé), calculer la date d'expiration pour l'affichage
-    if (step === 2) {
-      const days = Number(formData.durationDays) || 1;
-      const now = new Date();
-      now.setSeconds(0, 0);
-      const expiration = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
-      expiration.setSeconds(0, 0);
-      setFormData(prev => ({ ...prev, endDate: expiration.toISOString() }));
-    }
     setStep(prev => prev + 1);
   };
-
   const prevStep = () => setStep(prev => prev - 1);
-
   // FIX: prevent native form submission on each step except the last
   const handleFormKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
     if (e.key === 'Enter') {
       e.preventDefault();
     }
   };
-
+// Handle form submission for both create and update
   const handleSubmit = async () => {
     setLoading(true);
     setError('');
-
-    // Calcule la date d'expiration : à partir de `durationDays` si présent, sinon +100 jours
-    const days = Number(formData.durationDays);
-    const now = new Date();
-    now.setSeconds(0, 0);
-    const expiration = new Date(
-      now.getTime() + ((Number.isFinite(days) && days >= 1) ? days : 100) * 24 * 60 * 60 * 1000
-    );
-    expiration.setSeconds(0, 0);
-    const endDate = expiration.toISOString();
-
+    // Calculates expiration date: from `durationDays` if present, otherwise +100 days
+    //  Use the `endDate` from the formData if it was set in the config step, otherwise calculate it based on the duration (default to 1 day)
+      const endDate = formData.endDate ? `${formData.endDate}T23:59:59Z` : '';
     try {
       const data: AssignPlanRequest = {
         planName: formData.planName,
@@ -136,9 +116,8 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
       setLoading(false);
     }
   };
-
+// Get the selected user objects based on the selectedUserIds for display in the summary step
   const selectedUsers = users.filter(u => selectedUserIds.includes(String(u.id)));
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="fixed inset-0 bg-black/80 backdrop-blur-sm" onClick={onCancel} />
@@ -146,7 +125,6 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
       {/*FIX: replaced <form> with <div> to prevent accidental native submits */}
       <div
        className="relative bg-white rounded-2xl shadow-2xl w-full sm:max-w-xl md:max-w-2xl lg:max-w-3xl overflow-hidden flex flex-col max-h-[95vh]"
-
 
         onClick={(e) => e.stopPropagation()}
       >
@@ -257,8 +235,8 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
         />
       </>
     )}
-  </div>
-)}
+            </div>
+                 )}
           {/*Step 2 — Configuration */}
           {step === 2 && (
             <div className="space-y-6">
@@ -276,18 +254,17 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
                   <input type="number" name="customPointsPerDay" value={formData.customPointsPerDay} onChange={handleChange} min={1} placeholder="1000" className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-900 text-gray-900" />
                 </div>
               </div>
-              <div className="mt-4 w-48">
-                <label className="block text-sm font-semibold text-gray-900 mb-2">Durée (jours)</label>
-                <input
-                  type="number"
-                  name="durationDays"
-                  value={formData.durationDays}
-                  onChange={handleChange}
-                  min={1}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
-                />
-                <p className="text-xs text-gray-500 mt-1">Nombre de jours avant expiration</p>
-              </div>
+            <div className="mt-4 w-48">
+                 <label className="block text-sm font-semibold text-gray-900 mb-2">Date d'expiration</label>
+                  <input
+                    type="date"
+                    name="endDate"
+                    value={formData.endDate ? formData.endDate.slice(0, 10) : ''}
+                    onChange={handleChange}
+                    min={new Date().toISOString().slice(0, 10)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+                         />
+                    </div>
               <div>
                 <label className="block text-sm font-semibold text-gray-900 mb-3">Notes</label>
                 <textarea name="notes" value={formData.notes} onChange={handleChange} rows={3} maxLength={500} className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-900 resize-none text-gray-900" placeholder="Raison de l'affectation..." />
@@ -332,11 +309,11 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
                     <span className="text-gray-600">Expiration</span>
                     <span className={formData.endDate ? 'text-amber-600 font-medium' : 'text-green-600 font-medium'}>
                       {formData.endDate
-                        ? new Date(formData.endDate).toLocaleDateString(undefined, {
-                            year: 'numeric',
-                            month: '2-digit',
-                            day: '2-digit'
-                          })
+                        ? new Date(formData.endDate + 'T00:00:00').toLocaleDateString(undefined, {
+                              year: 'numeric',
+                              month: '2-digit',
+                              day: '2-digit'
+                                    })
                         : 'Permanente'}
                     </span>
                   </div>

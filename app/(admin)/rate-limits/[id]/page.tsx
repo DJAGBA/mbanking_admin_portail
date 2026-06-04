@@ -7,12 +7,11 @@ import { RateLimit, RateLimitHistory } from '@/src/types/rate-limit';
 import { HistoryTable } from '../components/historyTable';
 import { Pagination } from '@/components/ui/pagination';
 import { ArrowLeft } from 'lucide-react';
-
+// Page component to display details of a user's rate limit and its history
 export default function RateLimitDetailPage() {
   const params = useParams();
   const router = useRouter();
   const userId = params.id as string;
-
   const [rateLimit, setRateLimit] = useState<RateLimit | null>(null);
   const [history, setHistory] = useState<RateLimitHistory[]>([]);
   const [loading, setLoading] = useState(true);
@@ -23,7 +22,6 @@ export default function RateLimitDetailPage() {
   const [historyLimit, setHistoryLimit] = useState(5);
   const [historyTotal, setHistoryTotal] = useState(0);
   const [historyTotalPages, setHistoryTotalPages] = useState(0);
-
   const fetchRateLimit = useCallback(async () => {
     try {
       setLoading(true);
@@ -35,7 +33,6 @@ export default function RateLimitDetailPage() {
       setLoading(false);
     }
   }, [userId]);
-
   const fetchHistory = useCallback(async (action?: string, page = historyPage, limit = historyLimit) => {
     try {
       setHistoryLoading(true);
@@ -56,7 +53,7 @@ export default function RateLimitDetailPage() {
       fetchHistory(historyAction, historyPage, historyLimit);
     }
   }, [userId, fetchRateLimit, fetchHistory, historyAction, historyPage, historyLimit]);
-
+// Handle filter changes for the history (e.g., created, updated, expired, cancelled)
   const handleFilterChange = (action: string) => {
     const value = action === 'tous' ? undefined : action;
     setHistoryAction(value);
@@ -85,7 +82,6 @@ export default function RateLimitDetailPage() {
       </div>
     );
   }
-
   return (
     <div className="space-y-6">
       <div>
@@ -102,11 +98,9 @@ export default function RateLimitDetailPage() {
           </span>
         </div>
       </div>
-
       {error && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-800">{error}</div>
       )}
-
       <div className="bg-white border border-gray-200 rounded-lg p-6">
         <h2 className="text-lg font-bold text-gray-900 mb-6">Plan actif</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
@@ -122,7 +116,6 @@ export default function RateLimitDetailPage() {
             </p>
           </div>
         </div>
-
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="bg-gray-50 rounded-lg p-4 text-center">
             <p className="text-xs text-gray-500 mb-1">Quota / minute</p>
@@ -138,7 +131,6 @@ export default function RateLimitDetailPage() {
           </div>
         </div>
       </div>
-
       <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
         <div className="p-6 border-b border-gray-200">
           <div className="flex items-center justify-between">

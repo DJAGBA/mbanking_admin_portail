@@ -3,17 +3,20 @@
 import React from 'react';
 import { Plan } from '@/src/types/plan';
 import { Eye, Pencil } from 'lucide-react';
+// Props for the PlanTable component, including the list of plans and action handlers
 interface PlanTableProps {
   readonly plans: readonly Plan[];
   readonly onEdit: (plan: Plan) => void;
   readonly onDetail?: (plan: Plan) => void;
 }
+// Props for the status badge, indicating if a plan is active or not
 interface ActionButtonProps {
   onClick: () => void;
   icon: React.ElementType;
   label: string;
   variant?: 'blue' | 'green';
 }
+// Component to display the status of a plan (active/inactive) with a badge
 const StatusBadge = ({ active }: { active: boolean }) => (
   <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold ${
     active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
@@ -22,6 +25,7 @@ const StatusBadge = ({ active }: { active: boolean }) => (
     {active ? 'Actif' : 'Inactif'}
   </span>
 );
+// Reusable action button component with tooltip for plan actions (view details, edit)
 const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionButtonProps) => {
   const variants = {
     blue: 'text-blue-900 hover:bg-blue-900/10',
@@ -44,6 +48,7 @@ const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionBu
     </div>
   );
 };
+// Main component to display a table of plans with their details and actions
 export function PlanTable({ plans, onEdit, onDetail }: PlanTableProps) {
   if (plans.length === 0) {
     return (

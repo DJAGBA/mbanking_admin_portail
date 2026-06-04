@@ -3,12 +3,11 @@
 import { UrlLimit } from '@/src/types/url-limit';
 import { Eye, Trash2, Pencil, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-
 type UrlTableProps = {
   urls: UrlLimit[]
   onDelete: (id: string) => void
 }
-
+// Main component to display a table of URL limits with their details and actions (view details, delete)
 export function UrlTable({ urls, onDelete }: UrlTableProps) {
   const router = useRouter();
 
@@ -57,24 +56,10 @@ export function UrlTable({ urls, onDelete }: UrlTableProps) {
                       Voir détails
                     </span>
                   </div>
-                  {/* Séparateur invisible */}
                   <div className="w-3 h-5" />
-                  {/* Modifier (Pencil) */}
                   <div className="relative group/btn">
-                    {/* <button
-                      onClick={() => router.push(`/url-limits/${url.id}`)}
-                      className="p-2 rounded-lg text-green-600 hover:bg-green-50 transition-colors"
-                    >
-                      <Pencil className="w-5 h-5" />
-                    </button>
-                    <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover/btn:block bg-gray-900 text-white text-[10px] py-1 px-2 rounded shadow-lg whitespace-nowrap pointer-events-none z-50">
-                      Modifier
-                    </span> */}
                   </div>
-                  {/* Plus de bouton Assigner ici */}
-                  {/* Séparateur invisible */}
                   <div className="w-3 h-5" />
-                  {/* Supprimer (Trash2) */}
                   <div className="relative group/btn">
                     <button
                       onClick={() => onDelete(String(url.id))}

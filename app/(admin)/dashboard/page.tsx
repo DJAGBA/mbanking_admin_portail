@@ -9,7 +9,7 @@ import { getUrlLimits } from '@/services/url-limits.service';
 import { getBanks } from '@/services/bank.service';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import { Users, DollarSign, Zap, Link, Building2 } from 'lucide-react';
-
+// the sample modules configuration for the dashboard, which includes the key, label, icon, color, background color, href for navigation and a fetch function to get the count of items for each module to display in the statistics cards
 const MODULES = [
   { key: 'users', label: 'Utilisateurs', icon: Users, color: 'text-[#A78BFA]', bg: 'bg-[#A78BFA]/15', href: '/users', fetch: () => getUsers(1, 1) },
   { key: 'plans', label: 'Plans tarifaires', icon: DollarSign, color: 'text-[#A8E6CF]', bg: 'bg-[#A8E6CF]/20', href: '/plans', fetch: () => getPlans(1, 1) },
@@ -17,7 +17,7 @@ const MODULES = [
   { key: 'urlLimits', label: 'URL Limits', icon: Link, color: 'text-[#88D8B0]', bg: 'bg-[#88D8B0]/20', href: '/url-limits', fetch: () => getUrlLimits(1, 1) },
   { key: 'banks', label: 'Banques', icon: Building2, color: 'text-[#4ECDC4]', bg: 'bg-[#4ECDC4]/10', href: '/banks', fetch: () => getBanks(1, 1) },
 ];
-
+// the sample dashboard page which displays key statistics and charts about the platform, with quick access buttons to different sections and a section for platform activity with an area chart, as well as sections for API versions and top plans with a bar chart and progress bars respectively
 const AREA_DATA = {
   day: [
     { name: 'Lun', utilisateurs: 18, plans: 8 },
@@ -49,7 +49,7 @@ const AREA_DATA = {
     { name: 'Dec', utilisateurs: 100, plans: 180 },
   ],
 };
-
+// Sample data for the charts, which can be replaced with real data fetched from the API for more accurate and dynamic statistics
 const barData = [
   { name: 'v1', valeur: 123 },
   { name: 'v2', valeur: 53 },
@@ -61,7 +61,7 @@ const topPlans = [
   { name: 'Standard', value: 60 },
   { name: 'Free', value: 85 },
 ];
-
+// A reusable card component for sections in the dashboard, which takes a title and children as props and applies consistent styling for layout and appearance
 function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm w-full overflow-hidden">
@@ -70,7 +70,7 @@ function SectionCard({ title, children }: { title: string; children: React.React
     </div>
   );
 }
-
+// Main component for the dashboard page, which manages the state for statistics values, loading state and selected period for the activity chart, and fetches the necessary data on mount to display in the cards and charts, with navigation to different sections of the admin panel
 export default function DashboardPage() {
   const router = useRouter();
   const [values, setValues] = useState<Record<string, number>>({});
@@ -128,7 +128,6 @@ export default function DashboardPage() {
           );
         })}
       </div>
-
       <SectionCard title="Activité de la plateforme">
         <div className="flex flex-wrap gap-2 mb-4">
           {(['day', 'week', 'month'] as const).map((p) => (

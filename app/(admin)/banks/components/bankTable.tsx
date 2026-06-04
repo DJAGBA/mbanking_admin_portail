@@ -15,6 +15,7 @@ interface ActionButtonProps {
   label: string;
   variant?: 'blue' | 'green' | 'red';
 }
+// Component to display a table of partner banks with their details and actions (view details, edit, delete)
 const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionButtonProps) => {
   const variants = {
     blue: 'text-[#1e3a8a] hover:bg-[#e6eaf3]', 
@@ -38,6 +39,7 @@ const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionBu
     </div>
   );
 };
+// Main component to display a table of partner banks with their details and actions (view details, edit, delete)
 export function BankTable({ banks, onEdit, onDelete }: BankTableProps) {
   const router = useRouter();
   if (banks.length === 0) {

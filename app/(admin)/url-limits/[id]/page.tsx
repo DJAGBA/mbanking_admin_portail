@@ -29,7 +29,7 @@ export default function UrlLimitDetailPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dialogConfig, setDialogConfig] = useState<{ title: string; message: string; description?: string; isDangerous?: boolean;onConfirm: () => void;
   } | null>(null);
-
+// ========== FETCH DATA ==========
   const fetchUrlLimit = async () => {
     try {
       setLoading(true);
@@ -66,6 +66,7 @@ export default function UrlLimitDetailPage() {
     }
   }, [urlId, page, limit]);
 
+// ========== HANDLERS ==========
   const handleAssign = async (userId: string, data: AssignUrlUserRequest) => {
     try {
       await assignUrlLimitUser(urlId, userId, data);
@@ -177,7 +178,6 @@ export default function UrlLimitDetailPage() {
     setEditingUser(null);
   }}
 />
-
       )}
 
       <div className="space-y-6">
@@ -191,7 +191,6 @@ export default function UrlLimitDetailPage() {
           <h1 className="text-3xl font-bold text-gray-900">Détail URL</h1>
           <p className="font-mono text-gray-600 mt-1">{urlLimit.url}</p>
         </div>
-
         {error && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-4">
             <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
@@ -203,7 +202,6 @@ export default function UrlLimitDetailPage() {
             </button>
           </div>
         )}
-
         <div className="bg-white rounded-lg border border-gray-200 p-6">
           <h2 className="text-lg font-bold text-gray-900 mb-4">Informations</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -221,7 +219,7 @@ export default function UrlLimitDetailPage() {
             </div>
           </div>
         </div>
-
+        
         <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <div className="p-6 border-b border-gray-200 flex items-center justify-between">
             <h2 className="text-lg font-bold text-gray-900">Utilisateurs configurés</h2>

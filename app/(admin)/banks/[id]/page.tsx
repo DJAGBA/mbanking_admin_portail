@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { getBankById, updateBank, addService, deleteService } from '@/services/bank.service';
-// Correction de la ligne suivante pour importer BankService
+// Correction of the ligne précédente : import { getBankById, updateBank, addService, deleteService } from '@/services/bank.service';
 import { Bank, UpdateBankRequest, CreateServiceRequest, BankService } from '@/src/types/bank';
 import { BankForm } from '../components/bankForm';
 import { ServiceForm } from '../components/serviceForm';
@@ -40,7 +40,7 @@ export default function BankDetailPage() {
   };
 
   const [services, setServices] = useState<ServiceFormRow[]>([]);
-
+// Fetch the bank details by ID and populate the form, also mapping existing services to the service catalog for selection in the form
   const fetchBank = async () => {
     try {
       setLoading(true);
@@ -74,7 +74,7 @@ export default function BankDetailPage() {
       })
     );
   }, [bank]);
-
+// Handler to update bank details, which calls the API and updates the local state or refetches the bank details after a successful update, with error handling
   const handleUpdate = async (data: UpdateBankRequest) => {
     try {
       await updateBank(bankId, data);
@@ -90,7 +90,7 @@ export default function BankDetailPage() {
       setError(error?.message || 'Erreur lors de la modification');
     }
   };
-
+// Handler to add a new service to the bank, which calls the API and updates the local state or refetches the bank details after a successful addition, with error handling
   const handleAddService = async (data: CreateServiceRequest) => {
   try {
     const updatedBank = await addService(bankId, data);
@@ -109,7 +109,6 @@ export default function BankDetailPage() {
     setError(error?.message || "Erreur lors de l'ajout du service");
   }
 };
-
   const toggleService = (key: string) => {
     setServices(prev => prev.map(service =>
       service.key === key ? { ...service, selected: !service.selected } : service
@@ -121,7 +120,7 @@ export default function BankDetailPage() {
       service.key === key ? { ...service, [field]: value } : service
     ));
   };
-
+// Handler to save the selected services for the bank, which determines which services to add or delete based on the current selection and calls the respective API endpoints, with error handling and loading state management
   const handleSaveServices = async () => {
     if (!bank) return;
     const invalid = services.find(service =>
@@ -248,7 +247,7 @@ export default function BankDetailPage() {
           </div>
         )}
 
-        {/* INFOS PRINCIPALES */}
+        {/* MAIN INFORMATION */}
         <div className="bg-white rounded-lg border border-gray-200 p-6">
           <h2 className="text-lg font-bold text-gray-900 mb-6">Informations</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">

@@ -5,9 +5,8 @@ import { X, ChevronRight, ChevronLeft, Check, CheckCircle2 } from 'lucide-react'
 import { getUsers } from '@/services/users.service';
 import { UserData } from '@/src/types/user';
 import { Pagination } from '@/components/paginations';
-
+// Component for the multi-step wizard to assign or edit a URL limit for a user, with user selection, quota configuration, and summary steps
 const USERS_PER_PAGE = 5;
-
 export function AssignUrlUserStepper({ user, onSubmit, onCancel }: any) {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -19,7 +18,6 @@ export function AssignUrlUserStepper({ user, onSubmit, onCancel }: any) {
   const [userPage, setUserPage] = useState(1);
   const [usersPerPage, setUsersPerPage] = useState(USERS_PER_PAGE);
   const contentRef = useRef<HTMLDivElement>(null);
-
   const [formData, setFormData] = useState({
     pointsPerMinute: user?.pointsPerMinute?.toString() || '',
     pointsPerHour: user?.pointsPerHour?.toString() || '',
@@ -48,19 +46,20 @@ export function AssignUrlUserStepper({ user, onSubmit, onCancel }: any) {
   useEffect(() => {
     setUserPage(1);
   }, [searchTerm]);
-
+// Filter users based on search term and paginate the results for the user selection step
   const filteredUsers = useMemo(() =>
     users.filter(u =>
       u.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
       u.email.toLowerCase().includes(searchTerm.toLowerCase())
     ), [users, searchTerm]);
-
+// Calculate total pages and slice the filtered users for pagination
   const totalUserPages = Math.ceil(filteredUsers.length / usersPerPage);
   const paginatedUsers = filteredUsers.slice(
     (userPage - 1) * usersPerPage,
     userPage * usersPerPage
   );
 
+  // Handle changes in the form inputs for quota configuration
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -86,7 +85,7 @@ export function AssignUrlUserStepper({ user, onSubmit, onCancel }: any) {
     setError('');
     setStep(s => s - 1);
   };
-
+// Handle form submission by validating the input and calling the onSubmit prop with the selected user ID and configured quotas
   const handleSubmit = async () => {
     setLoading(true);
     setError('');
@@ -150,14 +149,14 @@ export function AssignUrlUserStepper({ user, onSubmit, onCancel }: any) {
             <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm">{error}</div>
           )}
 
-          {/* Étape 1 — Sélection utilisateur */}
+          {/*Step 1 — User Selection*/}
           {!user && step === 1 && (
             <div className="space-y-4">
               <label className="block text-sm font-semibold text-gray-900">
                 Sélectionner l'utilisateur
               </label>
 
-              {/* Recherche sans icône */}
+              {/* Search without icon */}
               <input
                 type="text"
                 placeholder="Rechercher par nom ou email..."
@@ -209,7 +208,7 @@ export function AssignUrlUserStepper({ user, onSubmit, onCancel }: any) {
             </div>
           )}
 
-          {/* Étape quotas */}
+          {/* Quota stage */}
           {isQuotaStep && (
             <div className="space-y-6">
               <div className="grid grid-cols-3 gap-4">
@@ -257,7 +256,7 @@ export function AssignUrlUserStepper({ user, onSubmit, onCancel }: any) {
             </div>
           )}
 
-          {/* Étape résumé */}
+          {/*Summary step */}
           {isLastStep && (
             <div className="space-y-6">
               <div className="bg-gray-50 rounded-2xl p-6 border border-gray-200">
@@ -292,7 +291,7 @@ export function AssignUrlUserStepper({ user, onSubmit, onCancel }: any) {
             </div>
           )}
         </div>
-
+        
         {/* Footer */}
         <div className="p-6 bg-gray-50 border-t flex gap-4 shrink-0">
           {step > 1 ? (

@@ -151,7 +151,6 @@ const handleActivate = async (id: string) => {
   });
   setDialogOpen(true);
 };
-
 const handleDeactivate = async (id: string) => {
   setDialogConfig({
     title: "Désactiver l'utilisateur",
@@ -168,7 +167,7 @@ const handleDeactivate = async (id: string) => {
            if (!updatedUser) {
                setUsers(prev => prev.map(u => u.id === id ? { ...u, active: false } : u));
             } else {
-              await fetchUsers(); // recharge depuis l’API si pas de data
+              await fetchUsers(); // reload from the API if no data
             }
             setDialogOpen(false);
           } catch (err: unknown) {
@@ -184,7 +183,6 @@ const handleDeactivate = async (id: string) => {
   });
   setDialogOpen(true);
 };
-
   const handleResetPassword = async (id: string) => {
     setDialogConfig({
       title: 'Réinitialiser le mot de passe',
@@ -407,7 +405,6 @@ const handleDeactivate = async (id: string) => {
            text-gray-900 placeholder-gray-400 
            focus:outline-none focus:ring-2 focus:ring-blue-900 
            focus:border-transparent transition-all bg-white"
-
             />
           </div>
           <div className="flex gap-3 shrink-0">

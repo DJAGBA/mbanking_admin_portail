@@ -3,7 +3,6 @@
 import React from 'react';
 import { UserData } from '@/src/types/user';
 import { Pencil, XCircle, CheckCircle, RotateCcw, Trash2, Lock, Eye } from 'lucide-react';
-
 interface UserTableProps {
   readonly users: UserData[];
   readonly onEdit: (user: UserData) => void;
@@ -28,7 +27,6 @@ const StatusBadge = ({ active }: { active: boolean }) => (
     {active ? 'Actif' : 'Inactif'}
   </span>
 );
-
 const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionButtonProps) => {
   const variants = {
     blue: 'text-blue-900 hover:bg-blue-900/10',
@@ -37,7 +35,6 @@ const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionBu
     yellow: 'text-yellow-600 hover:bg-yellow-50',
     green: 'text-green-600 hover:bg-green-50',
   };
-
   return (
     <div className="relative group/btn">
       <button
@@ -55,7 +52,6 @@ const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionBu
     </div>
   );
 };
-
 export function UserTable({ 
   users, onEdit, onActivate, onDeactivate, onResetPassword, onRevokeToken, onDelete, onDetail 
 }: UserTableProps) {
@@ -97,9 +93,7 @@ export function UserTable({
                     {onDetail && (
                       <ActionButton icon={Eye} label="Voir détails" onClick={() => onDetail(user)} />
                     )}
-                    
                     <ActionButton icon={Pencil} label="Modifier" onClick={() => onEdit(user)} />
-                    
                     {user.active ? (
                       onDeactivate && (
                         <ActionButton icon={XCircle} label="Désactiver" variant="red" onClick={() => onDeactivate(user.id)} />
@@ -109,17 +103,13 @@ export function UserTable({
                         <ActionButton icon={CheckCircle} label="Activer" variant="green" onClick={() => onActivate(user.id)} />
                       )
                     )}
-
                     <div className="w-px h-6 bg-gray-200 mx-1 self-center" />
-
                     {onResetPassword && (
                       <ActionButton icon={RotateCcw} label="Réinitialiser mot de passe" variant="purple" onClick={() => onResetPassword(user.id)} />
                     )}
-                    
                     {onRevokeToken && (
                       <ActionButton icon={Lock} label="Révoquer tokens" variant="yellow" onClick={() => onRevokeToken(user.id)} />
                     )}
-                    
                     <ActionButton icon={Trash2} label="Supprimer" variant="red" onClick={() => onDelete(user.id)} />
                   </div>
                 </td>

@@ -17,6 +17,7 @@ interface ActionButtonProps {
   label: string;
   variant?: 'blue' | 'red' | 'green' | 'amber';
 }
+// Component to display the status of a rate limit (active/inactive) with a badge
 const StatusBadge = ({ active }: { active: boolean }) => (
   <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold ${
     active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
@@ -25,6 +26,7 @@ const StatusBadge = ({ active }: { active: boolean }) => (
     {active ? 'Actif' : 'Inactif'}
   </span>
 );
+// Reusable action button component with tooltip for rate limit actions (view details, edit, assign plan, deactivate)
 const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionButtonProps) => {
   const variants = {
     blue: 'text-blue-900 hover:bg-blue-50',
@@ -49,6 +51,7 @@ const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionBu
     </div>
   );
 };
+// Main component to display a table of rate limits with their details and actions
 export function RateLimitTable({ rateLimits, onDeactivate, onEdit, onAssign }: RateLimitTableProps) {
   const router = useRouter();
   if (rateLimits.length === 0) {

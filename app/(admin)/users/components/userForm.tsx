@@ -3,19 +3,16 @@
 import { useState, SyntheticEvent, useEffect } from 'react';
 import { UserData, CreateUserRequest } from '@/src/types/user';
 import { X, AlertCircle, Loader2 } from 'lucide-react';
-
 // Types
 interface UserFormProps {
   readonly user?: UserData | null;
   readonly onSubmit: (data: CreateUserRequest) => Promise<void>;
   readonly onCancel: () => void;
 }
-
 interface InputFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label: string;
   error?: string;
 }
-
 // Reusable input component
 const InputField = ({ label, error, required, id, className, ...props }: InputFieldProps) => (
   <div className="flex flex-col gap-1.5">
@@ -40,12 +37,10 @@ const InputField = ({ label, error, required, id, className, ...props }: InputFi
     )}
   </div>
 );
-
 export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({}); 
   const [formData, setFormData] = useState<CreateUserRequest>({
     username: user?.username || '',
     email: user?.email || '',
@@ -59,7 +54,6 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
     momoCode: user?.momoCode || '',
     active: user?.active ?? true,
   });
-
   // Handle Escape key
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => { 
@@ -68,7 +62,6 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
   }, [onCancel, loading]);
-
   // Handle form field changes
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
@@ -76,25 +69,21 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
       ...prev,
       [name]: type === 'checkbox' ? checked : value,
     }));
-    
     // Clear the error for the modified field
     if (fieldErrors[name]) {
       setFieldErrors(({ [name]: _, ...rest }) => rest);
     }
   };
-
   // Submit handler
   const handleSubmit = async (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
     setError('');
-    
     try {
       await onSubmit(formData);
     } catch (err: unknown) {
       const error = err as Error;
       const msg = error?.message || 'Erreur lors de la sauvegarde';
-      
       if (msg.startsWith('{') || msg.startsWith('[')) {
         try {
           const parsed = JSON.parse(msg);

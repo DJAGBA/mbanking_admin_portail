@@ -1,18 +1,16 @@
 'use client';
 
 import { RateLimitHistory } from '@/src/types/rate-limit';
-
 type historyTableProps = {
   history: RateLimitHistory[]
 }
-
 const actionLabels = {
   created: { label: 'Créé', color: 'bg-green-100 text-green-700' },
   updated: { label: 'Modifié', color: 'bg-blue-900 text-white' },
   expired: { label: 'Expiré', color: 'bg-yellow-100 text-yellow-700' },
   cancelled: { label: 'Annulé', color: 'bg-red-100 text-red-700' },
 }
-
+// Component to display the history of actions performed on a rate limit plan in a table format
 export function HistoryTable({ history }: historyTableProps) {
   if (history.length === 0) {
     return (
@@ -21,7 +19,6 @@ export function HistoryTable({ history }: historyTableProps) {
       </div>
     );
   }
-
   return (
     <table className="w-full">
       <thead>
@@ -51,19 +48,16 @@ export function HistoryTable({ history }: historyTableProps) {
                 {actionLabels[item.action]?.label || item.action}
               </span>
             </td>
-
             <td className="px-6 py-4">
               <span className="text-sm font-mono font-medium text-gray-900">
                 {item.planName}
               </span>
             </td>
-
             <td className="px-6 py-4">
               <span className="text-sm text-gray-600">
                 {item.notes || '—'}
               </span>
             </td>
-
             <td className="px-6 py-4">
               <span className="text-sm text-gray-900">
                 {new Date(item.createdAt).toLocaleDateString('fr-FR', {
@@ -75,7 +69,6 @@ export function HistoryTable({ history }: historyTableProps) {
                 })}
               </span>
             </td>
-
           </tr>
         ))}
       </tbody>

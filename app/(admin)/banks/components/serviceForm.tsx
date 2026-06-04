@@ -3,12 +3,11 @@
 import { useState } from 'react';
 import { CreateServiceRequest } from '@/src/types/bank';
 import { X } from 'lucide-react';
-
 type ServiceFormProps = {
   onSubmit: (data: CreateServiceRequest) => Promise<void>
   onCancel: () => void
 }
-
+// Component for the form to create a new service, with validation and error handling
 export function ServiceForm({ onSubmit, onCancel }: ServiceFormProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');

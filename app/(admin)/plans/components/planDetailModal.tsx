@@ -4,10 +4,8 @@ import React, { useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { Plan } from '@/src/types/plan';
 import { X } from 'lucide-react';
-interface PlanDetailModalProps {
-  plan: Plan;
-  onClose: () => void;
-}
+interface PlanDetailModalProps { plan: Plan; onClose: () => void;}
+// Small internal component to avoid repeating styles
 const InfoRow = ({ label, value, isLast = false, isStatus = false }: {
   label: string;
   value: React.ReactNode;
@@ -19,15 +17,14 @@ const InfoRow = ({ label, value, isLast = false, isStatus = false }: {
     <span className={`text-gray-900 ${isStatus ? '' : 'font-semibold'}`}>{value || '—'}</span>
   </div>
 );
+// Main component for the plan detail modal
 export default function PlanDetailModal({ plan, onClose }: PlanDetailModalProps) {
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (e.key === 'Escape') onClose();
   }, [onClose]);
-
   useEffect(() => {
     document.addEventListener('keydown', handleKeyDown);
     document.body.style.overflow = 'hidden';
-
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = 'unset';
@@ -80,7 +77,6 @@ export default function PlanDetailModal({ plan, onClose }: PlanDetailModalProps)
             <InfoRow label="Points par heure" value={plan.pointsPerHour?.toLocaleString()} />
             <InfoRow label="Points par jour" value={plan.pointsPerDay?.toLocaleString()} />
           </div>
-
           {/* Statut */}
           <InfoRow
             label="Statut"

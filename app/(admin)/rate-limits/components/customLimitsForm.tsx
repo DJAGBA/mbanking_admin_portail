@@ -3,13 +3,13 @@
 import { useState } from 'react';
 import { UpdateCustomLimitsRequest, RateLimit } from '@/src/types/rate-limit';
 import { X } from 'lucide-react';
-
+// Form component for updating custom rate limits for a user
 type CustomLimitsFormProps = {
   rateLimit: RateLimit;
   onSubmit: (data: UpdateCustomLimitsRequest) => Promise<void>;
   onCancel: () => void;
 };
-
+// Main component to display a form for updating custom rate limits for a user, with validation and error handling
 export function CustomLimitsForm({ rateLimit, onSubmit, onCancel }: CustomLimitsFormProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -19,12 +19,12 @@ export function CustomLimitsForm({ rateLimit, onSubmit, onCancel }: CustomLimits
     customPointsPerDay: rateLimit.customPointsPerDay?.toString() || '',
     notes: '',
   });
-
+// Handle input changes for all form fields
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
-
+// Handle form submission for updating custom limits with validation and error handling
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -43,7 +43,6 @@ export function CustomLimitsForm({ rateLimit, onSubmit, onCancel }: CustomLimits
       setLoading(false);
     }
   };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="fixed inset-0 bg-black/80 backdrop-blur-sm" onClick={onCancel} />
@@ -62,7 +61,6 @@ export function CustomLimitsForm({ rateLimit, onSubmit, onCancel }: CustomLimits
             <X className="w-5 h-5" />
           </button>
         </div>
-
         {/* Corps — scrollable */}
         <div className="p-6 space-y-4 overflow-y-auto flex-1">
           <div className="bg-gray-50 rounded-xl p-4">
@@ -82,11 +80,9 @@ export function CustomLimitsForm({ rateLimit, onSubmit, onCancel }: CustomLimits
               </div>
             </div>
           </div>
-
           {error && (
             <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-red-800 text-sm">{error}</div>
           )}
-
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-semibold text-gray-900 mb-2">Quota/minute</label>

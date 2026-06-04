@@ -9,7 +9,7 @@ import { Pagination } from '@/components/ui/pagination';
 import { ConfirmDialog } from '@/components/ui/confirmDialog';
 import { Plus, RotateCw, AlertCircle, X, Search } from 'lucide-react';
 import { toast } from 'sonner';
-
+// Main page component for managing partner banks, including listing, searching, creating, updating, and deleting banks with confirmation dialogs and pagination
 export default function BanksPage() {
   const [banks, setBanks] = useState<Bank[]>([]);
   const [loading, setLoading] = useState(false);
@@ -29,7 +29,7 @@ export default function BanksPage() {
     isDangerous?: boolean;
     onConfirm: () => void;
   } | null>(null);
-
+// Fetch the list of banks from the API with pagination and error handling
   const fetchBanks = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -57,7 +57,7 @@ export default function BanksPage() {
   useEffect(() => {
     fetchBanks();
   }, [fetchBanks]);
-
+  // Handler to create a new bank using the API, with error handling and success notification
   const handleCreate = async (data: CreateBankRequest) => {
     try {
       const newBank = await createBank(data);
@@ -74,7 +74,7 @@ export default function BanksPage() {
       setError(error?.message || 'Erreur lors de la création');
     }
   };
-
+// Handler to update an existing bank using the API, with error handling and success notification
   const handleUpdate = async (data: UpdateBankRequest) => {
     try {
       if (editingBank) {
@@ -95,7 +95,7 @@ export default function BanksPage() {
       setError(error?.message || 'Erreur lors de la modification');
     }
   };
-
+// Handler to open the delete confirmation dialog for a bank, and if confirmed, call the API to delete it with error handling and success notification
   const handleDelete = (id: string) => {
     setDialogConfig({
       title: 'Supprimer la banque',
@@ -122,7 +122,7 @@ export default function BanksPage() {
     });
     setDialogOpen(true);
   };
-
+// Filter the list of banks based on the search term entered by the user, matching against bank name and alias
   const normalizedSearch = searchTerm.trim().toLowerCase();
   const filteredBanks = normalizedSearch
     ? banks.filter((bank) =>
@@ -130,7 +130,7 @@ export default function BanksPage() {
         bank.bankAlias.toLowerCase().includes(normalizedSearch)
       )
     : banks;
-
+// Render the main content of the page based on the loading state, search results, and available banks, including the table of banks or appropriate empty states
   function renderContent() {
     if (loading) {
       return (

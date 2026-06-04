@@ -3,23 +3,22 @@
 import { useState } from 'react';
 import { CreateUrlRequest } from '@/src/types/url-limit';
 import { X } from 'lucide-react';
-
 type UrlFormProps = {
   onSubmit: (data: CreateUrlRequest) => Promise<void>
   onCancel: () => void
 }
-
+// Component for the form to declare a new URL limit, with validation and error handling
 export function UrlForm({ onSubmit, onCancel }: UrlFormProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [url, setUrl] = useState('');
   const urlPattern = /^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/;
 
+// Handle form submission for declaring a new URL limit with validation and error handling
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
-
     try {
       const normalizedUrl = url.trim();
       if (!urlPattern.test(normalizedUrl)) {
@@ -27,7 +26,6 @@ export function UrlForm({ onSubmit, onCancel }: UrlFormProps) {
         setLoading(false);
         return;
       }
-
       await onSubmit({ url: normalizedUrl });
     } catch (err: unknown) {
       const error = err as Error;
@@ -58,7 +56,7 @@ export function UrlForm({ onSubmit, onCancel }: UrlFormProps) {
             <p className="text-red-800 text-sm font-medium">{error}</p>
           </div>
         )}
-
+        
         {/* FORM */}
         <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off">
           <div>
@@ -80,7 +78,6 @@ export function UrlForm({ onSubmit, onCancel }: UrlFormProps) {
               Path complet de l'endpoint proxifié dans la gateway
             </p>
           </div>
-
           {/* FOOTER */}
           <div className="flex gap-3 pt-2">
             <button

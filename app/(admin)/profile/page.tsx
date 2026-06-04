@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { UserCircle, Mail, Shield, Calendar, ArrowLeft, PencilLine, Save, X } from 'lucide-react';
-
 type Profile = { name: string; email: string; role: string; since: string;};
 const PROFILE_STORAGE_KEY = 'profile';
+// Main component for the user profile page, which displays user information and allows editing and saving changes to local storage, with a simple form and validation
 export default function ProfilePage() {
   const router = useRouter();
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -42,6 +42,7 @@ export default function ProfilePage() {
   const handleChange = (field: keyof Profile, value: string) => {
     setDraft((prev) => (prev ? { ...prev, [field]: value } : prev));
   };
+  // Handler to save the edited profile, which updates the local state and saves the changes to local storage, with a simple validation to ensure required fields are filled
   const handleSave = () => {
     if (!draft) return;
     setProfile(draft);
@@ -50,6 +51,7 @@ export default function ProfilePage() {
     }
     setIsEditing(false);
   };
+  // Handler to cancel the editing of the profile, which resets the draft state to the original profile
   const handleCancel = () => {
     setDraft(profile);
     setIsEditing(false);

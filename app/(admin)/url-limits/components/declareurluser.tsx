@@ -3,7 +3,7 @@ import { X, ChevronRight, ChevronLeft, Check, CheckCircle2 } from 'lucide-react'
 import { getUsers } from '@/services/users.service';
 import { UserData } from '@/src/types/user';
 import { Pagination } from '@/components/paginations';
-
+// Component for the multi-step wizard to declare a new URL limit and assign it to users with specific quotas
 const USERS_PER_PAGE = 5;
 export function DeclareUrlUserWizard({ onSubmit, onCancel }: any) {
   const [step, setStep] = useState(1);
@@ -16,9 +16,7 @@ export function DeclareUrlUserWizard({ onSubmit, onCancel }: any) {
   const [userPage, setUserPage] = useState(1);
   const [usersPerPage, setUsersPerPage] = useState(USERS_PER_PAGE);
   const contentRef = useRef<HTMLDivElement>(null);
-
-  const [formData, setFormData] = useState({
-    url: '',
+  const [formData, setFormData] = useState({ url: '',
     pointsPerMinute: '',
     pointsPerHour: '',
     pointsPerDay: '',
@@ -58,7 +56,6 @@ export function DeclareUrlUserWizard({ onSubmit, onCancel }: any) {
     (userPage - 1) * usersPerPage,
     userPage * usersPerPage
   );
-
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -117,7 +114,6 @@ export function DeclareUrlUserWizard({ onSubmit, onCancel }: any) {
       setLoading(false);
     }
   };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="fixed inset-0 bg-black/80 backdrop-blur-sm" onClick={onCancel} />
