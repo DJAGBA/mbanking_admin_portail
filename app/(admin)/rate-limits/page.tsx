@@ -252,13 +252,14 @@ export default function RateLimitsPage() {
           />
 
           <button
-            onClick={() => fetchRateLimits()}
-            disabled={loading}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-gray-600 hover:bg-gray-700 text-white text-base font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <RotateCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            Actualiser
-          </button>
+  onClick={() => fetchRateLimits()}
+  disabled={loading}
+  className="inline-flex items-center gap-2 px-4 py-2.5 font-medium rounded-lg hover:opacity-90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+  style={{ backgroundColor: '#FFDC00B2', color: '#00377D' }}
+>
+  <RotateCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+  Actualiser
+</button>
         </div>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
           {renderContent()}

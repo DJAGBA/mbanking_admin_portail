@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
-import { useState } from 'react';
 import {
   LayoutDashboard,
   Users,
@@ -29,8 +28,6 @@ const menuItems: MenuItem[] = [
   { label: 'Banques partenaires', href: '/banks', icon: Building2 },
 ];
 
-// ========== SOUS-COMPOSANT ==========
-
 function MenuItemLink({
   item,
   active,
@@ -48,8 +45,8 @@ function MenuItemLink({
       title={isCollapsed ? item.label : undefined}
       className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
         active
-          ? 'bg-blue-900 text-white font-semibold'
-          : 'text-blue-900 hover:bg-blue-900 hover:text-white'
+          ? 'bg-[#00377D] text-white font-semibold'
+          : 'text-[#00377D] hover:bg-[#00377D] hover:text-white'
       }`}
     >
       <Icon size={20} />
@@ -57,20 +54,20 @@ function MenuItemLink({
     </Link>
   );
 }
-// ========== COMPOSANT PRINCIPAL ==========
+
 export default function Sidebar() {
   const pathname = usePathname();
   const { isCollapsed, isHydrated } = useSidebar();
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(href + '/');
   const displayCollapsed = isHydrated ? isCollapsed : false;
+
   return (
     <aside
       className={`border-r flex flex-col h-screen fixed left-0 top-0 z-50 transition-all duration-300 ease-in-out bg-[#FAE251] border-[#E6D941] ${
         displayCollapsed ? 'w-20' : 'w-64'
       }`}
     >
-      {/* Logo */}
       <div className="px-6 py-8 border-b border-[#E6D941] flex items-center justify-center">
         <Image
           src="/YAS3.png"
@@ -82,11 +79,9 @@ export default function Sidebar() {
         />
       </div>
 
-      {/* Navigation */}
       <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
         {menuItems.map((item) => {
           const active = isActive(item.href);
-
           return (
             <MenuItemLink
               key={item.label}
@@ -98,10 +93,12 @@ export default function Sidebar() {
         })}
       </nav>
 
-      {/* Footer */}
-      <div className="px-6 py-4 border-t border-[#E6D941] text-xs text-gray-600 text-center">
-        {!displayCollapsed && '© Mbanking-admin 2026'}
-      </div>
+      <div
+  className="px-6 py-4 text-xs text-center text-white"
+  style={{ backgroundColor: '#00377D', color: 'white' }}
+>
+  {!displayCollapsed && '© Mbanking-admin 2026'}
+</div>
     </aside>
   );
 }

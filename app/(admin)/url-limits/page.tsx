@@ -230,13 +230,14 @@ const handleSubmitAssignUser = async (userId: string, data: any) => {
 
         <div className="flex justify-end gap-3">
           <button
-            onClick={() => fetchUrls()}
-            disabled={loading}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-gray-600 text-white font-medium rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <RotateCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            Actualiser
-          </button>
+  onClick={() => fetchUrls()}
+  disabled={loading}
+  className="inline-flex items-center gap-2 px-4 py-2.5 font-medium rounded-lg hover:opacity-90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+  style={{ backgroundColor: '#FFDC00B2', color: '#00377D' }}
+>
+  <RotateCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+  Actualiser
+</button>
           <button
             onClick={() => setShowWizard(true)}
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-900 text-white font-medium rounded-lg transition-colors"

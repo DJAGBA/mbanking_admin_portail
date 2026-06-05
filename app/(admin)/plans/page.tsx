@@ -200,17 +200,18 @@ export default function PlansPage() {
         />
         <div className="flex gap-3 shrink-0">
           <button
-            onClick={async () => {
-              setIsRefreshing(true);
-              await fetchPlans();
-              setIsRefreshing(false);
-            }}
-            disabled={loading || isRefreshing}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-gray-600 hover:bg-gray-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
-          >
-            <RotateCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
-            Actualiser
-          </button>
+  onClick={async () => {
+    setIsRefreshing(true);
+    await fetchPlans();
+    setIsRefreshing(false);
+  }}
+  disabled={loading || isRefreshing}
+  className="inline-flex items-center gap-2 px-4 py-2.5 font-medium rounded-lg hover:opacity-90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+  style={{ backgroundColor: '#FFDC00B2', color: '#00377D' }}
+>
+  <RotateCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+  Actualiser
+</button>
           <button
             onClick={() => {
               setEditingPlan(null);

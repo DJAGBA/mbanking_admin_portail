@@ -8,7 +8,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        primary: '#1e3a8a',
+        primary: '#00377D',
         'primary-foreground': '#ffffff',
         secondary: '#6b7280',
         'secondary-foreground': '#ffffff',
@@ -19,7 +19,11 @@ const config: Config = {
         foreground: '#1f2937',
         border: '#e5e7eb',
         input: '#e5e7eb',
-        ring: '#1e3a8a',
+        ring: '#00377D',
+        brand: {
+          blue: '#00377D',
+          yellow: '#FFDC00B2',
+        },
         blue: {
           50: '#f0f3f9',
           100: '#e1e7f3',
@@ -30,7 +34,7 @@ const config: Config = {
           600: '#496fb8',
           700: '#355793',
           800: '#28416d',
-          900: '#1e3a8a',
+          900: '#00377D',
           950: '#162a63',
         },
       },

@@ -274,14 +274,15 @@ export default function BanksPage() {
             />
           </div>
           <div className="flex justify-end gap-3">
-            <button
-              onClick={() => fetchBanks()}
-              disabled={loading}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-gray-600 text-white font-medium rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <RotateCw className="w-4 h-4" />
-              Actualiser
-            </button>
+           <button
+  onClick={() => fetchBanks()}
+  disabled={loading}
+  className="inline-flex items-center gap-2 px-4 py-2.5 font-medium rounded-lg hover:opacity-90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+  style={{ backgroundColor: '#FFDC00B2', color: '#00377D' }}
+>
+  <RotateCw className="w-4 h-4" />
+  Actualiser
+</button>
             <button
               onClick={() => {
                 setEditingBank(null);

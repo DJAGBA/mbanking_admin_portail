@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import Cookies from 'js-cookie';
 import { setToken, isTokenExpired, removeToken } from '@/lib/tokenUtils';
 import type { AxiosError } from 'axios';
+
 export default function LoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -14,6 +15,7 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const router = useRouter();
   const PROFILE_STORAGE_KEY = 'profile';
+
   const extractToken = (payload: unknown): string | undefined => {
     if (!payload || typeof payload !== 'object') return undefined;
     const data = payload as Record<string, unknown>;
@@ -27,6 +29,7 @@ export default function LoginPage() {
     if (!rawToken) return undefined;
     return rawToken.startsWith('Bearer ') ? rawToken.slice(7) : rawToken;
   };
+
   const buildMockProfile = (rawUsername: string) => {
     const trimmed = rawUsername.trim();
     const email = trimmed.includes('@') ? trimmed : `${trimmed}@example.com`;
@@ -34,7 +37,6 @@ export default function LoginPage() {
       month: 'long',
       year: 'numeric',
     });
-
     return {
       name: trimmed || 'Utilisateur',
       email,
@@ -42,7 +44,7 @@ export default function LoginPage() {
       since,
     };
   };
-  // Redirect if the user is already signed in
+
   useEffect(() => {
     const token = Cookies.get('token');
     if (token && isTokenExpired(token)) {
@@ -61,12 +63,9 @@ export default function LoginPage() {
 
     try {
       const response = await login(username, password);
-      // Extract and store the token
       const token = extractToken(response);
       if (token) {
-        // Store in cookies (for the middleware)
         setToken(token, 1);
-        // Also store in localStorage (for client-side usage)
         localStorage.setItem('token', token);
       } else {
         setError('Token manquant dans la reponse du serveur.');
@@ -76,7 +75,6 @@ export default function LoginPage() {
         const profile = buildMockProfile(username);
         localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
       }
-      // Use replace to prevent returning to the login page via the back button
       router.replace('/dashboard');
     } catch (err) {
       if (err instanceof Error) {
@@ -89,9 +87,13 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
+
   return (
     <div className="flex flex-col lg:flex-row h-screen bg-white">
-      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center px-6 md:px-12 py-8 lg:py-0">
+      <div
+        className="w-full lg:w-1/2 flex flex-col justify-center items-center px-6 md:px-12 py-8 lg:py-0"
+        style={{ backgroundColor: '#FFDC00B2' }}
+      >
         <Image
           src="/YAS3.png"
           alt="Logo"
@@ -99,13 +101,25 @@ export default function LoginPage() {
           height={60}
           className="mb-8"
         />
-        <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2 text-center">Bienvenue !</h1>
-        <p className="text-gray-600 text-sm mb-8 text-center">
+        <h1
+          className="text-2xl md:text-3xl font-bold mb-2 text-center"
+          style={{ color: '#00377D' }}
+        >
+          Bienvenue !
+        </h1>
+        <p
+          className="text-sm mb-8 text-center"
+          style={{ color: '#00377D' }}
+        >
           Connectez-vous pour accéder à votre espace
         </p>
         <form onSubmit={handleSubmit} className="w-full max-w-sm" autoComplete="off">
           <div className="mb-6">
-            <label htmlFor="username" className="block text-sm font-medium text-gray-900 mb-2">
+            <label
+              htmlFor="username"
+              className="block text-sm font-medium mb-2"
+              style={{ color: '#00377D' }}
+            >
               Nom d&apos;utilisateur
             </label>
             <input
@@ -119,7 +133,11 @@ export default function LoginPage() {
             />
           </div>
           <div className="mb-6">
-            <label htmlFor="password" className="block text-sm font-medium text-gray-900 mb-2">
+            <label
+              htmlFor="password"
+              className="block text-sm font-medium mb-2"
+              style={{ color: '#00377D' }}
+            >
               Mot de passe
             </label>
             <input
@@ -144,6 +162,7 @@ export default function LoginPage() {
           </Button>
         </form>
       </div>
+
       <div className="hidden lg:flex w-full lg:w-1/2 bg-white flex-col justify-center items-center px-6 md:px-12 py-8">
         <Image
           src="/sss.png"
