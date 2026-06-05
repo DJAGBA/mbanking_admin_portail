@@ -38,7 +38,6 @@ function MenuItemLink({
   isCollapsed: boolean;
 }) {
   const Icon = item.icon;
-
   return (
     <Link
       href={item.href}

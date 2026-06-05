@@ -1,7 +1,6 @@
 'use client';
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-
 interface PaginationProps {
   readonly page: number;
   readonly totalPages: number;
@@ -10,7 +9,6 @@ interface PaginationProps {
   readonly onPageChange: (page: number) => void;
   readonly onLimitChange: (limit: number) => void;
 }
-
 export function Pagination({
   page,
   totalPages,
@@ -20,7 +18,6 @@ export function Pagination({
   onLimitChange,
 }: PaginationProps) {
   if (total === 0) return null;
-
   const startItem = (page - 1) * limit + 1;
   const endItem = Math.min(page * limit, total);
 
@@ -36,7 +33,6 @@ export function Pagination({
         <span className="font-semibold">{endItem}</span> sur{' '}
         <span className="font-semibold">{total}</span> résultats
       </div>
-
       <div className="flex items-center gap-4">
         {/* Sélecteur limite */}
         <div className="flex items-center gap-2">
@@ -54,7 +50,7 @@ export function Pagination({
             ))}
           </select>
         </div>
-
+        
         {/* Navigation pages */}
         <div className="flex items-center gap-2">
           <button

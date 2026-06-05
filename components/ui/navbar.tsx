@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { LogOut, UserCircle, Menu, ChevronLeft, ChevronRight } from 'lucide-react';
+import { LogOut, UserCircle,ChevronLeft, ChevronRight } from 'lucide-react';
 import { removeToken } from '@/lib/tokenUtils';
 import { useSidebar } from '@/lib/sidebar-context';
 
@@ -13,7 +13,7 @@ function Navbar() {
   const { isCollapsed, setIsCollapsed } = useSidebar();
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // Fermer le menu au clic extérieur
+  // closed when clicking outside or pressing Échap
   useEffect(() => {
     if (!showProfileMenu) return;
 
@@ -23,7 +23,7 @@ function Navbar() {
       }
     };
 
-    // Fermer avec Échap
+    // Close on Escape key
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setShowProfileMenu(false);
     };
@@ -41,7 +41,7 @@ function Navbar() {
     removeToken();
     router.push('/login');
   };
-
+  
   return (
     <nav className="bg-blue-900 text-white px-4 sm:px-6 py-3 flex justify-between items-center border-b border-blue-900">
       {/* Toggle sidebar */}
@@ -53,7 +53,6 @@ function Navbar() {
       >
         {isCollapsed ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
       </button>
-
       {/* Menu profil */}
       <div className="relative" ref={menuRef} data-profile-menu>
         <button
@@ -65,14 +64,12 @@ function Navbar() {
         >
           <UserCircle size={20} />
         </button>
-
         {showProfileMenu && (
           <div
             role="menu"
             aria-label="Menu utilisateur"
             className="absolute right-0 mt-2 bg-white text-gray-800 rounded-xl shadow-xl z-50 min-w-52 border border-gray-100 overflow-hidden animate-in fade-in zoom-in-95 duration-150"
           >
-            
             <Link
               href="/profile"
               role="menuitem"
@@ -82,7 +79,6 @@ function Navbar() {
               <UserCircle size={18} className="text-gray-400" />
               <span className="text-sm">Voir mon profil</span>
             </Link>
-
             <button
               role="menuitem"
               onClick={handleLogout}

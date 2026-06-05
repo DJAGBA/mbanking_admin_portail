@@ -58,7 +58,6 @@ export function ConfirmDialog({
         onClick={() => !loading && onCancel()}
         aria-hidden="true"
       />
-
       {/* Dialog */}
       <div
         role="dialog"
@@ -96,7 +95,6 @@ export function ConfirmDialog({
             <X className="w-4 h-4" />
           </button>
         </div>
-
         {/* Body */}
         <div className="px-6 py-4">
           <p
@@ -109,7 +107,6 @@ export function ConfirmDialog({
             <p className="text-sm text-gray-500">{description}</p>
           )}
         </div>
-
         {/* Footer */}
         <div className="px-6 py-4 border-t bg-gray-50 flex gap-3 justify-end rounded-b-xl">
           <button
