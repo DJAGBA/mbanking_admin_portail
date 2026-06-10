@@ -136,7 +136,7 @@ export default function PlansPage() {
               pointsPerHour: plan.pointsPerHour !== null ? Number(plan.pointsPerHour) : 0,
               pointsPerDay: plan.pointsPerDay !== null ? Number(plan.pointsPerDay) : 0,
               description: plan.description || '',
-              active: nvoStatut
+          
             };
             await updatePlan(String(plan.id), payload);
             setPlans(prev => prev.map(p => p.id === plan.id ? { ...p, active: nvoStatut } : p));

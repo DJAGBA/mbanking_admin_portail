@@ -13,7 +13,6 @@ const actionLabels = {
   cancelled: { label: 'Annulé', color: 'bg-red-100 text-red-700' },
 }
 
-// Fonctions utilitaires pour formater les dates
 function formatDate(dateString?: string) {
   if (!dateString) return '—';
   const d = new Date(dateString);
@@ -37,7 +36,7 @@ function translateNotes(notes?: string) {
     case 'After contract renewal':
       return 'Après renouvellement du contrat';
     default:
-      return notes; // sinon on affiche tel quel
+      return notes; 
   }
 }
 
@@ -95,18 +94,17 @@ export function HistoryTable({ history }: historyTableProps) {
                 {translateNotes(item.notes)}
               </span>
             </td>
-
-            {/* Colonne : Date avec l'heure juste en dessous */}
-            <td className="px-6 py-4">
-              <div className="flex flex-col">
-                <span className="text-sm text-gray-900 whitespace-nowrap">
-                  {formatDate(item.changedAt)}
-                </span>
-                <span className="text-xs text-gray-400 mt-0.5">
-                  {formatTime(item.changedAt) && `à ${formatTime(item.changedAt)}`}
-                </span>
-              </div>
+          <td className="px-6 py-4">
+          <div className="flex flex-col">
+          <span className="text-sm text-gray-900 whitespace-nowrap">
+             {formatDate(item.createdAt)}
+          </span>
+         <span className="text-xs text-gray-400 mt-0.5">
+             {formatTime(item.createdAt) && `à ${formatTime(item.createdAt)}`}
+        </span>
+           </div>
             </td>
+
 
           </tr>
         ))}
