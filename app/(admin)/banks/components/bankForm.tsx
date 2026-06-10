@@ -21,7 +21,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
     maxValue: bank?.maxValue || '',
     accountFormat: bank?.accountFormat || '',
     bankCategory: bank?.bankCategory?.toString() || '',
-    bankSpecification: bank?.bankSpecification || 'new',
+    bankSpecification: bank?.bankSpecification || 'New',
     version: bank?.version || 'v1',
     redirectIp: bank?.redirectIp || '',
     bankTokenUrl: bank?.bankTokenUrl || '',
@@ -393,12 +393,16 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-900 mb-2">Validité OTP (secondes)</label>
+                <label className="block text-sm font-semibold text-gray-900 mb-2">
+                  Validité OTP (secondes) <span className="text-red-600">*</span>
+
+                </label>
                 <input
                   type="number"
                   name="otpValidity"
                   value={formData.otpValidity}
                   onChange={handleChange}
+                  required
                   placeholder="Durée de validité de l'OTP en secondes"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />

@@ -108,11 +108,25 @@ export default function RateLimitDetailPage() {
             <p className="text-xs font-mono text-gray-500">{rateLimit.planName}</p>
           </div>
           <div>
-            <p className="text-sm text-gray-500 mb-1">Date de fin</p>
-            <p className="text-gray-900">
-              {rateLimit.endDate ? new Date(rateLimit.endDate).toLocaleDateString('fr-FR') : '—'}
-            </p>
-          </div>
+                <p className="text-sm text-gray-500 mb-1">Date de fin</p>
+                 <p className="text-gray-900">
+                    {rateLimit.endDate ? (
+                          <>
+                         {new Date(rateLimit.endDate).toLocaleDateString('fr-FR')}
+                              <br />
+                         {(() => {
+                        const d = new Date(rateLimit.endDate);
+                       const h = d.getHours();
+                          const m = d.getMinutes();
+                   return h || m
+            ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+            : 'à 23:59';
+        })()}
+      </>
+    ) : '—'}
+  </p>
+           </div>
+
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="bg-gray-50 rounded-lg p-4 text-center">
