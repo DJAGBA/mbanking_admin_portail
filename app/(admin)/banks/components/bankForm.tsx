@@ -21,7 +21,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
     maxValue: bank?.maxValue || '',
     accountFormat: bank?.accountFormat || '',
     bankCategory: bank?.bankCategory?.toString() || '',
-    bankSpecification: bank?.bankSpecification || '',
+    bankSpecification: bank?.bankSpecification || 'new',
     version: bank?.version || 'v1',
     redirectIp: bank?.redirectIp || '',
     bankTokenUrl: bank?.bankTokenUrl || '',
@@ -72,10 +72,16 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
       };
     })
   );
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
+ const handleChange = (
+  e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+) => {
+  const { name, value } = e.target;
+
+  setFormData(prev => ({
+    ...prev,
+    [name]: value,
+  }));
+};
   const toggleService = (key: string) => {
     setServices(prev => prev.map(service =>
     service.key === key ? { ...service, selected: !service.selected } : service
@@ -275,7 +281,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
               </div>
               <div>
                 <label className="block text-sm font-semibold text-gray-900 mb-2">
-                  Catégorie <span className="text-red-600">*</span>
+                   bank Catégorie <span className="text-red-600">*</span>
                 </label>
                 <input
                   type="number"
@@ -288,16 +294,21 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>
-              <div>
-                <label className="block text-sm font-semibold text-gray-900 mb-2">Version</label>
-                <input
-                  type="text"
-                  name="version"
-                  value={formData.version}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
-                />
-              </div>
+             <div>
+  <label className="block text-sm font-semibold text-gray-900 mb-2">
+    Version
+  </label>
+
+  <select
+    name="version"
+    value={formData.version}
+    onChange={handleChange}
+    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+  >
+    <option value="v1">v1</option>
+    <option value="v2">v2</option>
+  </select>
+</div>
               <div>
                 <label className="block text-sm font-semibold text-gray-900 mb-2">Format compte</label>
                 <input
@@ -310,16 +321,22 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-900 mb-2">Spécification</label>
-                <input
-                  type="text"
-                  name="bankSpecification"
-                  value={formData.bankSpecification}
-                  onChange={handleChange}
-                  placeholder="Spécification de la banque"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
-                />
-              </div>
+  <label className="block text-sm font-semibold text-gray-900 mb-2">
+    Bank Specification
+  </label>
+
+  <select
+    name="bankSpecification"
+    value={formData.bankSpecification}
+    onChange={handleChange}
+    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+  >
+    <option value="">Sélectionner</option>
+    <option value="new">new</option>
+    <option value="old">old</option>
+    <option value="OCECCP">OCECCP</option>
+  </select>
+           </div>
               <div>
                 <label className="block text-sm font-semibold text-gray-900 mb-2">IP de redirection</label>
                 <input
@@ -331,6 +348,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>
+              
             </div>
           </div>
           {/* URLs */}
@@ -450,6 +468,8 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                           <option value="1">1</option>
                           <option value="2">2</option>
                           <option value="3">3</option>
+                          <option value="4">4</option>
+                          <option value="5">5</option>
                         </select>
                       </div>
                       <div>

@@ -17,7 +17,7 @@ const MODULES = [
   { key: 'users', label: 'Utilisateurs', icon: Users, color: 'text-[#A78BFA]', bg: 'bg-[#A78BFA]/15', href: '/users', fetch: () => getUsers(1, 1) },
   { key: 'plans', label: 'Plans tarifaires', icon: DollarSign, color: 'text-[#A8E6CF]', bg: 'bg-[#A8E6CF]/20', href: '/plans', fetch: () => getPlans(1, 1) },
   { key: 'rateLimits', label: 'Rate Limits', icon: Zap, color: 'text-[#A78BFA]', bg: 'bg-[#A78BFA]/15', href: '/rate-limits', fetch: () => getRateLimits(1, 1) },
-  { key: 'urlLimits', label: 'URL Limits', icon: Link, color: 'text-[#88D8B0]', bg: 'bg-[#88D8B0]/20', href: '/url-limits', fetch: () => getUrlLimits(1, 1) },
+  { key: 'urlLimits', label: 'URL Limits', icon: Link, color: 'text-[#88D8B0]', bg: 'bg-[#88D8B0]/20', href: '/rate-limits', fetch: () => getUrlLimits(1, 1) },
   { key: 'banks', label: 'Banques', icon: Building2, color: 'text-[#4ECDC4]', bg: 'bg-[#4ECDC4]/10', href: '/banks', fetch: () => getBanks(1, 1) },
 ];
 

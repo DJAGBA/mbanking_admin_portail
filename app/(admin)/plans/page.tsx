@@ -9,11 +9,16 @@ import { PlanForm } from './components/planForm';
 import PlanDetailModal from './components/planDetailModal';
 import { Pagination } from '@/components/ui/pagination';
 import { Plus, RotateCw, AlertCircle, X } from 'lucide-react';
-import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/ui/confirmDialog';
+import { AssignPlanForm } from './components/assignPlanForm';
+import { assignPlan } from '@/services/rate-limits.service';
+import { AssignPlanRequest } from '@/src/types/rate-limit';
+
 export default function PlansPage() {
   const [plans, setPlans] = useState<Plan[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(5);
   const [total, setTotal] = useState(0);
@@ -23,7 +28,19 @@ export default function PlansPage() {
   const [editingPlan, setEditingPlan] = useState<Plan | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  // Retrieving plans from the API
+  const [showAssignForm, setShowAssignForm] = useState(false);
+  const [assigningPlan, setAssigningPlan] = useState<Plan | null>(null);
+
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogConfig, setDialogConfig] = useState<{
+    title: string;
+    message: string;
+    description?: string;
+    isDangerous?: boolean;
+    onConfirm: () => void;
+    onCancel?: () => void;
+  } | null>(null);
+
   const fetchPlans = useCallback(async (options?: { page?: number }) => {
     const nextPage = options?.page ?? page;
     setLoading(true);
@@ -34,6 +51,8 @@ export default function PlansPage() {
         setPlans(response.data.items);
         setTotal(response.data.pagination?.total || 0);
         setTotalPages(response.data.pagination?.totalPages || 0);
+      } else {
+        setPlans([]);
       }
       if (options?.page !== undefined && options.page !== page) {
         setPage(options.page);
@@ -41,6 +60,7 @@ export default function PlansPage() {
     } catch (err: unknown) {
       const error = err as Error;
       setError(error?.message || 'Erreur lors du chargement');
+      setPlans([]);
     } finally {
       setLoading(false);
     }
@@ -50,37 +70,98 @@ export default function PlansPage() {
     fetchPlans();
   }, [fetchPlans]);
 
-  // Creating a plan (100% API)
   const handleCreate = async (data: CreatePlanRequest) => {
     try {
       await createPlan(data);
+      setSuccessMessage('Le plan tarifaire a été créé avec succès !');
       setShowForm(false);
-      // reloading first page from real server
+      setTimeout(() => setSuccessMessage(''), 3000);
       await fetchPlans({ page: 1 });
-      toast.success('Plan créé avec succès !');
     } catch (err: unknown) {
       const error = err as Error;
       setError(error?.message || 'Erreur lors de la création');
     }
   };
 
-  // Updating a plan (100% API)
   const handleUpdate = async (data: UpdatePlanRequest) => {
     try {
       if (editingPlan) {
         await updatePlan(String(editingPlan.id), data);
+        setSuccessMessage('Le plan tarifaire a été modifié avec succès !');
         setEditingPlan(null);
         setShowForm(false);
-        // We refresh the current list from the real server
+        setTimeout(() => setSuccessMessage(''), 3000);
         await fetchPlans();
-        toast.success('Plan modifié avec succès !');
       }
     } catch (err: unknown) {
       const error = err as Error;
       setError(error?.message || 'Erreur lors de la modification');
     }
   };
-  // ========== RENDER CONTENT ==========
+
+  const handleAssign = async (userIds: string[], data: AssignPlanRequest) => {
+    try {
+      await Promise.all(userIds.map(userId => assignPlan(userId, data)));
+      setSuccessMessage(`Plan "${assigningPlan?.displayName}" affecté avec succès !`);
+      setShowAssignForm(false);
+      setAssigningPlan(null);
+      setTimeout(() => setSuccessMessage(''), 3000);
+    } catch (err: unknown) {
+      const error = err as Error;
+      setError(error?.message || "Erreur lors de l'affectation");
+    }
+  };
+
+  const handleToggleStatus = (plan: Plan) => {
+  const isDeactivating = plan.active;
+  setDialogConfig({
+    title: isDeactivating ? "Désactiver le plan tarifaire" : "Activer le plan tarifaire",
+    message: `Êtes-vous sûr de vouloir ${isDeactivating ? 'désactiver' : 'activer'} le plan tarifaire ?`,
+    description: isDeactivating
+      ? "Les utilisateurs liés à ce palier ne pourront plus effectuer de requêtes."
+      : "Ce palier sera de nouveau disponible pour la distribution des quotas.",
+    isDangerous: isDeactivating,
+    onConfirm: () => {
+      setDialogConfig({
+        title: "Confirmation finale",
+        message: `Voulez-vous vraiment ${isDeactivating ? 'désactiver' : 'activer'} le plan "${plan.displayName}" ?`,
+        isDangerous: isDeactivating,
+        onConfirm: async () => {
+          try {
+            const nvoStatut = !plan.active;
+            const payload: UpdatePlanRequest = {
+              name: plan.name,
+              displayName: plan.displayName,
+              pointsPerMinute: plan.pointsPerMinute !== null ? Number(plan.pointsPerMinute) : 0,
+              pointsPerHour: plan.pointsPerHour !== null ? Number(plan.pointsPerHour) : 0,
+              pointsPerDay: plan.pointsPerDay !== null ? Number(plan.pointsPerDay) : 0,
+              description: plan.description || '',
+              active: nvoStatut
+            };
+            await updatePlan(String(plan.id), payload);
+            setPlans(prev => prev.map(p => p.id === plan.id ? { ...p, active: nvoStatut } : p));
+            setDialogOpen(false);
+            setSuccessMessage(`Le plan "${plan.displayName}" a été ${nvoStatut ? 'activé' : 'désactivé'} avec succès !`);
+            setTimeout(() => setSuccessMessage(''), 3000);
+            if (process.env.NEXT_PUBLIC_USE_MOCK !== 'true') {
+              await fetchPlans();
+            }
+          } catch (err: unknown) {
+            const error = err as any;
+            const apiMessage = error?.response?.data?.message || error?.message;
+            setError(`Erreur lors du changement de statut : ${apiMessage || "Serveur injoignable"}`);
+            setDialogOpen(false);
+          }
+        },
+        onCancel: () => setDialogOpen(false),
+      });
+      setDialogOpen(true);
+    },
+    onCancel: () => setDialogOpen(false),
+  });
+  setDialogOpen(true);
+};
+
   function renderContent() {
     if (loading) {
       return (
@@ -90,17 +171,22 @@ export default function PlansPage() {
         </div>
       );
     }
-
     if (plans.length > 0) {
       return (
         <>
           <PlanTable
+            key={plans.map(p => `${p.id}-${p.active}`).join(',')}
             plans={plans}
             onEdit={(plan) => {
               setEditingPlan(plan);
               setShowForm(true);
             }}
             onDetail={(plan) => setSelectedPlan(plan)}
+            onToggleStatus={handleToggleStatus}
+            onAssign={(plan) => {
+              setAssigningPlan(plan);
+              setShowAssignForm(true);
+            }}
           />
           <div className="border-t border-gray-200">
             <Pagination
@@ -140,95 +226,126 @@ export default function PlansPage() {
       </div>
     );
   }
-  // ========== RETURN ==========
+
   return (
-    <div className="space-y-6">
-
-      {/* PLAN DETAIL MODAL */}
-      {selectedPlan && (
-        <PlanDetailModal
-          plan={selectedPlan}
-          onClose={() => setSelectedPlan(null)}
+    <>
+      {dialogConfig && (
+        <ConfirmDialog
+          isOpen={dialogOpen}
+          title={dialogConfig.title}
+          message={dialogConfig.message}
+          description={dialogConfig.description}
+          isDangerous={dialogConfig.isDangerous}
+          confirmText="Confirmer"
+          cancelText="Annuler"
+          onConfirm={dialogConfig.onConfirm}
+          onCancel={() => setDialogOpen(false)}
         />
       )}
 
-      {/* FORM MODAL */}
-      {showForm && (
-        <PlanForm
-          plan={editingPlan}
-          onSubmit={async (data: CreatePlanRequest | UpdatePlanRequest) => {
-            if (editingPlan) {
-              await handleUpdate(data as UpdatePlanRequest);
-            } else {
-              await handleCreate(data as CreatePlanRequest);
-            }
-          }}
+      {showAssignForm && assigningPlan && (
+        <AssignPlanForm
+          initialPlanName={assigningPlan.name}
+          onSubmit={handleAssign}
           onCancel={() => {
-            setShowForm(false);
-            setEditingPlan(null);
+            setShowAssignForm(false);
+            setAssigningPlan(null);
           }}
         />
       )}
 
-      {/* PAGE HEADER */}
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Plans tarifaires</h1>
-        <p className="text-gray-600">Configurez les seuils de consommation et supervisez la distribution des quotas de requêtes par palier temporel.</p>
-      </div>
-
-      {/* ERROR ALERT */}
-      {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-4">
-          <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-          <div className="flex-1">
-            <p className="text-red-800 font-medium">{error}</p>
-          </div>
-          <button onClick={() => setError('')} className="text-red-600 hover:text-red-800 shrink-0">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-      )}
-
-      {/* TOOLBAR */}
-      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-        <PlanFilters
-          active={active}
-          onActiveChange={(value) => {
-            setActive(value);
-            setPage(1);
-          }}
-        />
-        <div className="flex gap-3 shrink-0">
-          <button
-  onClick={async () => {
-    setIsRefreshing(true);
-    await fetchPlans();
-    setIsRefreshing(false);
-  }}
-  disabled={loading || isRefreshing}
-  className="inline-flex items-center gap-2 px-4 py-2.5 font-medium rounded-lg hover:opacity-90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
-  style={{ backgroundColor: '#FFDC00B2', color: '#00377D' }}
->
-  <RotateCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
-  Actualiser
-</button>
-          <button
-            onClick={() => {
-              setEditingPlan(null);
-              setShowForm(true);
+      <div className="space-y-6">
+        {selectedPlan && (
+          <PlanDetailModal
+            plan={selectedPlan}
+            onClose={() => setSelectedPlan(null)}
+          />
+        )}
+        {showForm && (
+          <PlanForm
+            plan={editingPlan}
+            onSubmit={async (data: CreatePlanRequest | UpdatePlanRequest) => {
+              if (editingPlan) {
+                await handleUpdate(data as UpdatePlanRequest);
+              } else {
+                await handleCreate(data as CreatePlanRequest);
+              }
             }}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors"
-          >
-            <Plus className="w-4 h-4" />
-            Créer un plan
-          </button>
+            onCancel={() => {
+              setShowForm(false);
+              setEditingPlan(null);
+            }}
+          />
+        )}
+
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Plans tarifaires</h1>
+          <p className="text-gray-600">Configurez les seuils de consommation et supervisez la distribution des quotas de requêtes par palier temporel.</p>
+        </div>
+
+        {error && (
+          <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-4">
+            <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <p className="text-red-800 font-medium">{error}</p>
+            </div>
+            <button onClick={() => setError('')} className="text-red-600 hover:text-red-800 shrink-0">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        )}
+
+        {successMessage && (
+          <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start gap-4 shadow-sm">
+            <span className="w-2 h-2 rounded-full bg-green-500 shrink-0 mt-2" />
+            <div className="flex-1">
+              <p className="text-green-800 font-semibold">{successMessage}</p>
+            </div>
+            <button onClick={() => setSuccessMessage('')} className="text-green-600 hover:text-green-800 shrink-0">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        )}
+
+        <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+          <PlanFilters
+            active={active}
+            onActiveChange={(value) => {
+              setActive(value);
+              setPage(1);
+            }}
+          />
+          <div className="flex gap-3 shrink-0">
+            <button
+              onClick={async () => {
+                setIsRefreshing(true);
+                await fetchPlans();
+                setIsRefreshing(false);
+              }}
+              disabled={loading || isRefreshing}
+              className="inline-flex items-center gap-2 px-4 py-2.5 font-medium rounded-lg hover:opacity-90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+              style={{ backgroundColor: '#FFDC00B2', color: '#00377D' }}
+            >
+              <RotateCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+              Actualiser
+            </button>
+            <button
+              onClick={() => {
+                setEditingPlan(null);
+                setShowForm(true);
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors"
+            >
+              <Plus className="w-4 h-4" />
+              Créer un plan
+            </button>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+          {renderContent()}
         </div>
       </div>
-
-      {/* CONTENT CARD */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-        {renderContent()}
-      </div>
-    </div>
+    </>
   );
 }

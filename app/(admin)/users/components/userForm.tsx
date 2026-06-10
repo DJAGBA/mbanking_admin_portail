@@ -1,19 +1,31 @@
 'use client';
 
-import { useState, SyntheticEvent, useEffect } from 'react';
+import React, { useState, SyntheticEvent, useEffect } from 'react';
 import { UserData, CreateUserRequest } from '@/src/types/user';
 import { X, AlertCircle, Loader2 } from 'lucide-react';
-// Types
+
+// ==========================================
+// TYPES & INTERFACES
+// ==========================================
+
 interface UserFormProps {
+  /** Existing user data if editing, or null/undefined if creating a new user */
   readonly user?: UserData | null;
+  /** Async callback fired when the form submission passes client-side processing */
   readonly onSubmit: (data: CreateUserRequest) => Promise<void>;
+  /** Callback to close the modal or cancel the current action */
   readonly onCancel: () => void;
 }
+
 interface InputFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label: string;
   error?: string;
 }
-// Reusable input component
+
+// ==========================================
+// REUSABLE INPUT COMPONENT
+// ==========================================
+
 const InputField = ({ label, error, required, id, className, ...props }: InputFieldProps) => (
   <div className="flex flex-col gap-1.5">
     <label htmlFor={id || props.name} className="text-sm font-semibold text-gray-700">
@@ -37,24 +49,31 @@ const InputField = ({ label, error, required, id, className, ...props }: InputFi
     )}
   </div>
 );
+
+// ==========================================
+// MAIN USERFORM COMPONENT
+// ==========================================
+
 export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({}); 
-  const [formData, setFormData] = useState<CreateUserRequest>({
+  
+  // Local state initialized with fields.
+  const [formData, setFormData] = useState<Omit<CreateUserRequest, 'operation'> & { operation: string[] }>({
     username: user?.username || '',
     email: user?.email || '',
     name: user?.name || '',
-    version: user?.version || '',
-    operation: user?.operation || '',
+    version: user?.version || '', 
+    operation: user?.operation ? user.operation.split(',') : [],
     callbackUrl: user?.callbackUrl || '',
     corporateMomoAccount: user?.corporateMomoAccount || '',
     corporateMomoCode: user?.corporateMomoCode || '',
-    momoAlias: user?.momoAlias || '',
-    momoCode: user?.momoCode || '',
+    momoAlias: user?.momoAlias || '', 
     active: user?.active ?? true,
   });
-  // Handle Escape key
+
+  // Global listener for the 'Escape' key to dismiss the modal safely
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => { 
       if (e.key === 'Escape' && !loading) onCancel(); 
@@ -62,28 +81,48 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
   }, [onCancel, loading]);
-  // Handle form field changes
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value, type, checked } = e.target;
+
+  /**
+   * Universal change handler for standard textual inputs and top-level boolean checkboxes
+   */
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const target = e.target as HTMLInputElement;
+    const { name, value, type, checked } = target;
+    
     setFormData(prev => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value,
     }));
-    // Clear the error for the modified field
+    
     if (fieldErrors[name]) {
       setFieldErrors(({ [name]: _, ...rest }) => rest);
     }
   };
-  // Submit handler
+
+  /**
+   * Intercepts standard form submission, converts local arrays into formats expected by the API
+   */
   const handleSubmit = async (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
     setError('');
+    
     try {
-      await onSubmit(formData);
+      const payload = {
+        ...formData,
+        operation: formData.operation.join(','),
+      } as unknown as CreateUserRequest;
+
+      // On attend l'exécution de la requête dans le parent
+      await onSubmit(payload);
+      
+      // En cas de succès, le parent gère le message et on ferme tout de suite la modale
+      onCancel();
+
     } catch (err: unknown) {
       const error = err as Error;
-      const msg = error?.message || 'Erreur lors de la sauvegarde';
+      const msg = error?.message || 'An error occurred while saving';
+      
       if (msg.startsWith('{') || msg.startsWith('[')) {
         try {
           const parsed = JSON.parse(msg);
@@ -92,7 +131,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
             return;
           }
         } catch {
-          // Parsing failed, continue to show raw error
+          // Parsing failed, fallback gracefully
         }
       }
       setError(msg);
@@ -100,22 +139,25 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
       setLoading(false);
     }
   };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Overlay aligned with UserDetailModal */}
+      {/* Background overlay backdrop */}
       <div
         style={{ zIndex: 51 }}
         className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
         onClick={() => !loading && onCancel()}
         aria-hidden="true"
       />
-      {/* Modal */}
+      
+      {/* Centered Modal Content Card */}
       <div className="relative z-60 bg-white rounded-xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[95vh]">
         <form onSubmit={handleSubmit} className="flex flex-col max-h-[95vh]" autoComplete="off">
-          {/* Header */}
+          
+          {/* Form Modal Header */}
           <div className="p-6 border-b flex items-center justify-between">
             <h2 className="text-xl font-bold text-gray-900">
-              {user ? "Modifier l'utilisateur" : 'Nouvel utilisateur'}
+              {user ? "Modify User" : 'Nouvel utilisateur'}
             </h2>
             <button 
               type="button"
@@ -125,16 +167,19 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
               <X size={20}/>
             </button>
           </div>
-          {/* Scrollable body */}
+          
+          {/* Scrollable Container Body */}
           <div className="overflow-y-auto p-6 space-y-8">
-            {/* General error alert */}
+            
+            {/* Global API Failure Error Display */}
             {error && (
               <div className="p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm flex gap-3 rounded-r-lg">
                 <AlertCircle size={18} className="shrink-0"/> 
                 <span>{error}</span>
               </div>
             )}
-            {/* Identity section */}
+            
+            {/* Core Identity Section */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <InputField 
                 label="Nom d'utilisateur" 
@@ -159,99 +204,146 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
                 placeholder="john@example.com"
               />
             </div>
-            {/* Details section */}
+            
+            {/* Application Configuration Section */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <InputField 
                 label="Nom complet" 
                 name="name"
-                  required
+                required
                 maxLength={100}
                 value={formData.name} 
                 onChange={handleChange}
                 placeholder="John Doe"
               />
-              <InputField 
-                label="Version" 
-                name="version"
+              
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="version" className="text-sm font-semibold text-gray-700">
+                  Version <span className="text-red-500">*</span>
+                </label>
+                <select
+                  id="version"
+                  name="version"
                   required
-                maxLength={10}
-                value={formData.version} 
-                onChange={handleChange}
-                placeholder="v1.0"
-              />
-              <InputField 
-                label="Opération" 
-                name="operation"
+                  value={formData.version}
+                  onChange={handleChange}
+                  className={`w-full px-4 py-2 border rounded-lg bg-white text-gray-900 transition-all focus:ring-2 focus:outline-none ${
+                    fieldErrors.version 
+                      ? 'border-red-500 focus:ring-red-200' 
+                      : 'border-gray-300 focus:ring-blue-900/20 focus:border-blue-900'
+                  }`}
+                >
+                  <option value="" disabled>Sélectionnez une Version</option>
+                  <option value="v1">v1</option>
+                  <option value="v2">v2</option>
+                </select>
+                {fieldErrors.version && (
+                  <p className="text-red-600 text-xs mt-1 flex items-center gap-1">
+                    <AlertCircle size={12}/> {fieldErrors.version}
+                  </p>
+                )}
+              </div>
+
+              {/* Operations Authorization Checkboxes Grid */}
+              <div className="flex flex-col gap-2 md:col-span-2">
+                <label className="text-sm font-semibold text-gray-700">
+                  Operations <span className="text-red-500">*</span>
+                </label>
+                <div className="grid grid-cols-2 gap-3 p-4 border border-gray-200 rounded-lg bg-gray-50/50">
+                  {['credit', 'debit', 'bank cashin', 'bank cashout'].map((op) => {
+                    const isChecked = formData.operation.includes(op);
+                    return (
+                      <label key={op} className="flex items-center gap-3 cursor-pointer select-none text-sm font-medium text-gray-800">
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => {
+                            setFormData(prev => {
+                              const updatedOps = prev.operation.includes(op)
+                                ? prev.operation.filter(item => item !== op)
+                                : [...prev.operation, op];
+                              return { ...prev, operation: updatedOps };
+                            });
+                            if (fieldErrors.operation) setFieldErrors(({ operation: _, ...rest }) => rest);
+                          }}
+                          className="w-4 h-4 rounded border-gray-300 text-blue-900 focus:ring-blue-900"
+                        />
+                        <span className="capitalize">{op}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+                {fieldErrors.operation && (
+                  <p className="text-red-600 text-xs flex items-center gap-1"><AlertCircle size={12}/> {fieldErrors.operation}</p>
+                )}
+              </div>
+
+              <div className="md:col-span-2">
+                <InputField 
+                  label="Callback URL" 
+                  name="callbackUrl" 
+                  type="url"
                   required
-                maxLength={50}
-                value={formData.operation} 
-                onChange={handleChange}
-                placeholder="payment"
-              />
-              <InputField 
-                label="Callback URL" 
-                name="callbackUrl" 
-                type="url"
-                  required
-                maxLength={255}
-                value={formData.callbackUrl} 
-                onChange={handleChange}
-                placeholder="https://example.com/callback"
-              />
+                  maxLength={255}
+                  value={formData.callbackUrl} 
+                  onChange={handleChange}
+                  placeholder="https://example.com/callback"
+                />
+              </div>
             </div>
-            {/* MoMo section */}
+            
+            {/* Mobile Money Financial Configuration */}
             <div className="bg-gray-50 p-5 rounded-xl border border-gray-200">
               <h3 className="text-xs font-bold text-gray-400 uppercase mb-4 tracking-widest">
-                Informations MoMo Corporate
+                MoMo Corporate Information
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <InputField 
-                  label="Compte Corporate" 
+                  label="corporateMomoAccount" 
                   name="corporateMomoAccount"
                   maxLength={50}
                   value={formData.corporateMomoAccount} 
                   onChange={handleChange}
-                  placeholder="ACC-12345"
+                  placeholder="corporatemomoaccount"
                 />
                 <InputField 
-                  label="Code Corporate" 
+                  label="corporateMomoCode" 
                   name="corporateMomoCode"
                   maxLength={50}
                   value={formData.corporateMomoCode} 
                   onChange={handleChange}
-                  placeholder="CORP-001"
+                  placeholder="code momo corporate"
                 />
-                <InputField 
-                  label="Alias MoMo" 
-                  name="momoAlias"
-                  maxLength={50}
-                  value={formData.momoAlias} 
-                  onChange={handleChange}
-                  placeholder="John Mobile"
-                />
-                <InputField 
-                  label="Code MoMo" 
-                  name="momoCode"
-                  maxLength={50}
-                  value={formData.momoCode} 
-                  onChange={handleChange}
-                  placeholder="MOMO-001"
-                />
+                
+                <div className="md:col-span-2">
+                  <InputField 
+                    label="momoAlias" 
+                    name="momoAlias"
+                    required
+                    maxLength={50}
+                    value={formData.momoAlias} 
+                    onChange={handleChange}
+                    placeholder="Alias momo"
+                  />
+                </div>
               </div>
             </div>
-            {/* Status */}
-            <label className="flex items-center gap-3 p-4 bg-blue-900/10 rounded-xl cursor-pointer border border-blue-900 hover:bg-blue-900/20 transition-colors w-fit">
-              <input 
-                type="checkbox" 
-                name="active" 
-                checked={formData.active} 
-                onChange={handleChange}
-                className="w-5 h-5 rounded border-gray-300 text-blue-900 focus:ring-blue-900"
-              />
-              <span className="text-sm font-semibold text-blue-900">Utilisateur Actif</span>
-            </label>
+
+            {!user && (
+              <label className="flex items-center gap-3 p-4 bg-blue-900/10 rounded-xl cursor-pointer border border-blue-900 hover:bg-blue-900/20 transition-colors w-fit">
+                <input 
+                  type="checkbox" 
+                  name="active" 
+                  checked={formData.active} 
+                  onChange={handleChange}
+                  className="w-5 h-5 rounded border-gray-300 text-blue-900 focus:ring-blue-900"
+                />
+                <span className="text-sm font-semibold text-blue-900">Activer l'utilisateur</span>
+              </label>
+            )}
           </div>
-          {/* Footer */}
+          
+          {/* Action Footer Buttons */}
           <div className="p-6 border-t bg-gray-50 flex gap-3 rounded-b-xl">
             <button 
               type="button" 
@@ -264,10 +356,10 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
             <button 
               type="submit" 
               disabled={loading}
-              className="flex-1 px-4 py-2.5 bg-blue-900 hover:bg-blue-900 text-white rounded-lg font-semibold transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+              className="flex-1 px-4 py-2.5 bg-blue-900 hover:bg-blue-900/90 text-white rounded-lg font-semibold transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-              {user ? 'Mettre à jour' : "Créer l'utilisateur"}
+              {user ? 'Mettre à jour' : 'Créer un utilisateur'}
             </button>
           </div>
         </form>

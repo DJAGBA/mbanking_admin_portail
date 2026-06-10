@@ -11,7 +11,7 @@ interface RateLimitDetailModalProps {
   userId: string;
   onClose: () => void;
 }
-// Small internal component to avoid repeating styles for displaying label-value pairs in the details tab
+
 const InfoRow = ({ label, value, isLast = false }: {
   label: string;
   value: React.ReactNode;
@@ -22,7 +22,7 @@ const InfoRow = ({ label, value, isLast = false }: {
     <span className="text-gray-900 font-semibold">{value || '—'}</span>
   </div>
 );
-// Main component for the rate limit detail modal, which fetches and displays details and history of a user's rate limit plan
+
 export default function RateLimitDetailModal({ userId, onClose }: RateLimitDetailModalProps) {
   const [rateLimit, setRateLimit] = useState<RateLimit | null>(null);
   const [history, setHistory] = useState<RateLimitHistory[]>([]);
@@ -30,6 +30,7 @@ export default function RateLimitDetailModal({ userId, onClose }: RateLimitDetai
   const [historyLoading, setHistoryLoading] = useState(true);
   const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState<'details' | 'history'>('details');
+
   const fetchDetail = useCallback(async () => {
     try {
       setLoading(true);
@@ -42,7 +43,7 @@ export default function RateLimitDetailModal({ userId, onClose }: RateLimitDetai
       setLoading(false);
     }
   }, [userId]);
-  // Fetch the history of actions performed on the rate limit plan for the user
+
   const fetchHistory = useCallback(async () => {
     try {
       setHistoryLoading(true);
@@ -64,6 +65,7 @@ export default function RateLimitDetailModal({ userId, onClose }: RateLimitDetai
     fetchDetail();
     fetchHistory();
   }, [fetchDetail, fetchHistory]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -79,16 +81,8 @@ export default function RateLimitDetailModal({ userId, onClose }: RateLimitDetai
   if (typeof document === 'undefined') return null;
 
   return createPortal(
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-    >
-      <div
-        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
-        onClick={onClose}
-        aria-hidden="true"
-      />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
       <div
         className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
@@ -103,6 +97,7 @@ export default function RateLimitDetailModal({ userId, onClose }: RateLimitDetai
             <X className="w-5 h-5" />
           </button>
         </div>
+
         <div className="flex border-b bg-gray-50">
           <button
             onClick={() => setActiveTab('details')}
@@ -125,6 +120,7 @@ export default function RateLimitDetailModal({ userId, onClose }: RateLimitDetai
             Historique
           </button>
         </div>
+
         <div className="p-6 overflow-y-auto">
           {loading ? (
             <div className="py-12 flex items-center justify-center">
@@ -163,14 +159,31 @@ export default function RateLimitDetailModal({ userId, onClose }: RateLimitDetai
                 <InfoRow
                   label="Fin"
                   value={
-                    rateLimit.endDate
-                      ? new Date(rateLimit.endDate).toLocaleDateString('fr-FR', {
-                          day: '2-digit', month: '2-digit', year: 'numeric',
-                        })
-                      : '—'
+                    rateLimit.endDate ? (
+                      <div className="flex flex-col text-right">
+                        <span>
+                          {new Date(rateLimit.endDate).toLocaleDateString('fr-FR', {
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric',
+                          })}
+                        </span>
+                        <span>
+                          {(() => {
+                            const d = new Date(rateLimit.endDate);
+                            const h = d.getHours();
+                            const m = d.getMinutes();
+                            return h || m
+                              ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+                              : 'à 23:59';
+                          })()}
+                        </span>
+                      </div>
+                    ) : '—'
                   }
                 />
               </div>
+
               <InfoRow
                 label="Statut"
                 value={
@@ -193,6 +206,7 @@ export default function RateLimitDetailModal({ userId, onClose }: RateLimitDetai
             )
           ) : null}
         </div>
+
         <div className="p-6 border-t bg-gray-50 flex justify-end">
           <button
             onClick={onClose}

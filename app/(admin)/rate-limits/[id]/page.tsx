@@ -102,10 +102,8 @@ export default function RateLimitDetailPage() {
         <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-800">{error}</div>
       )}
       <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <h2 className="text-lg font-bold text-gray-900 mb-6">Plan actif</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
           <div>
-            <p className="text-sm text-gray-500 mb-1">Plan</p>
             <p className="text-gray-900 font-semibold">{rateLimit.planDisplayName}</p>
             <p className="text-xs font-mono text-gray-500">{rateLimit.planName}</p>
           </div>

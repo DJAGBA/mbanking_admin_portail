@@ -2,21 +2,23 @@
 
 import React from 'react';
 import { Plan } from '@/src/types/plan';
-import { Eye, Pencil } from 'lucide-react';
-// Props for the PlanTable component, including the list of plans and action handlers
+import { Eye, Pencil, CheckCircle, XCircle,ClipboardList} from 'lucide-react';
+
 interface PlanTableProps {
   readonly plans: readonly Plan[];
   readonly onEdit: (plan: Plan) => void;
   readonly onDetail?: (plan: Plan) => void;
+  readonly onToggleStatus: (plan: Plan) => void; 
+  readonly onAssign: (plan: Plan) => void; 
 }
-// Props for the status badge, indicating if a plan is active or not
+
 interface ActionButtonProps {
   onClick: () => void;
   icon: React.ElementType;
   label: string;
-  variant?: 'blue' | 'green';
+  variant?: 'blue' | 'green' | 'red' | 'gray' | 'amber';
 }
-// Component to display the status of a plan (active/inactive) with a badge
+
 const StatusBadge = ({ active }: { active: boolean }) => (
   <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold ${
     active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
@@ -25,12 +27,16 @@ const StatusBadge = ({ active }: { active: boolean }) => (
     {active ? 'Actif' : 'Inactif'}
   </span>
 );
-// Reusable action button component with tooltip for plan actions (view details, edit)
+
 const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionButtonProps) => {
   const variants = {
     blue: 'text-blue-900 hover:bg-blue-900/10',
     green: 'text-green-600 hover:bg-green-50',
+    red: 'text-red-600 hover:bg-red-50',
+    gray: 'text-gray-500 hover:bg-gray-100',
+    amber: 'text-amber-600 hover:bg-amber-50',
   };
+
   return (
     <div className="relative group/btn">
       <button 
@@ -38,25 +44,26 @@ const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionBu
         className={`p-2 rounded-lg transition-all ${variants[variant]}`}
         aria-label={label}
       >
-        <Icon className="w-6 h-6" />
+        <Icon className="w-5 h-5" />
       </button>
       <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover/btn:block 
-                       bg-gray-900 text-white text-[10px] py-1 px-2 rounded shadow-lg 
-                       whitespace-nowrap pointer-events-none z-50">
+       bg-gray-900 text-white text-[10px] py-1 px-2 rounded shadow-lg 
+        whitespace-nowrap pointer-events-none z-50">
         {label}
       </span>
     </div>
   );
 };
-// Main component to display a table of plans with their details and actions
-export function PlanTable({ plans, onEdit, onDetail }: PlanTableProps) {
-  if (plans.length === 0) {
+
+export function PlanTable({ plans = [], onEdit, onDetail, onToggleStatus, onAssign }: PlanTableProps) {
+  if (!plans || plans.length === 0) {
     return (
       <div className="py-12 text-center text-gray-400">
         Aucun plan trouvé
       </div>
     );
   }
+
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm text-left bg-white">
@@ -75,7 +82,7 @@ export function PlanTable({ plans, onEdit, onDetail }: PlanTableProps) {
         </thead>
         <tbody className="divide-y divide-gray-100">
           {plans.map((plan) => (
-            <tr key={plan.id} className="hover:bg-gray-50/80 transition-colors group">
+            <tr  key={`${plan.id}-${plan.active}`} className="hover:bg-gray-50/80 transition-colors group">
               <td className="px-4 py-2.5">
                 <span className="font-mono font-medium text-gray-900">{plan.name}</span>
               </td>
@@ -96,28 +103,53 @@ export function PlanTable({ plans, onEdit, onDetail }: PlanTableProps) {
               <td className="px-4 py-2.5">
                 <StatusBadge active={plan.active} />
               </td>
+              
+              {/* Colonne : Créé le (Date + Heure en dessous) */}
               <td className="px-4 py-2.5 hidden md:table-cell">
-                <span className="text-xs text-gray-500 font-mono whitespace-nowrap">
-                  {plan.createdAt
-                    ? new Date(plan.createdAt).toLocaleDateString('fr-FR', {
+                {plan.createdAt ? (
+                  <div className="flex flex-col">
+                    <span className="text-xs text-gray-600 font-mono whitespace-nowrap">
+                      {new Date(plan.createdAt).toLocaleDateString('fr-FR', {
                         day: '2-digit',
                         month: '2-digit',
                         year: 'numeric',
-                      })
-                    : '—'}
-                </span>
+                      })}
+                    </span>
+                    <span className="text-[11px] text-gray-400 font-mono mt-0.5">
+                      à {new Date(plan.createdAt).toLocaleTimeString('fr-FR', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
+                  </div>
+                ) : (
+                  <span className="text-xs text-gray-500 font-mono">—</span>
+                )}
               </td>
+
+              {/* Colonne : Modifié le (Date + Heure en dessous) */}
               <td className="px-4 py-2.5 hidden md:table-cell">
-                <span className="text-xs text-gray-500 font-mono whitespace-nowrap">
-                  {plan.updatedAt
-                    ? new Date(plan.updatedAt).toLocaleDateString('fr-FR', {
+                {plan.updatedAt ? (
+                  <div className="flex flex-col">
+                    <span className="text-xs text-gray-600 font-mono whitespace-nowrap">
+                      {new Date(plan.updatedAt).toLocaleDateString('fr-FR', {
                         day: '2-digit',
                         month: '2-digit',
                         year: 'numeric',
-                      })
-                    : '—'}
-                </span>
+                      })}
+                    </span>
+                    <span className="text-[11px] text-gray-400 font-mono mt-0.5">
+                      à {new Date(plan.updatedAt).toLocaleTimeString('fr-FR', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
+                  </div>
+                ) : (
+                  <span className="text-xs text-gray-500 font-mono">—</span>
+                )}
               </td>
+
               <td className="px-4 py-2.5 pr-6">
                 <div className="flex justify-end items-center gap-1">
                   <ActionButton
@@ -130,6 +162,18 @@ export function PlanTable({ plans, onEdit, onDetail }: PlanTableProps) {
                     label="Modifier"
                     variant="green"
                     onClick={() => onEdit(plan)}
+                  />
+                   <ActionButton
+                     icon={ClipboardList}
+                     label="Affecter un plan"
+                     variant="amber"
+                     onClick={() => onAssign(plan)}
+                  />
+                  <ActionButton
+                    icon={plan.active ? XCircle : CheckCircle}
+                    label={plan.active ? "Désactiver le plan" : "Activer le plan"}
+                    variant={plan.active ? "red" : "green"}
+                    onClick={() => onToggleStatus(plan)}
                   />
                 </div>
               </td>

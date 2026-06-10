@@ -3,13 +3,14 @@
 import { useState } from 'react';
 import { UpdateCustomLimitsRequest, RateLimit } from '@/src/types/rate-limit';
 import { X } from 'lucide-react';
-// Form component for updating custom rate limits for a user
+
 type CustomLimitsFormProps = {
   rateLimit: RateLimit;
   onSubmit: (data: UpdateCustomLimitsRequest) => Promise<void>;
   onCancel: () => void;
 };
-// Main component to display a form for updating custom rate limits for a user, with validation and error handling
+
+// Form component for updating custom rate limits for a user
 export function CustomLimitsForm({ rateLimit, onSubmit, onCancel }: CustomLimitsFormProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -19,12 +20,14 @@ export function CustomLimitsForm({ rateLimit, onSubmit, onCancel }: CustomLimits
     customPointsPerDay: rateLimit.customPointsPerDay?.toString() || '',
     notes: '',
   });
-// Handle input changes for all form fields
+
+  // Handle input changes for all form fields
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
-// Handle form submission for updating custom limits with validation and error handling
+
+  // Handle form submission for updating custom limits with validation and error handling
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -43,11 +46,14 @@ export function CustomLimitsForm({ rateLimit, onSubmit, onCancel }: CustomLimits
       setLoading(false);
     }
   };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="fixed inset-0 bg-black/80 backdrop-blur-sm" onClick={onCancel} />
 
-      <div
+      {/* Remplacement par une balise HTML <form> sémantique */}
+      <form
+        onSubmit={handleSubmit}
         className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
@@ -57,10 +63,11 @@ export function CustomLimitsForm({ rateLimit, onSubmit, onCancel }: CustomLimits
             <h2 className="text-xl font-bold text-gray-900">Limites personnalisées</h2>
             <p className="text-sm text-gray-500 mt-1">{rateLimit.username} — {rateLimit.planDisplayName}</p>
           </div>
-          <button onClick={onCancel} className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg">
+          <button type="button" onClick={onCancel} className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg">
             <X className="w-5 h-5" />
           </button>
         </div>
+
         {/* Corps — scrollable */}
         <div className="p-6 space-y-4 overflow-y-auto flex-1">
           <div className="bg-gray-50 rounded-xl p-4">
@@ -80,9 +87,11 @@ export function CustomLimitsForm({ rateLimit, onSubmit, onCancel }: CustomLimits
               </div>
             </div>
           </div>
+
           {error && (
             <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-red-800 text-sm">{error}</div>
           )}
+
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label className="block text-sm font-semibold text-gray-900 mb-2">Quota/minute</label>
@@ -109,6 +118,7 @@ export function CustomLimitsForm({ rateLimit, onSubmit, onCancel }: CustomLimits
               />
             </div>
           </div>
+
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Notes</label>
             <textarea
@@ -119,16 +129,17 @@ export function CustomLimitsForm({ rateLimit, onSubmit, onCancel }: CustomLimits
             <p className="text-xs text-gray-500 mt-1">{formData.notes.length}/500</p>
           </div>
         </div>
+
         {/* Footer — fixe */}
         <div className="p-6 border-t bg-gray-50 flex gap-3 shrink-0 rounded-b-2xl">
           <button type="button" onClick={onCancel} className="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl">
             Annuler
           </button>
-          <button type="submit" disabled={loading} onClick={handleSubmit} className="flex-1 px-4 py-2.5 bg-blue-900 hover:bg-blue-900 text-white font-medium rounded-xl disabled:opacity-50">
+          <button type="submit" disabled={loading} className="flex-1 px-4 py-2.5 bg-blue-900 hover:bg-blue-900 text-white font-medium rounded-xl disabled:opacity-50">
             {loading ? 'Enregistrement...' : 'Enregistrer'}
           </button>
         </div>
-      </div>
+      </form>
     </div>
   );
 }

@@ -2,22 +2,23 @@
 
 import React from 'react';
 import { RateLimit } from '@/src/types/rate-limit';
-import { Eye, Pencil, XCircle, ClipboardList } from 'lucide-react';
+import { Eye, Pencil, XCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+
 interface RateLimitTableProps {
   readonly rateLimits: RateLimit[];
   readonly onDeactivate: (userId: string) => void;
   readonly onEdit?: (userId: string) => void;
-  readonly onAssign?: (userId: string) => void;
-   readonly onDetail?: (userId: string) => void
+  readonly onDetail?: (userId: string) => void;
 }
+
 interface ActionButtonProps {
   onClick: () => void;
   icon: React.ElementType;
   label: string;
   variant?: 'blue' | 'red' | 'green' | 'amber';
 }
-// Component to display the status of a rate limit (active/inactive) with a badge
+
 const StatusBadge = ({ active }: { active: boolean }) => (
   <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold ${
     active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
@@ -26,7 +27,7 @@ const StatusBadge = ({ active }: { active: boolean }) => (
     {active ? 'Actif' : 'Inactif'}
   </span>
 );
-// Reusable action button component with tooltip for rate limit actions (view details, edit, assign plan, deactivate)
+
 const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionButtonProps) => {
   const variants = {
     blue: 'text-blue-900 hover:bg-blue-50',
@@ -34,6 +35,7 @@ const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionBu
     green: 'text-green-600 hover:bg-green-50',
     amber: 'text-amber-600 hover:bg-amber-50',
   };
+
   return (
     <div className="relative group/btn">
       <button
@@ -51,60 +53,59 @@ const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionBu
     </div>
   );
 };
-// Main component to display a table of rate limits with their details and actions
-export function RateLimitTable({ rateLimits, onDeactivate, onEdit, onAssign }: RateLimitTableProps) {
+
+export function RateLimitTable({ rateLimits, onDeactivate, onEdit, onDetail }: RateLimitTableProps) {
   const router = useRouter();
+
   if (rateLimits.length === 0) {
     return (
       <div className="py-12 text-center text-gray-400">
-        Aucune limite de taux trouvée
+        Aucune affectation trouvée
       </div>
     );
   }
+
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-base text-left bg-white">
         <thead className="bg-gray-50 border-b border-gray-200">
           <tr>
-            <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Plan</th>
-            <th scope="col" className="px-6 py-4 font-semibold text-gray-900 text-center">Req/min</th>
-            <th scope="col" className="px-6 py-4 font-semibold text-gray-900 text-center">Req/h</th>
-            <th scope="col" className="px-6 py-4 font-semibold text-gray-900 text-center">Req/jour</th>
-            <th scope="col" className="px-6 py-4 font-semibold text-gray-900 hidden md:table-cell">Fin</th>
-            <th scope="col" className="px-6 py-4 font-semibold text-gray-900">Statut</th>
-            <th scope="col" className="px-6 py-4 pr-8 font-semibold text-gray-900 text-right">Actions</th>
+            <th className="px-6 py-4 font-semibold text-gray-900">Utilisateur lié</th>
+            <th className="px-6 py-4 font-semibold text-gray-900">Plan attribué</th>
+            <th className="px-6 py-4 font-semibold text-gray-900 hidden md:table-cell">Date de fin</th>
+            <th className="px-6 py-4 font-semibold text-gray-900">Statut</th>
+            <th className="px-6 py-4 pr-8 font-semibold text-gray-900 text-right">Actions</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100">
           {rateLimits.map((item) => (
             <tr key={item.userId} className="hover:bg-gray-50/80 transition-colors group">
               <td className="px-6 py-4">
-                <div>
-                  <p className="font-medium text-gray-900">{item.planDisplayName}</p>
-                  <p className="text-sm font-mono text-gray-500">{item.planName}</p>
-                </div>
+                <p className="font-semibold text-gray-900">{item.username || 'Utilisateur inconnu'}</p>
               </td>
-              <td className="px-6 py-4 text-center">
-                <span className="text-gray-700">
-                  {item.customPointsPerMinute ?? item.pointsPerMinute}
-                </span>
-              </td>
-              <td className="px-6 py-4 text-center">
-                <span className="text-gray-700">
-                  {item.customPointsPerHour ?? item.pointsPerHour}
-                </span>
-              </td>
-              <td className="px-6 py-4 text-center">
-                <span className="text-gray-700">
-                  {item.customPointsPerDay ?? item.pointsPerDay ?? '—'}
-                </span>
+              <td className="px-6 py-4">
+                <p className="font-medium text-gray-900 uppercase text-sm tracking-wider">{item.planDisplayName}</p>
               </td>
               <td className="px-6 py-4 hidden md:table-cell">
-                <span className="text-sm text-gray-500 font-mono whitespace-nowrap">
-                  {item.endDate
-                    ? new Date(item.endDate).toLocaleDateString('fr-FR')
-                    : '—'}
-                </span>
+                <div className="flex flex-col text-sm text-gray-500 font-mono whitespace-nowrap">
+                  <span>
+                    {item.endDate
+                      ? new Date(item.endDate).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+                      : 'Permanent'}
+                  </span>
+                  <span>
+                    {item.endDate
+                      ? (() => {
+                          const d = new Date(item.endDate);
+                          const h = d.getHours();
+                          const m = d.getMinutes();
+                          return h || m
+                            ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+                            : '23:59';
+                        })()
+                      : ''}
+                  </span>
+                </div>
               </td>
               <td className="px-6 py-4">
                 <StatusBadge active={item.active} />
@@ -115,12 +116,6 @@ export function RateLimitTable({ rateLimits, onDeactivate, onEdit, onAssign }: R
                     icon={Eye}
                     label="Voir détails"
                     onClick={() => router.push(`/rate-limits/${item.userId}`)}
-                  />
-                  <ActionButton
-                    icon={ClipboardList}
-                    label="Affecter un plan"
-                    variant="amber"
-                    onClick={() => onAssign?.(String(item.userId))}
                   />
                   <ActionButton
                     icon={Pencil}

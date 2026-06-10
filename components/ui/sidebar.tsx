@@ -8,7 +8,6 @@ import {
   Users,
   DollarSign,
   Zap,
-  Link2,
   Building2,
 } from 'lucide-react';
 import { useSidebar } from '@/lib/sidebar-context';
@@ -23,8 +22,7 @@ const menuItems: MenuItem[] = [
   { label: 'Tableau de bord', href: '/dashboard', icon: LayoutDashboard },
   { label: 'Utilisateurs', href: '/users', icon: Users },
   { label: 'Plans tarifaires', href: '/plans', icon: DollarSign },
-  { label: 'Limites par Plans', href: '/rate-limits', icon: Zap },
-  { label: 'Limites par URLs', href: '/url-limits', icon: Link2 },
+  { label: 'Limites de taux', href: '/rate-limits', icon: Zap },
   { label: 'Banques partenaires', href: '/banks', icon: Building2 },
 ];
 
@@ -93,11 +91,11 @@ export default function Sidebar() {
       </nav>
 
       <div
-  className="px-6 py-4 text-xs text-center text-white"
-  style={{ backgroundColor: '#00377D', color: 'white' }}
->
-  {!displayCollapsed && '© Mbanking-admin 2026'}
-</div>
+        className="px-6 py-4 text-xs text-center text-white"
+        style={{ backgroundColor: '#00377D', color: 'white' }}
+      >
+        {!displayCollapsed && '© Mbanking-admin 2026'}
+      </div>
     </aside>
   );
 }

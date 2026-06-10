@@ -13,12 +13,14 @@ export function ServiceForm({ onSubmit, onCancel }: ServiceFormProps) {
   const [error, setError] = useState('');
   const [formData, setFormData] = useState({ label: '', optionDigit: '', position: '', menuLevelId: '2', operationType: '',});
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+
     setError('');
     try {
       const data: CreateServiceRequest = {

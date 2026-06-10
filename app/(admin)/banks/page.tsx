@@ -59,42 +59,49 @@ export default function BanksPage() {
   }, [fetchBanks]);
   // Handler to create a new bank using the API, with error handling and success notification
   const handleCreate = async (data: CreateBankRequest) => {
-    try {
-      const newBank = await createBank(data);
-      setShowForm(false);
-      if (process.env.NEXT_PUBLIC_USE_MOCK === 'true' && newBank) {
-        setBanks(prev => [newBank, ...prev]);
-        setTotal(prev => prev + 1);
+  try {
+    const newBank = await createBank(data);
+
+    if (process.env.NEXT_PUBLIC_USE_MOCK === 'true' && newBank) {
+      setBanks(prev => [newBank, ...prev]);
+      setTotal(prev => prev + 1);
+    } else {
+      await fetchBanks();
+    }
+
+    toast.success('Banque créée avec succès !');
+    // Fermer le formulaire seulement après succès
+    setShowForm(false);
+  } catch (err: unknown) {
+    const error = err as Error;
+    setError(error?.message || 'Erreur lors de la création');
+  }
+};
+
+const handleUpdate = async (data: UpdateBankRequest) => {
+  try {
+    if (editingBank) {
+      await updateBank(String(editingBank.id), data);
+
+      if (process.env.NEXT_PUBLIC_USE_MOCK === 'true') {
+        setBanks(prev => prev.map(b =>
+          b.id === editingBank.id ? { ...b, ...data } : b
+        ));
       } else {
         await fetchBanks();
       }
-      toast.success('Banque créée avec succès !');
-    } catch (err: unknown) {
-      const error = err as Error;
-      setError(error?.message || 'Erreur lors de la création');
+
+      toast.success('Banque modifiée avec succès !');
+      // Fermer le formulaire seulement après succès
+      setEditingBank(null);
+      setShowForm(false);
     }
-  };
-// Handler to update an existing bank using the API, with error handling and success notification
-  const handleUpdate = async (data: UpdateBankRequest) => {
-    try {
-      if (editingBank) {
-        await updateBank(String(editingBank.id), data);
-        setEditingBank(null);
-        setShowForm(false);
-        if (process.env.NEXT_PUBLIC_USE_MOCK === 'true') {
-          setBanks(prev => prev.map(b =>
-            b.id === editingBank.id ? { ...b, ...data } : b
-          ));
-        } else {
-          await fetchBanks();
-        }
-        toast.success('Banque modifiée avec succès !');
-      }
-    } catch (err: unknown) {
-      const error = err as Error;
-      setError(error?.message || 'Erreur lors de la modification');
-    }
-  };
+  } catch (err: unknown) {
+    const error = err as Error;
+    setError(error?.message || 'Erreur lors de la modification');
+  }
+};
+
 // Handler to open the delete confirmation dialog for a bank, and if confirmed, call the API to delete it with error handling and success notification
   const handleDelete = (id: string) => {
     setDialogConfig({
