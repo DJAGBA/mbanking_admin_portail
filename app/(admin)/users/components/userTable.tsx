@@ -3,6 +3,7 @@
 import React from 'react';
 import { UserData } from '@/src/types/user';
 import { Pencil, XCircle, CheckCircle, RotateCcw, Trash2, Lock, Eye } from 'lucide-react';
+
 interface UserTableProps {
   readonly users: UserData[];
   readonly onEdit: (user: UserData) => void;
@@ -13,12 +14,14 @@ interface UserTableProps {
   readonly onDelete: (id: string) => void;
   readonly onDetail?: (user: UserData) => void;
 }
+
 interface ActionButtonProps {
   onClick: () => void;
   icon: React.ElementType;
   label: string;
   variant?: 'blue' | 'red' | 'purple' | 'yellow' | 'green';
 }
+
 const StatusBadge = ({ active }: { active: boolean }) => (
   <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold ${
     active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
@@ -27,6 +30,7 @@ const StatusBadge = ({ active }: { active: boolean }) => (
     {active ? 'Actif' : 'Inactif'}
   </span>
 );
+
 const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionButtonProps) => {
   const variants = {
     blue: 'text-blue-900 hover:bg-blue-900/10',
@@ -52,8 +56,9 @@ const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionBu
     </div>
   );
 };
-export function UserTable({ 
-  users, onEdit, onActivate, onDeactivate, onResetPassword, onRevokeToken, onDelete, onDetail 
+
+export function UserTable({
+  users, onEdit, onActivate, onDeactivate, onResetPassword, onRevokeToken, onDelete, onDetail
 }: UserTableProps) {
   return (
     <div className="overflow-x-auto">
@@ -76,7 +81,7 @@ export function UserTable({
             </tr>
           ) : (
             users.map((user) => (
-              <tr key={user.id} className="hover:bg-gray-50/80 transition-colors group">
+              <tr key={String(user.id)} className="hover:bg-gray-50/80 transition-colors group">
                 <td className="px-6 py-4">
                   <div>
                     <p className="font-medium text-gray-900">{user.username}</p>
@@ -96,21 +101,21 @@ export function UserTable({
                     <ActionButton icon={Pencil} label="Modifier" onClick={() => onEdit(user)} />
                     {user.active ? (
                       onDeactivate && (
-                        <ActionButton icon={XCircle} label="Désactiver" variant="red" onClick={() => onDeactivate(user.id)} />
+                        <ActionButton icon={XCircle} label="Désactiver" variant="red" onClick={() => onDeactivate(String(user.id))} />
                       )
                     ) : (
                       onActivate && (
-                        <ActionButton icon={CheckCircle} label="Activer" variant="green" onClick={() => onActivate(user.id)} />
+                        <ActionButton icon={CheckCircle} label="Activer" variant="green" onClick={() => onActivate(String(user.id))} />
                       )
                     )}
                     <div className="w-px h-6 bg-gray-200 mx-1 self-center" />
                     {onResetPassword && (
-                      <ActionButton icon={RotateCcw} label="Réinitialiser mot de passe" variant="purple" onClick={() => onResetPassword(user.id)} />
+                      <ActionButton icon={RotateCcw} label="Réinitialiser mot de passe" variant="purple" onClick={() => onResetPassword(String(user.id))} />
                     )}
                     {onRevokeToken && (
-                      <ActionButton icon={Lock} label="Révoquer tokens" variant="yellow" onClick={() => onRevokeToken(user.id)} />
+                      <ActionButton icon={Lock} label="Révoquer tokens" variant="yellow" onClick={() => onRevokeToken(String(user.id))} />
                     )}
-                    <ActionButton icon={Trash2} label="Supprimer" variant="red" onClick={() => onDelete(user.id)} />
+                    <ActionButton icon={Trash2} label="Supprimer" variant="red" onClick={() => onDelete(String(user.id))} />
                   </div>
                 </td>
               </tr>

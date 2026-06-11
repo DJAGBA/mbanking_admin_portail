@@ -12,12 +12,11 @@ import { Plus, RotateCw, AlertCircle, X } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui/confirmDialog';
 
 export default function UsersPage() {
-  // ========== STATE ==========
   const [users, setUsers] = useState<UserData[]>([]);
   const [selectedUser, setSelectedUser] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [successMessage, setSuccessMessage] = useState(''); // State pour le message de succès global
+  const [successMessage, setSuccessMessage] = useState('');
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(5);
   const [total, setTotal] = useState(0);
@@ -27,9 +26,15 @@ export default function UsersPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingUser, setEditingUser] = useState<UserData | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogConfig, setDialogConfig] = useState<{ title: string; message: string; description?: string; isDangerous?: boolean; onConfirm: () => void; onCancel?: () => void;} | null>(null);
+  const [dialogConfig, setDialogConfig] = useState<{
+    title: string;
+    message: string;
+    description?: string;
+    isDangerous?: boolean;
+    onConfirm: () => void;
+    onCancel?: () => void;
+  } | null>(null);
 
-  // ========== FETCH USERS ==========
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -52,18 +57,12 @@ export default function UsersPage() {
     fetchUsers();
   }, [fetchUsers]);
 
-  // ========== HANDLERS ==========
   const handleCreate = async (data: CreateUserRequest) => {
     try {
       const newUser = await createUser(data);
-      
-      // Configuration du message de succès et fermeture
       setSuccessMessage("L'utilisateur a été créé avec succès !");
       setShowForm(false);
-      
-      // Disparition automatique après 3 secondes
       setTimeout(() => setSuccessMessage(''), 3000);
-
       if (process.env.NEXT_PUBLIC_USE_MOCK === 'true' && newUser) {
         const userWithDefaults: UserData = {
           ...newUser,
@@ -86,15 +85,10 @@ export default function UsersPage() {
     try {
       if (editingUser) {
         await updateUser(editingUser.id, data);
-        
-        // Configuration du message de succès et fermeture
         setSuccessMessage("L'utilisateur a été mis à jour avec succès !");
         setEditingUser(null);
         setShowForm(false);
-        
-        // Disparition automatique après 3 secondes
         setTimeout(() => setSuccessMessage(''), 3000);
-
         await fetchUsers();
       }
     } catch (err: unknown) {
@@ -116,12 +110,9 @@ export default function UsersPage() {
           onConfirm: async () => {
             try {
               await deleteUser(id);
-              
-              // Action directe : Fermeture + Bandeau Vert
               setDialogOpen(false);
               setSuccessMessage("L'utilisateur a été supprimé avec succès !");
               setTimeout(() => setSuccessMessage(''), 3000);
-              
               await fetchUsers();
             } catch (err: unknown) {
               const error = err as Error;
@@ -148,16 +139,12 @@ export default function UsersPage() {
           message: "Voulez-vous vraiment activer cet utilisateur ?",
           onConfirm: async () => {
             try {
-              const updatedUser = await activateUser(id);
-              
-              // Action directe : Fermeture + Bandeau Vert
+              await activateUser(id);
               setDialogOpen(false);
               setSuccessMessage("L'utilisateur a été activé avec succès !");
               setTimeout(() => setSuccessMessage(''), 3000);
-
-              if (!updatedUser) {
-                setUsers(prev => prev.map(u => u.id === id ? { ...u, active: true } : u));
-              } else {
+              setUsers(prev => prev.map(u => String(u.id) === String(id) ? { ...u, active: true } : u));
+              if (process.env.NEXT_PUBLIC_USE_MOCK !== 'true') {
                 await fetchUsers();
               }
             } catch (err: unknown) {
@@ -186,16 +173,12 @@ export default function UsersPage() {
           isDangerous: true,
           onConfirm: async () => {
             try {
-              const updatedUser = await deactivateUser(id);
-              
-              // Action directe : Fermeture + Bandeau Vert
+              await deactivateUser(id);
               setDialogOpen(false);
               setSuccessMessage("L'utilisateur a été désactivé avec succès !");
               setTimeout(() => setSuccessMessage(''), 3000);
-
-              if (!updatedUser) {
-                setUsers(prev => prev.map(u => u.id === id ? { ...u, active: false } : u));
-              } else {
+              setUsers(prev => prev.map(u => String(u.id) === String(id) ? { ...u, active: false } : u));
+              if (process.env.NEXT_PUBLIC_USE_MOCK !== 'true') {
                 await fetchUsers();
               }
             } catch (err: unknown) {
@@ -223,8 +206,6 @@ export default function UsersPage() {
           onConfirm: async () => {
             try {
               await resetPassword(id);
-              
-              // Action directe : Fermeture + Bandeau Vert
               setDialogOpen(false);
               setSuccessMessage("Le mot de passe a bien été réinitialisé. Un email a été envoyé.");
               setTimeout(() => setSuccessMessage(''), 3000);
@@ -257,12 +238,9 @@ export default function UsersPage() {
           onConfirm: async () => {
             try {
               await revokeTokens(id);
-              
-              // Action directe : Fermeture + Bandeau Vert avec message personnalisé en français !
               setDialogOpen(false);
               setSuccessMessage("Les jetons de connexion (tokens) ont été révoqués avec succès !");
               setTimeout(() => setSuccessMessage(''), 3000);
-              
               await fetchUsers();
             } catch (err: unknown) {
               const error = err as Error;
@@ -278,7 +256,7 @@ export default function UsersPage() {
     });
     setDialogOpen(true);
   };
-  // ========== RENDER CONTENT ==========
+
   function renderContent() {
     if (loading) {
       return (
@@ -351,10 +329,8 @@ export default function UsersPage() {
     );
   }
 
-  // ========== MAIN RETURN ==========
   return (
     <>
-      {/* CONFIRMATION DIALOG */}
       {dialogConfig && (
         <ConfirmDialog
           isOpen={dialogOpen}
@@ -369,15 +345,13 @@ export default function UsersPage() {
         />
       )}
       <div className="space-y-6">
-        {/* PAGE HEADER */}
         <div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Utilisateurs</h1>
           <p className="text-gray-600">
             Administrez les comptes utilisateurs, gérez les habilitations et surveillez les accès à la plateforme mbanking.
           </p>
         </div>
-        
-        {/* ERROR ALERT */}
+
         {error && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-4">
             <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
@@ -390,9 +364,8 @@ export default function UsersPage() {
           </div>
         )}
 
-        {/* SUCCESS ALERT */}
         {successMessage && (
-          <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start gap-4 shadow-sm animate-fadeIn">
+          <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start gap-4 shadow-sm">
             <span className="w-2 h-2 rounded-full bg-green-500 shrink-0 mt-2" />
             <div className="flex-1">
               <p className="text-green-800 font-semibold">{successMessage}</p>
@@ -403,7 +376,6 @@ export default function UsersPage() {
           </div>
         )}
 
-        {/* FORM MODAL */}
         {showForm && (
           <UserForm
             user={editingUser}
@@ -420,8 +392,7 @@ export default function UsersPage() {
             }}
           />
         )}
-        
-        {/* TOOLBAR */}
+
         <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
           <div className="flex-1 min-w-0">
             <input
@@ -432,10 +403,7 @@ export default function UsersPage() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-4 py-2.5 border border-blue-900 rounded-lg 
-                       text-gray-900 placeholder-gray-400 
-                       focus:outline-none focus:ring-2 focus:ring-blue-900 
-                       focus:border-transparent transition-all bg-white"
+              className="w-full px-4 py-2.5 border border-blue-900 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent transition-all bg-white"
             />
           </div>
           <div className="flex gap-3 shrink-0">
@@ -460,8 +428,7 @@ export default function UsersPage() {
             </button>
           </div>
         </div>
-        
-        {/* FILTERS */}
+
         <UserFilters
           search={search}
           active={active}
@@ -474,8 +441,7 @@ export default function UsersPage() {
             setPage(1);
           }}
         />
-        
-        {/* CONTENT CARD */}
+
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
           {renderContent()}
         </div>
