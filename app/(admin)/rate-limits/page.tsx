@@ -100,23 +100,29 @@ export default function LimitesPage() {
           message: 'Voulez-vous vraiment continuer ?',
           isDangerous: currentStatus,
           onConfirm: async () => {
-            try {
-              await deactivateUserPlan(userId);
-              setRateLimitsDialogOpen(false);
-              await fetchRateLimits();
-              showSuccess(`Le plan de l'utilisateur ${target?.username || ''} a été ${actionText} avec succès !`);
-            } catch (err: unknown) {
-              const error = err as Error;
-              setRateLimitsDialogOpen(false);
-              setRateLimitsError(error?.message || 'Erreur lors de la modification du plan');
-            }
+           try {
+             await deactivateUserPlan(userId);
+             setRateLimitsDialogOpen(false);
+  
+             setRateLimits((prevLimits) => 
+             prevLimits.map(r => 
+             String(r.userId) === userId 
+            ? { ...r, active: !currentStatus } 
+          : r
+                )
+                 );
+  showSuccess(`Le plan de l'utilisateur ${target?.username || ''} a été ${actionText} avec succès !`);
+} catch (err: unknown) {
+  const error = err as Error;
+  setRateLimitsDialogOpen(false);
+  setRateLimitsError(error?.message || 'Erreur lors de la modification du plan');
+}
           },
         });
       },
     });
     setRateLimitsDialogOpen(true);
   };
-
   const handleEdit = (userId: string) => {
     const rateLimit = rateLimits.find(r => String(r.userId) === userId);
     if (rateLimit) {

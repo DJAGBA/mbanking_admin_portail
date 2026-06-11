@@ -36,12 +36,18 @@ export function UrlTable({ urls, onDelete }: UrlTableProps) {
                 <span className="font-mono font-medium text-gray-900">{url.url}</span>
               </td>
               <td className="px-6 py-4">
-                <span className="text-gray-600">
-                  {url.createdAt
-                    ? new Date(url.createdAt).toLocaleDateString('fr-FR')
-                    : '—'}
-                </span>
-              </td>
+  <span className="text-gray-600">
+    {url.createdAt
+      ? new Date(url.createdAt).toLocaleString('fr-FR', {
+          day: 'numeric',
+          month: 'numeric',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        }).replace(' ', ' à ')
+      : '—'}
+  </span>
+</td>
               <td className="px-6 py-4">
                 <div className="flex justify-end items-center gap-2">
                   {/* Détail (Eye) */}

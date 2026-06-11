@@ -19,11 +19,12 @@ export type RateLimit = {
 }
 
 export type RateLimitHistory = {
+  changedAt(changedAt: any): unknown
   id: number
   action: 'created' | 'updated' | 'expired' | 'cancelled'
   planName: string
-  createdAt: string
   notes?: string
+  changedAt: string
 }
 
 export type AssignPlanRequest = {

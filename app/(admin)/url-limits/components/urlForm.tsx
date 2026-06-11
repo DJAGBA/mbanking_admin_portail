@@ -74,9 +74,6 @@ export function UrlForm({ onSubmit, onCancel }: UrlFormProps) {
               title="Format attendu: /segment/segment, avec lettres minuscules, chiffres et tirets"
               className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white font-mono"
             />
-            <p className="text-xs text-gray-500 mt-1">
-              Path complet de l'endpoint proxifié dans la gateway
-            </p>
           </div>
           {/* FOOTER */}
           <div className="flex gap-3 pt-2">

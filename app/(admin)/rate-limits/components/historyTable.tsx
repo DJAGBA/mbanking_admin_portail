@@ -97,10 +97,10 @@ export function HistoryTable({ history }: historyTableProps) {
           <td className="px-6 py-4">
           <div className="flex flex-col">
           <span className="text-sm text-gray-900 whitespace-nowrap">
-             {formatDate(item.createdAt)}
+            {formatDate(item.changedAt)}
           </span>
          <span className="text-xs text-gray-400 mt-0.5">
-             {formatTime(item.createdAt) && `à ${formatTime(item.createdAt)}`}
+             {formatTime(item.changedAt) && `à ${formatTime(item.changedAt)}`}
         </span>
            </div>
             </td>
