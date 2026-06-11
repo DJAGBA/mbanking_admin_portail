@@ -348,7 +348,6 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
               </div>
-              
             </div>
           </div>
           {/* URLs */}
@@ -363,9 +362,9 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                 { name: 'bankBalanceEnquiryUrl', label: 'URL Solde' },
                 { name: 'bankCheckStatusUrl', label: 'URL Check Status' },
                 { name: 'bankFailedNotifUrl', label: 'URL Failed Notif' },
-                { name: 'bankToWalletTransferUrl', label: 'URL Banque → Wallet' },
-                { name: 'walletToBankTransferUrl', label: 'URL Wallet → Banque' },
-                { name: 'bankToBankTransferUrl', label: 'URL Banque → Banque' },
+                { name: 'bankToWalletTransferUrl', label: <>URL Banque → Wallet <span className="text-red-600">*</span></>, required: true                 },
+                { name: 'walletToBankTransferUrl', label: <>URL Wallet → Banque <span className="text-red-600">*</span></>,  required: true},
+                { name: 'bankToBankTransferUrl',label: <>URL Banque → Banque <span className="text-red-600">*</span></>,required: true},
                 { name: 'bankMiniStatementUrl', label: 'URL Mini-relevé' },
                 { name: 'bankFeesUrl', label: 'URL Frais' },
               ].map(({ name, label }) => (
@@ -382,12 +381,14 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                 </div>
               ))}
               <div>
-                <label className="block text-sm font-semibold text-gray-900 mb-2">Seuil mini-relevé</label>
+                <label className="block text-sm font-semibold text-gray-900 mb-2">
+                  Seuil mini-relevé <span className="text-red-600">*</span></label>
                 <input
                   type="number"
                   name="miniStatementTreshold"
                   value={formData.miniStatementTreshold}
                   onChange={handleChange}
+                  required
                   placeholder="Montant minimum pour mini-relevé"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
                 />
