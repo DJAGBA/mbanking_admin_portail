@@ -261,7 +261,7 @@ export default function UsersPage() {
     if (loading) {
       return (
         <div className="py-20 flex flex-col items-center justify-center">
-          <div className="w-10 h-10 rounded-full border-4 border-gray-200 border-t-blue-900 animate-spin mb-4"></div>
+          <div className="w-10 h-10 rounded-full border-4 border-gray-200 border-t-primary animate-spin mb-4"></div>
           <p className="text-gray-600 font-medium">Chargement...</p>
         </div>
       );
@@ -320,7 +320,7 @@ export default function UsersPage() {
             setEditingUser(null);
             setShowForm(true);
           }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-white font-medium rounded-lg transition-colors bg-blue-900 hover:bg-blue-900"
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-white font-medium rounded-lg transition-colors bg-primary hover:bg-primary"
         >
           <Plus className="w-4 h-4" />
           Créer un utilisateur
@@ -403,7 +403,7 @@ export default function UsersPage() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-4 py-2.5 border border-blue-900 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent transition-all bg-white"
+              className="w-full px-4 py-2.5 border border-primary rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all bg-white"
             />
           </div>
           <div className="flex gap-3 shrink-0">
@@ -411,7 +411,7 @@ export default function UsersPage() {
               onClick={() => fetchUsers()}
               disabled={loading}
               className="inline-flex items-center gap-2 px-4 py-2.5 font-medium rounded-lg hover:opacity-90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
-              style={{ backgroundColor: '#FFDC00B2', color: '#00377D' }}
+              style={{ backgroundColor: '#FFD100', color: '#00377D' }}
             >
               <RotateCw className="w-4 h-4" />
               Actualiser
@@ -421,7 +421,7 @@ export default function UsersPage() {
                 setEditingUser(null);
                 setShowForm(true);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-white font-medium rounded-lg transition-colors whitespace-nowrap bg-blue-900 hover:bg-blue-900"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-white font-medium rounded-lg transition-colors whitespace-nowrap bg-primary hover:bg-primary"
             >
               <Plus className="w-4 h-4" />
               Créer un utilisateur

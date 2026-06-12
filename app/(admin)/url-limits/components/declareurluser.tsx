@@ -135,8 +135,8 @@ export function DeclareUrlUserWizard({ onSubmit, onCancel }: any) {
           <div className="flex items-center gap-4">
             {[1, 2, 3, 4].map((s) => (
               <div key={s} className="flex-1 flex flex-col gap-2">
-                <div className={`h-2 rounded-full transition-all duration-500 ${s <= step ? 'bg-blue-900' : 'bg-gray-100'}`} />
-                <span className={`text-[10px] uppercase font-bold tracking-wider ${s === step ? 'text-blue-900' : 'text-gray-400'}`}>
+                <div className={`h-2 rounded-full transition-all duration-500 ${s <= step ? 'bg-primary' : 'bg-gray-100'}`} />
+                <span className={`text-[10px] uppercase font-bold tracking-wider ${s === step ? 'text-primary' : 'text-gray-400'}`}>
                   {s === 1 ? 'URL' : s === 2 ? 'Utilisateurs' : s === 3 ? 'Quotas' : 'Résumé'}
                 </span>
               </div>
@@ -164,7 +164,7 @@ export function DeclareUrlUserWizard({ onSubmit, onCancel }: any) {
                 placeholder="ex: /mpay-debit/v1/process"
                 pattern="^/[a-z0-9-]+(?:/[a-z0-9-]+)*$"
                 title="Format attendu: /segment/segment, avec lettres minuscules, chiffres et tirets"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white font-mono"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white font-mono"
               />
               <p className="text-xs text-gray-500 mt-1">
                 Path complet de l'endpoint proxifié dans la gateway
@@ -182,7 +182,7 @@ export function DeclareUrlUserWizard({ onSubmit, onCancel }: any) {
                 placeholder="Rechercher par nom ou email..."
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-900 text-sm text-gray-900"
+                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-primary text-sm text-gray-900"
               />
               {usersLoading ? (
                 <div className="py-8 text-center text-gray-500">Chargement des utilisateurs...</div>
@@ -195,9 +195,9 @@ export function DeclareUrlUserWizard({ onSubmit, onCancel }: any) {
                       <div
                         key={u.id}
                         onClick={() => handleUserToggle(u)}
-                        className={`flex items-center p-4 cursor-pointer hover:bg-white transition-all ${selectedUsers.some(su => su.id === u.id) ? 'bg-blue-50' : ''}`}
+                        className={`flex items-center p-4 cursor-pointer hover:bg-white transition-all ${selectedUsers.some(su => su.id === u.id) ? 'bg-primary' : ''}`}
                       >
-                        <div className={`w-5 h-5 rounded border flex items-center justify-center mr-4 shrink-0 ${selectedUsers.some(su => su.id === u.id) ? 'bg-blue-900 border-blue-900' : 'bg-white border-gray-300'}`}>
+                        <div className={`w-5 h-5 rounded border flex items-center justify-center mr-4 shrink-0 ${selectedUsers.some(su => su.id === u.id) ? 'bg-primary border-primary' : 'bg-white border-gray-300'}`}>
                           {selectedUsers.some(su => su.id === u.id) && <Check className="w-3 h-3 text-white" />}
                         </div>
                         <div>
@@ -240,7 +240,7 @@ export function DeclareUrlUserWizard({ onSubmit, onCancel }: any) {
                     onChange={handleChange}
                     min={1}
                     placeholder="10"
-                    className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-900 text-gray-900"
+                    className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-primary text-gray-900"
                   />
                 </div>
                 <div>
@@ -254,7 +254,7 @@ export function DeclareUrlUserWizard({ onSubmit, onCancel }: any) {
                     onChange={handleChange}
                     min={1}
                     placeholder="500"
-                    className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-900 text-gray-900"
+                    className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-primary text-gray-900"
                   />
                 </div>
                 <div>
@@ -266,7 +266,7 @@ export function DeclareUrlUserWizard({ onSubmit, onCancel }: any) {
                     onChange={handleChange}
                     min={1}
                     placeholder="Optionnel"
-                    className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-900 text-gray-900"
+                    className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-primary text-gray-900"
                   />
                 </div>
               </div>
@@ -277,7 +277,7 @@ export function DeclareUrlUserWizard({ onSubmit, onCancel }: any) {
             <div className="space-y-6">
               <div className="bg-gray-50 rounded-2xl p-6 border border-gray-200">
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="p-2 bg-blue-900 rounded-lg">
+                  <div className="p-2 bg-primary rounded-lg">
                     <CheckCircle2 className="w-5 h-5 text-white" />
                   </div>
                   <h3 className="text-lg font-bold text-gray-900">Résumé</h3>
@@ -331,7 +331,7 @@ export function DeclareUrlUserWizard({ onSubmit, onCancel }: any) {
             <button
               type="button"
               onClick={nextStep}
-              className="flex-[2] px-8 py-3 bg-blue-900 hover:bg-blue-900 text-white font-semibold rounded-lg transition-all flex items-center justify-center gap-2"
+              className="flex-[2] px-8 py-3 bg-primary hover:bg-primary text-white font-semibold rounded-lg transition-all flex items-center justify-center gap-2"
             >
               Suivant <ChevronRight className="w-4 h-4" />
             </button>
@@ -340,7 +340,7 @@ export function DeclareUrlUserWizard({ onSubmit, onCancel }: any) {
               type="button"
               onClick={handleSubmit}
               disabled={loading}
-              className="flex-[2] px-8 py-3 bg-blue-900 hover:bg-blue-900 text-white font-semibold rounded-lg transition-all disabled:opacity-50"
+              className="flex-[2] px-8 py-3 bg-primary hover:bg-primary text-white font-semibold rounded-lg transition-all disabled:opacity-50"
             >
               {loading ? 'Traitement...' : 'Confirmer'}
             </button>

@@ -185,7 +185,7 @@ export default function BankDetailPage() {
   if (loading) {
     return (
       <div className="py-20 flex flex-col items-center justify-center">
-        <div className="w-10 h-10 rounded-full border-4 border-gray-200 border-t-blue-900 animate-spin mb-4" />
+        <div className="w-10 h-10 rounded-full border-4 border-gray-200 border-primary animate-spin mb-4" />
         <p className="text-gray-600 font-medium">Chargement...</p>
       </div>
     );
@@ -194,7 +194,7 @@ export default function BankDetailPage() {
   if (!bank) {
     return (
       <div className="space-y-6">
-        <button onClick={() => router.back()} className="flex items-center gap-2 text-blue-900 hover:text-blue-900">
+        <button onClick={() => router.back()} className="flex items-center gap-2 text-primary hover:text-primary">
           <ArrowLeft className="w-4 h-4" /> Retour
         </button>
         <p className="text-gray-600">Banque introuvable</p>
@@ -223,7 +223,7 @@ export default function BankDetailPage() {
           <div>
             <button
               onClick={() => router.back()}
-              className="flex items-center gap-2 text-blue-900 hover:text-blue-900 mb-4"
+              className="flex items-center gap-2 text-primary hover:text-primary mb-4"
             >
               <ArrowLeft className="w-4 h-4" /> Retour
             </button>
@@ -239,9 +239,9 @@ export default function BankDetailPage() {
           <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-4">
             <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="text-red-800 font-medium">{error}</p>
+              <p className="text-red-600 font-medium">{error}</p>
             </div>
-            <button onClick={() => setError('')} className="text-red-600 hover:text-red-800 shrink-0">
+            <button onClick={() => setError('')} className="text-red-600 hover:text-red-600 shrink-0">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -329,7 +329,7 @@ export default function BankDetailPage() {
               <button
                 onClick={handleSaveServices}
                 disabled={savingServices}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-900 hover:bg-blue-900 text-white font-medium rounded-lg transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary text-white font-medium rounded-lg transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Enregistrer
               </button>
@@ -344,7 +344,7 @@ export default function BankDetailPage() {
                       type="checkbox"
                       checked={service.selected}
                       onChange={() => toggleService(service.key)}
-                      className="h-4 w-4 rounded border-gray-300 text-blue-900 focus:ring-blue-900"
+                      className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
                     />
                     {service.label}
                   </label>
@@ -361,7 +361,7 @@ export default function BankDetailPage() {
                         required={service.selected}
                         disabled={!service.selected}
                         min={1}
-                        className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white disabled:bg-gray-100"
+                        className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white disabled:bg-gray-100"
                       />
                     </div>
                     <div>
@@ -375,7 +375,7 @@ export default function BankDetailPage() {
                         required={service.selected}
                         disabled={!service.selected}
                         min={1}
-                        className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white disabled:bg-gray-100"
+                        className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white disabled:bg-gray-100"
                       />
                     </div>
                     <div>
@@ -387,7 +387,7 @@ export default function BankDetailPage() {
                         onChange={(e) => handleServiceChange(service.key, 'menuLevelId', e.target.value)}
                         required={service.selected}
                         disabled={!service.selected}
-                        className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white disabled:bg-gray-100"
+                        className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white disabled:bg-gray-100"
                       >
                         <option value="1">1</option>
                         <option value="2">2</option>
@@ -401,7 +401,7 @@ export default function BankDetailPage() {
                         value={service.code}
                         onChange={(e) => handleServiceChange(service.key, 'code', e.target.value)}
                         disabled={!service.selected}
-                        className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white disabled:bg-gray-100"
+                        className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white disabled:bg-gray-100"
                       />
                     </div>
                   </div>

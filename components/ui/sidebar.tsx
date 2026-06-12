@@ -42,8 +42,8 @@ function MenuItemLink({
       title={isCollapsed ? item.label : undefined}
       className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
         active
-          ? 'bg-[#00377D] text-white font-semibold'
-          : 'text-[#00377D] hover:bg-[#00377D] hover:text-white'
+          ? 'bg-primary text-white font-semibold'
+          : 'text-primary hover:bg-primary hover:text-white'
       }`}
     >
       <Icon size={20} />
@@ -61,11 +61,11 @@ export default function Sidebar() {
 
   return (
     <aside
-      className={`border-r flex flex-col h-screen fixed left-0 top-0 z-50 transition-all duration-300 ease-in-out bg-[#FAE251] border-[#E6D941] ${
+      className={`border-r flex flex-col h-screen fixed left-0 top-0 z-50 transition-all duration-300 ease-in-out bg-secondary border-secondary ${
         displayCollapsed ? 'w-20' : 'w-64'
       }`}
     >
-      <div className="px-6 py-8 border-b border-[#E6D941] flex items-center justify-center">
+      <div className="px-6 py-8 border-b border-secondary flex items-center justify-center">
         <Image
           src="/YAS3.png"
           alt="YAS Bank Logo"

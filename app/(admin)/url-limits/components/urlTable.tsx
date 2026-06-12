@@ -48,7 +48,7 @@ export function UrlTable({ urls, onDelete }: UrlTableProps) {
                   <div className="relative group/btn">
                     <button
                       onClick={() => router.push(`/url-limits/${url.id}`)}
-                      className="p-2 rounded-lg text-blue-900 hover:bg-blue-50 transition-colors"
+                      className="p-2 rounded-lg text-primary hover:bg-primary transition-colors"
                     >
                       <Eye className="w-6 h-6" />
                     </button>

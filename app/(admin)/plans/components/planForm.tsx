@@ -108,7 +108,7 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
                 maxLength={50}
                 autoComplete="off"
                 placeholder="ex: Free, standard, premium..."
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent bg-white disabled:bg-gray-100 disabled:cursor-not-allowed"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white disabled:bg-gray-100 disabled:cursor-not-allowed"
               />
               <p className="text-xs text-gray-500 mt-1 text-right">
                 {formData.name.length} / 50
@@ -130,7 +130,7 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
                 maxLength={100}
                 autoComplete="off"
                 placeholder="ex: Free Plan, Standard Plan, Premium Plan..."
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent bg-white"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white"
               />
               <p className="text-xs text-gray-500 mt-1 text-right">
                 {formData.displayName.length} / 100
@@ -154,7 +154,7 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
                   min={1}
                   autoComplete="off"
                   placeholder="60"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white"
                 />
               </div>
 
@@ -173,7 +173,7 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
                   min={1}
                   autoComplete="off"
                   placeholder="1000"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white"
                 />
               </div>
 
@@ -192,7 +192,7 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
                   min={1}
                   autoComplete="off"
                   placeholder="10000"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white"
                 />
               </div>
             </div>
@@ -210,7 +210,7 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
     maxLength={255}
     autoComplete="off"
     placeholder="Description du plan (optionnelle)"
-    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 focus:border-transparent bg-white resize-none"
+    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white resize-none"
   />
   <p className="text-xs text-gray-500 mt-1 text-right">
     {(formData.description || '').length} / 255
@@ -230,7 +230,7 @@ export function PlanForm({ plan, onSubmit, onCancel }: PlanFormProps) {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 px-4 py-2.5 text-white font-semibold rounded-lg bg-blue-900 hover:bg-blue-900/90 transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                className="flex-1 px-4 py-2.5 text-white font-semibold rounded-lg bg-primary hover:bg-primary/90 transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                 {loading ? 'Enregistrement...' : plan ? 'Modifier' : 'Créer'}

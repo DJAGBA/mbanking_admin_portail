@@ -130,7 +130,7 @@ export default function UrlLimitDetailPage() {
   if (loading) {
     return (
       <div className="py-20 flex flex-col items-center justify-center">
-        <div className="w-10 h-10 rounded-full border-4 border-gray-200 border-t-blue-900 animate-spin mb-4" />
+        <div className="w-10 h-10 rounded-full border-4 border-gray-200 border-t-primary animate-spin mb-4" />
         <p className="text-gray-600 font-medium">Chargement...</p>
       </div>
     );
@@ -139,7 +139,7 @@ export default function UrlLimitDetailPage() {
   if (!urlLimit) {
     return (
       <div className="space-y-6">
-        <button onClick={() => router.back()} className="flex items-center gap-2 text-blue-900 hover:text-blue-900">
+        <button onClick={() => router.back()} className="flex items-center gap-2 text-primary hover:text-primary">
           <ArrowLeft className="w-4 h-4" /> Retour
         </button>
         <p className="text-gray-600">URL introuvable</p>
@@ -184,7 +184,7 @@ export default function UrlLimitDetailPage() {
         <div>
           <button
             onClick={() => router.back()}
-            className="flex items-center gap-2 text-blue-900 hover:text-blue-900 mb-4"
+            className="flex items-center gap-2 text-primary hover:text-primary mb-4"
           >
             <ArrowLeft className="w-4 h-4" /> Retour
           </button>
@@ -225,7 +225,7 @@ export default function UrlLimitDetailPage() {
             <h2 className="text-lg font-bold text-gray-900">Utilisateurs configurés</h2>
             <button
               onClick={() => { setEditingUser(null); setShowForm(true); }}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-900 hover:bg-blue-900 text-white font-medium rounded-lg transition-colors text-sm"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary text-white font-medium rounded-lg transition-colors text-sm"
             >
               <Plus className="w-4 h-4" /> Assigner des limites à un utilisateur
             </button>
@@ -233,7 +233,7 @@ export default function UrlLimitDetailPage() {
 
           {usersLoading ? (
             <div className="py-12 flex items-center justify-center">
-              <div className="w-8 h-8 rounded-full border-4 border-gray-200 border-t-blue-900 animate-spin" />
+              <div className="w-8 h-8 rounded-full border-4 border-gray-200 border-t-primary animate-spin" />
             </div>
           ) : (
             <>

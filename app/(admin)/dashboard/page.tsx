@@ -128,8 +128,8 @@ export default function DashboardPage() {
               onClick={() => setPeriod(p)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
                 period === p
-                  ? 'bg-[#00377D] text-white border-[#00377D]'
-                  : 'bg-white text-gray-600 border-gray-200 hover:border-[#00377D]'
+                  ? 'bg-primary text-white border-primary'
+                  : 'bg-white text-gray-600 border-gray-200 hover:border-primary'
               }`}
             >
               {p === 'week' ? 'Semaine' : 'Mois'}
@@ -144,7 +144,7 @@ export default function DashboardPage() {
               <YAxis tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
               <Tooltip contentStyle={{ borderRadius: '12px', border: '1px solid #e5e7eb', fontSize: '12px' }} />
               <Bar dataKey="utilisateurs" fill="#00377D" radius={[6, 6, 0, 0]} name="Utilisateurs" />
-              <Bar dataKey="plans" fill="#FFDC00" radius={[6, 6, 0, 0]} name="Plans" />
+              <Bar dataKey="plans" fill="#FFD100" radius={[6, 6, 0, 0]} name="Plans" />
               <Bar dataKey="banques" fill="#fd9644" radius={[6, 6, 0, 0]} name="Banques" />
             </BarChart>
           </ResponsiveContainer>

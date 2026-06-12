@@ -75,7 +75,7 @@ export default function PlanDetailPage() {
   if (!plan) {
     return (
       <div className="space-y-6">
-        <button onClick={() => router.back()} className="flex items-center gap-2 text-blue-900 hover:text-blue-900">
+        <button onClick={() => router.back()} className="flex items-center gap-2 text-primary hover:text-primary">
           <ArrowLeft className="w-4 h-4" /> Retour
         </button>
         <p className="text-gray-600">Plan non trouvé</p>
@@ -89,7 +89,7 @@ export default function PlanDetailPage() {
         <div>
           <button
             onClick={() => router.back()}
-            className="flex items-center gap-2 text-blue-900 hover:text-blue-900 mb-4"
+            className="flex items-center gap-2 text-primary hover:text-primary mb-4"
           >
             <ArrowLeft className="w-4 h-4" /> Retour
           </button>
@@ -120,17 +120,17 @@ export default function PlanDetailPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white rounded-lg border border-gray-200 p-6 text-center">
           <p className="text-sm text-gray-500 mb-2">Quota / minute</p>
-          <p className="text-3xl font-bold text-blue-900">{plan.pointsPerMinute}</p>
+          <p className="text-3xl font-bold text-primary">{plan.pointsPerMinute}</p>
           <p className="text-xs text-gray-400 mt-1">req/min</p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-6 text-center">
           <p className="text-sm text-gray-500 mb-2">Quota / heure</p>
-          <p className="text-3xl font-bold text-blue-900">{plan.pointsPerHour}</p>
+          <p className="text-3xl font-bold text-primary">{plan.pointsPerHour}</p>
           <p className="text-xs text-gray-400 mt-1">req/h</p>
         </div>
         <div className="bg-white rounded-lg border border-gray-200 p-6 text-center">
           <p className="text-sm text-gray-500 mb-2">Quota / jour</p>
-          <p className="text-3xl font-bold text-blue-900">
+          <p className="text-3xl font-bold text-primary">
             {plan.pointsPerDay || '—'}
           </p>
           <p className="text-xs text-gray-400 mt-1">req/jour</p>
@@ -152,7 +152,7 @@ export default function PlanDetailPage() {
                 value={formData.displayName || ''}
                 onChange={handleInputChange}
                 required
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:bg-blue-900 bg-white"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white"
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -168,7 +168,7 @@ export default function PlanDetailPage() {
                   onChange={handleInputChange}
                   min={1}
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white"
                 />
               </div>
               <div>
@@ -183,7 +183,7 @@ export default function PlanDetailPage() {
                   onChange={handleInputChange}
                   min={1}
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:bg-blue-900 bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white"
                 />
               </div>
               <div>
@@ -197,7 +197,7 @@ export default function PlanDetailPage() {
                   value={formData.pointsPerDay || ''}
                   onChange={handleInputChange}
                   min={1}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:bg-blue-900 bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white"
                 />
               </div>
             </div>
@@ -212,7 +212,7 @@ export default function PlanDetailPage() {
                 onChange={handleInputChange}
                 rows={3}
                 maxLength={255}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:bg-blue-900 bg-white resize-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-white resize-none"
               />
               <p className="text-xs text-gray-500 mt-1">
                 {(formData.description || '').length}/255 caractères
@@ -254,7 +254,7 @@ export default function PlanDetailPage() {
             </div>
             <button
               onClick={() => setIsEditing(true)}
-              className="px-4 py-2 bg-blue-900 text-white font-medium rounded-lg hover:bg-blue-900 transition-colors"
+              className="px-4 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary transition-colors"
             >
               Modifier
             </button>

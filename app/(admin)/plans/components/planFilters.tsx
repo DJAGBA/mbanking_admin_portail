@@ -13,7 +13,7 @@ export function PlanFilters({ active, onActiveChange }: PlanFiltersProps) {
           onClick={() => onActiveChange(undefined)}
           className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
             active === undefined
-              ? ' bg-blue-900 text-white'
+              ? ' bg-primary text-white'
               : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
           }`}
         >

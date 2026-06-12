@@ -188,7 +188,7 @@ export default function UserDetailPage() {
   if (loading) {
     return (
       <div className="py-20 flex flex-col items-center justify-center">
-        <div className="w-10 h-10 rounded-full border-4 border-gray-200 border-t-blue-600 animate-spin mb-4"></div>
+        <div className="w-10 h-10 rounded-full border-4 border-gray-200 border-t-primary animate-spin mb-4"></div>
         <p className="text-gray-600 font-medium">Chargement...</p>
       </div>
     );
@@ -197,7 +197,7 @@ export default function UserDetailPage() {
   if (!user) {
     return (
       <div className="space-y-6">
-        <button onClick={() => router.back()} className="flex items-center gap-2 text-blue-600 hover:text-blue-700">
+        <button onClick={() => router.back()} className="flex items-center gap-2 text-primary hover:text-primary/90">
           <ArrowLeft className="w-4 h-4"/> Retour
         </button>
         <p className="text-gray-600">Utilisateur non trouvé</p>
@@ -224,7 +224,7 @@ export default function UserDetailPage() {
       {/* HEADER */}
       <div className="flex items-center justify-between">
         <div>
-          <button onClick={() => router.back()} className="flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-4">
+          <button onClick={() => router.back()} className="flex items-center gap-2 text-primary hover:text-primary/90 mb-4">
             <ArrowLeft className="w-4 h-4"/> Retour
           </button>
           <h1 className="text-3xl font-bold text-gray-900">{user.username}</h1>
@@ -306,7 +306,7 @@ export default function UserDetailPage() {
                   value={formData.email || ''}
                   onChange={handleInputChange}
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white"
                 />
               </div>
               <div>
@@ -316,7 +316,7 @@ export default function UserDetailPage() {
                   name="name"
                   value={formData.name || ''}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white"
                 />
               </div>
             </div>
@@ -329,7 +329,7 @@ export default function UserDetailPage() {
                   name="version"
                   value={formData.version || ''}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white"
                 />
               </div>
               <div>
@@ -339,7 +339,7 @@ export default function UserDetailPage() {
                   name="operation"
                   value={formData.operation || ''}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white"
                 />
               </div>
             </div>
@@ -351,7 +351,7 @@ export default function UserDetailPage() {
                 name="callbackUrl"
                 value={formData.callbackUrl || ''}
                 onChange={handleInputChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent bg-white"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white"
               />
             </div>
 
@@ -365,7 +365,7 @@ export default function UserDetailPage() {
                     name="momoCode"
                     value={formData.momoCode || ''}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent bg-white"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white"
                   />
                 </div>
                 <div>
@@ -375,7 +375,7 @@ export default function UserDetailPage() {
                     name="momoAlias"
                     value={formData.momoAlias || ''}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent bg-white"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white"
                   />
                 </div>
                 <div>
@@ -385,7 +385,7 @@ export default function UserDetailPage() {
                     name="corporateMomoAccount"
                     value={formData.corporateMomoAccount || ''}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent bg-white"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white"
                   />
                 </div>
                 <div>
@@ -395,7 +395,7 @@ export default function UserDetailPage() {
                     name="corporateMomoCode"
                     value={formData.corporateMomoCode || ''}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent bg-white"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white"
                   />
                 </div>
               </div>
@@ -466,7 +466,7 @@ export default function UserDetailPage() {
 
             <button
               onClick={() => setIsEditing(true)}
-              className="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors"
+              className="px-4 py-2 bg-primary text-white font-medium rounded-lg hover:bg-primary/90 transition-colors"
             >
               Modifier
             </button>

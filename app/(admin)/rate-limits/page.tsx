@@ -369,9 +369,9 @@ export default function LimitesPage() {
               <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-4">
                 <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <p className="text-red-800 font-medium">{rateLimitsError}</p>
+                  <p className="text-red-600 font-medium">{rateLimitsError}</p>
                 </div>
-                <button onClick={() => setRateLimitsError('')} className="text-red-600 hover:text-red-800 shrink-0">
+                <button onClick={() => setRateLimitsError('')} className="text-red-600 hover:text-red-600 shrink-0">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -394,7 +394,7 @@ export default function LimitesPage() {
                 onClick={() => fetchRateLimits()}
                 disabled={rateLimitsLoading}
                 className="inline-flex items-center gap-2 px-4 py-2.5 font-medium rounded-lg hover:opacity-90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{ backgroundColor: '#FFDC00B2', color: '#00377D' }}
+                style={{ backgroundColor: '#FFD100', color: '#00377D' }}
               >
                 <RotateCw className={`w-4 h-4 ${rateLimitsLoading ? 'animate-spin' : ''}`} />
                 Actualiser
@@ -404,7 +404,7 @@ export default function LimitesPage() {
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
               {rateLimitsLoading ? (
                 <div className="py-20 flex flex-col items-center justify-center">
-                  <div className="w-10 h-10 rounded-full border-4 border-gray-200 border-t-blue-900 animate-spin mb-4" />
+                  <div className="w-10 h-10 rounded-full border-4 border-gray-200 border-primary animate-spin mb-4" />
                   <p className="text-gray-600 font-medium">Chargement...</p>
                 </div>
               ) : rateLimits.length > 0 ? (
@@ -450,9 +450,9 @@ export default function LimitesPage() {
               <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-4">
                 <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <p className="text-red-800 font-medium">{urlsError}</p>
+                  <p className="text-red-600 font-medium">{urlsError}</p>
                 </div>
-                <button onClick={() => setUrlsError('')} className="text-red-600 hover:text-red-800 shrink-0">
+                <button onClick={() => setUrlsError('')} className="text-red-600 hover:text-red-600 shrink-0">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -463,14 +463,14 @@ export default function LimitesPage() {
                 onClick={() => fetchUrls()}
                 disabled={urlsLoading}
                 className="inline-flex items-center gap-2 px-4 py-2.5 font-medium rounded-lg hover:opacity-90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{ backgroundColor: '#FFDC00B2', color: '#00377D' }}
+                style={{ backgroundColor: '#FFD100', color: '#00377D' }}
               >
                 <RotateCw className={`w-4 h-4 ${urlsLoading ? 'animate-spin' : ''}`} />
                 Actualiser
               </button>
               <button
                 onClick={() => setShowWizard(true)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary text-white font-medium rounded-lg transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 Déclarer une nouvelle URL
@@ -480,7 +480,7 @@ export default function LimitesPage() {
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
               {urlsLoading ? (
                 <div className="py-20 flex flex-col items-center justify-center">
-                  <div className="w-10 h-10 rounded-full border-4 border-gray-200 border-t-blue-900 animate-spin mb-4" />
+                  <div className="w-10 h-10 rounded-full border-4 border-gray-200 border-t-primary animate-spin mb-4" />
                   <p className="text-gray-600 font-medium">Chargement...</p>
                 </div>
               ) : urls.length > 0 ? (
@@ -514,7 +514,7 @@ export default function LimitesPage() {
                   <p className="text-gray-500 mb-6">Commencez par déclarer une URL</p>
                   <button
                     onClick={() => setShowWizard(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary/90 text-white font-medium rounded-lg transition-colors"
                   >
                     <Plus className="w-4 h-4" />
                     Déclarer une nouvelle URL

@@ -8,7 +8,7 @@ type historyTableProps = {
 
 const actionLabels = {
   created: { label: 'Créé', color: 'bg-green-100 text-green-700' },
-  updated: { label: 'Modifié', color: 'bg-blue-900 text-white' },
+  updated: { label: 'Modifié', color: 'bg-primary text-white' },
   expired: { label: 'Expiré', color: 'bg-yellow-100 text-yellow-700' },
   cancelled: { label: 'Annulé', color: 'bg-red-100 text-red-700' },
 }

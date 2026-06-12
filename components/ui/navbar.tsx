@@ -43,11 +43,11 @@ function Navbar() {
   };
   
   return (
-    <nav className="bg-blue-900 text-white px-4 sm:px-6 py-3 flex justify-between items-center border-b border-blue-900">
+    <nav className="bg-primary text-white px-4 sm:px-6 py-3 flex justify-between items-center border-b border-blue-900">
       {/* Toggle sidebar */}
       <button
         onClick={() => setIsCollapsed(!isCollapsed)}
-        className="p-2 hover:bg-blue-800 rounded-lg transition-colors duration-200"
+        className="p-2 hover:bg-primary hover:text-white rounded-lg transition-colors duration-200"
         aria-label={isCollapsed ? 'Agrandir la sidebar' : 'Réduire la sidebar'}
         title={isCollapsed ? 'Agrandir la sidebar' : 'Réduire la sidebar'}
       >

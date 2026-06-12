@@ -64,7 +64,7 @@ export default function RateLimitDetailPage() {
   if (loading) {
     return (
       <div className="py-20 text-center">
-        <div className="w-10 h-10 rounded-full border-4 border-gray-200 border-t-blue-900 animate-spin mx-auto mb-4" />
+        <div className="w-10 h-10 rounded-full border-4 border-gray-200 border-primary animate-spin mx-auto mb-4" />
         <p className="text-gray-600">Chargement...</p>
       </div>
     );
@@ -73,7 +73,7 @@ export default function RateLimitDetailPage() {
   if (!rateLimit) {
     return (
       <div className="space-y-6">
-        <button onClick={() => router.back()} className="flex items-center gap-2 text-blue-900 hover:text-blue-900">
+        <button onClick={() => router.back()} className="flex items-center gap-2 text-primary hover:text-primary/90">
           <ArrowLeft className="w-4 h-4" /> Retour
         </button>
         <div className="bg-white border border-gray-200 rounded-lg p-12 text-center text-gray-600">
@@ -85,7 +85,7 @@ export default function RateLimitDetailPage() {
   return (
     <div className="space-y-6">
       <div>
-        <button onClick={() => router.back()} className="flex items-center gap-2 text-blue-900 hover:text-blue-900 mb-4">
+        <button onClick={() => router.back()} className="flex items-center gap-2 text-primary hover:text-primary/90 mb-4">
           <ArrowLeft className="w-4 h-4" /> Retour
         </button>
         <div className="flex items-center justify-between">
@@ -160,7 +160,7 @@ export default function RateLimitDetailPage() {
                   onClick={() => handleFilterChange(action.value)}
                   className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
                     (action.value === 'tous' && !historyAction) || historyAction === action.value
-                      ? 'bg-blue-900 text-white'
+                      ? 'bg-primary text-white'
                       : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }`}
                 >
@@ -172,7 +172,7 @@ export default function RateLimitDetailPage() {
         </div>
         {historyLoading ? (
           <div className="py-12 text-center">
-            <div className="w-8 h-8 rounded-full border-4 border-gray-200 border-t-blue-900 animate-spin mx-auto" />
+            <div className="w-8 h-8 rounded-full border-4 border-gray-200 border-t-primary animate-spin mx-auto" />
           </div>
         ) : (
           <>

@@ -187,7 +187,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
         <div className="p-6 overflow-y-auto space-y-6">
           {error && (
             <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-              <p className="text-red-800 text-sm font-medium">{error}</p>
+              <p className="text-red-600 text-sm font-medium">{error}</p>
             </div>
           )}
           <form onSubmit={handleSubmit} autoComplete="off" className="space-y-6">
@@ -206,7 +206,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   onChange={handleChange}
                   placeholder="Nom complet de la banque"
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white"
                 />
               </div>
               <div>
@@ -220,7 +220,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   placeholder="Alias de la banque"
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white"
                 />
               </div>
               <div>
@@ -234,7 +234,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   onChange={handleChange}
                   placeholder="Identifiant du connecteur"
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white"
                 />
               </div>
               <div>
@@ -248,7 +248,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   onChange={handleChange}
                   placeholder={' mots de passe'}
                   required={!bank}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white"
                 />
               </div>
               <div>
@@ -262,7 +262,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   onChange={handleChange}
                   placeholder="1"
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white"
                 />
               </div>
               <div>
@@ -276,7 +276,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   onChange={handleChange}
                   placeholder="10"
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white"
                 />
               </div>
               <div>
@@ -291,7 +291,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   required
                   min={1}
                   placeholder="1"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white"
                 />
               </div>
              <div>
@@ -303,7 +303,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
     name="version"
     value={formData.version}
     onChange={handleChange}
-    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white"
   >
     <option value="v1">v1</option>
     <option value="v2">v2</option>
@@ -317,7 +317,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   value={formData.accountFormat}
                   onChange={handleChange}
                   placeholder="Format du numéro de compte"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white"
                 />
               </div>
               <div>
@@ -329,7 +329,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
     name="bankSpecification"
     value={formData.bankSpecification}
     onChange={handleChange}
-    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white"
   >
     <option value="">Sélectionner</option>
     <option value="new">new</option>
@@ -345,7 +345,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   value={formData.redirectIp}
                   onChange={handleChange}
                   placeholder="Adresse IP de redirection"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white"
                 />
               </div>
             </div>
@@ -376,7 +376,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                     value={formData[name as keyof typeof formData]}
                     onChange={handleChange}
                     placeholder={urlPlaceholders[name as keyof typeof urlPlaceholders] || ''}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white"
                   />
                 </div>
               ))}
@@ -390,7 +390,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   onChange={handleChange}
                   required
                   placeholder="Montant minimum pour mini-relevé"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white"
                 />
               </div>
               <div>
@@ -405,7 +405,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                   onChange={handleChange}
                   required
                   placeholder="Durée de validité de l'OTP en secondes"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white"
                 />
               </div>
             </div>
@@ -425,7 +425,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                         type="checkbox"
                         checked={service.selected}
                         onChange={() => toggleService(service.key)}
-                        className="h-4 w-4 rounded border-gray-300 text-blue-900 focus:ring-blue-900"
+                        className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
                       />
                       {service.label}
                     </label>
@@ -442,7 +442,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                           required={service.selected}
                           disabled={!service.selected}
                           min={1}
-                          className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white disabled:bg-gray-100"
+                          className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white disabled:bg-gray-100"
                         />
                       </div>
                       <div>
@@ -456,7 +456,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                           required={service.selected}
                           disabled={!service.selected}
                           min={1}
-                          className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white disabled:bg-gray-100"
+                          className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white disabled:bg-gray-100"
                         />
                       </div>
                       <div>
@@ -468,7 +468,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                           onChange={(e) => handleServiceChange(service.key, 'menuLevelId', e.target.value)}
                           required={service.selected}
                           disabled={!service.selected}
-                          className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white disabled:bg-gray-100"
+                          className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white disabled:bg-gray-100"
                         >
                           <option value="1">1</option>
                           <option value="2">2</option>
@@ -484,7 +484,7 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
                           value={service.code}
                           onChange={(e) => handleServiceChange(service.key, 'code', e.target.value)}
                           disabled={!service.selected}
-                          className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white disabled:bg-gray-100"
+                          className="w-full px-3 py-1.5 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white disabled:bg-gray-100"
                         />
                       </div>
                     </div>
@@ -498,14 +498,14 @@ export function BankForm({ bank, onSubmit, onCancel }: BankFormProps) {
             <button
               type="button"
               onClick={onCancel}
-              className="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition-colors"
+              className="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-600 text-white font-semibold rounded-lg transition-colors"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 px-4 py-2.5 text-white font-medium rounded-lg bg-blue-900 hover:bg-blue-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 px-4 py-2.5 text-white font-medium rounded-lg bg-primary hover:bg-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? 'Enregistrement...' : bank ? 'Modifier' : 'Créer'}
             </button>

@@ -149,8 +149,8 @@ useEffect(() => {
           <div className="flex items-center gap-4">
             {[1, 2, 3].map((s) => (
               <div key={s} className="flex-1 flex flex-col gap-2">
-                <div className={`h-2 rounded-full transition-all duration-500 ${s <= step ? 'bg-blue-900' : 'bg-gray-100'}`} />
-                <span className={`text-[10px] uppercase font-bold tracking-wider ${s === step ? 'text-blue-900' : 'text-gray-400'}`}>
+                <div className={`h-2 rounded-full transition-all duration-500 ${s <= step ? 'bg-primary' : 'bg-gray-100'}`} />
+                <span className={`text-[10px] uppercase font-bold tracking-wider ${s === step ? 'text-primary' : 'text-gray-400'}`}>
                   {s === 1 ? 'Sélection' : s === 2 ? 'Config' : 'Résumé'}
                 </span>
               </div>
@@ -178,7 +178,7 @@ useEffect(() => {
                   setSearchTerm(e.target.value);
                   setPage(1);
                 }}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 bg-white focus:outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-900"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 bg-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary"
               />
               {usersLoading ? (
                 <div className="py-8 text-center text-gray-500">
@@ -196,7 +196,7 @@ useEffect(() => {
                         <div
                           className={`w-5 h-5 rounded border flex items-center justify-center mr-4 shrink-0 ${
                             selectedUserIds.includes(String(user.id))
-                              ? 'bg-blue-900 border-blue-900'
+                              ? 'bg-primary border-primary'
                               : 'bg-white border-gray-300'
                           }`}
                         >
@@ -233,15 +233,15 @@ useEffect(() => {
               <div className="grid grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-gray-700 mb-2 uppercase">Quota/min</label>
-                  <input type="number" name="customPointsPerMinute" value={formData.customPointsPerMinute} onChange={handleChange} min={1} placeholder="50" className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-900 text-gray-900" />
+                  <input type="number" name="customPointsPerMinute" value={formData.customPointsPerMinute} onChange={handleChange} min={1} placeholder="50" className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-primary text-gray-900" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-gray-700 mb-2 uppercase">Quota/heure</label>
-                  <input type="number" name="customPointsPerHour" value={formData.customPointsPerHour} onChange={handleChange} min={1} placeholder="100" className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-900 text-gray-900" />
+                  <input type="number" name="customPointsPerHour" value={formData.customPointsPerHour} onChange={handleChange} min={1} placeholder="100" className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-primary text-gray-900" />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-gray-700 mb-2 uppercase">Quota/jour</label>
-                  <input type="number" name="customPointsPerDay" value={formData.customPointsPerDay} onChange={handleChange} min={1} placeholder="1000" className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-900 text-gray-900" />
+                  <input type="number" name="customPointsPerDay" value={formData.customPointsPerDay} onChange={handleChange} min={1} placeholder="1000" className="w-full px-3 py-2.5 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-primary text-gray-900" />
                 </div>
               </div>
               <div className="w-48">
@@ -252,12 +252,12 @@ useEffect(() => {
                   value={formData.endDate}
                   onChange={handleChange}
                   min={new Date().toISOString().slice(0, 10)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white"
                 />
               </div>
               <div>
                 <label className="block text-sm font-semibold text-gray-900 mb-3">Notes</label>
-                <textarea name="notes" value={formData.notes} onChange={handleChange} rows={3} maxLength={500} className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-900 resize-none text-gray-900" placeholder="Raison de l'affectation..." />
+                <textarea name="notes" value={formData.notes} onChange={handleChange} rows={3} maxLength={500} className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-primary resize-none text-gray-900" placeholder="Raison de l'affectation..." />
                 <p className="text-xs text-gray-500 mt-1">{formData.notes.length}/500</p>
               </div>
             </div>
@@ -268,19 +268,19 @@ useEffect(() => {
             <div className="space-y-6">
               <div className="bg-gray-50 rounded-2xl p-6 border border-gray-200">
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="p-2 bg-blue-900 rounded-lg"><CheckCircle2 className="w-5 h-5 text-white" /></div>
+                  <div className="p-2 bg-primary rounded-lg"><CheckCircle2 className="w-5 h-5 text-white" /></div>
                   <h3 className="text-lg font-bold text-gray-900">Résumé général</h3>
                 </div>
                 <div className="space-y-4 text-sm">
                   <div className="flex justify-between border-b border-gray-200 pb-2">
                     <span className="text-gray-600">Plan</span>
-                    <span className="font-mono text-blue-900 font-bold uppercase">{initialPlanName}</span>
+                    <span className="font-mono text-primary font-bold uppercase">{initialPlanName}</span>
                   </div>
                   <div className="border-b border-gray-200 pb-2">
                     <span className="text-gray-600 block mb-2">Utilisateurs ({selectedUserIds.length})</span>
                     <div className="flex flex-wrap gap-1">
                       {selectedUsers.map(u => (
-                        <span key={u.id} className="px-2 py-1 bg-blue-900 text-white text-xs rounded-full">{u.username}</span>
+                        <span key={u.id} className="px-2 py-1 bg-primary text-white text-xs rounded-full">{u.username}</span>
                       ))}
                     </div>
                   </div>
@@ -341,7 +341,7 @@ useEffect(() => {
             <button
               type="button"
               onClick={nextStep}
-              className="flex-[2] px-8 py-3 bg-blue-900 text-white font-semibold rounded-lg transition-all flex items-center justify-center gap-2"
+              className="flex-[2] px-8 py-3 bg-primary text-white font-semibold rounded-lg transition-all flex items-center justify-center gap-2"
             >
               Suivant <ChevronRight className="w-4 h-4" />
             </button>
@@ -350,7 +350,7 @@ useEffect(() => {
               type="button"
               onClick={handleSubmit}
               disabled={loading}
-              className="flex-[2] px-8 py-3 bg-blue-900 text-white font-semibold rounded-lg transition-all disabled:opacity-50"
+              className="flex-[2] px-8 py-3 bg-primary text-white font-semibold rounded-lg transition-all disabled:opacity-50"
             >
               {loading ? 'Traitement...' : "Confirmer l'envoi"}
             </button>

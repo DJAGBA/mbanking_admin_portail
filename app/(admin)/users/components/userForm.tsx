@@ -29,7 +29,7 @@ interface InputFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
 const InputField = ({ label, error, required, id, className, ...props }: InputFieldProps) => (
   <div className="flex flex-col gap-1.5">
     <label htmlFor={id || props.name} className="text-sm font-semibold text-gray-700">
-      {label} {required && <span className="text-red-500">*</span>}
+      {label} {required && <span className="text-red-600">*</span>}
     </label>
     <input
       id={id || props.name}
@@ -38,8 +38,8 @@ const InputField = ({ label, error, required, id, className, ...props }: InputFi
       {...props}
       className={`w-full px-4 py-2 border rounded-lg transition-all focus:ring-2 focus:outline-none ${
         error 
-          ? 'border-red-500 focus:ring-red-200' 
-          : 'border-gray-300 focus:ring-blue-900/20 focus:border-blue-900'
+          ? 'border-red-600 focus:ring-red-200' 
+          : 'border-gray-300 focus:ring-primary/20 focus:border-primary'
       } ${props.disabled ? 'bg-gray-50 text-gray-500 cursor-not-allowed' : 'bg-white text-gray-900'} ${className || ''}`}
     />
     {error && (
@@ -229,8 +229,8 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
                   onChange={handleChange}
                   className={`w-full px-4 py-2 border rounded-lg bg-white text-gray-900 transition-all focus:ring-2 focus:outline-none ${
                     fieldErrors.version 
-                      ? 'border-red-500 focus:ring-red-200' 
-                      : 'border-gray-300 focus:ring-blue-900/20 focus:border-blue-900'
+                      ? 'border-red-600 focus:ring-red-200' 
+                      : 'border-gray-300 focus:ring-primary/20 focus:border-primary'
                   }`}
                 >
                   <option value="" disabled>Sélectionnez une Version</option>
@@ -247,7 +247,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
               {/* Operations Authorization Checkboxes Grid */}
               <div className="flex flex-col gap-2 md:col-span-2">
                 <label className="text-sm font-semibold text-gray-700">
-                  Operations <span className="text-red-500">*</span>
+                  Operations <span className="text-red-600">*</span>
                 </label>
                 <div className="grid grid-cols-2 gap-3 p-4 border border-gray-200 rounded-lg bg-gray-50/50">
                   {['credit', 'debit', 'bank cashin', 'bank cashout'].map((op) => {
@@ -266,7 +266,7 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
                             });
                             if (fieldErrors.operation) setFieldErrors(({ operation: _, ...rest }) => rest);
                           }}
-                          className="w-4 h-4 rounded border-gray-300 text-blue-900 focus:ring-blue-900"
+                          className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary"
                         />
                         <span className="capitalize">{op}</span>
                       </label>
@@ -330,15 +330,15 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
             </div>
 
             {!user && (
-              <label className="flex items-center gap-3 p-4 bg-blue-900/10 rounded-xl cursor-pointer border border-blue-900 hover:bg-blue-900/20 transition-colors w-fit">
+              <label className="flex items-center gap-3 p-4 bg-primary/10 rounded-xl cursor-pointer border border-primary hover:bg-primary/20 transition-colors w-fit">
                 <input 
                   type="checkbox" 
                   name="active" 
                   checked={formData.active} 
                   onChange={handleChange}
-                  className="w-5 h-5 rounded border-gray-300 text-blue-900 focus:ring-blue-900"
+                  className="w-5 h-5 rounded border-gray-300 text-primary focus:ring-primary"
                 />
-                <span className="text-sm font-semibold text-blue-900">Activer l'utilisateur</span>
+                <span className="text-sm font-semibold text-primary">Activer l'utilisateur</span>
               </label>
             )}
           </div>
@@ -349,14 +349,14 @@ export function UserForm({ user, onSubmit, onCancel }: UserFormProps) {
               type="button" 
               onClick={onCancel}
               disabled={loading}
-              className="flex-1 px-4 py-2.5 bg-red-600 border border-red-700 rounded-lg font-semibold hover:bg-red-700 transition-all shadow-sm disabled:opacity-50 text-white"
+              className="flex-1 px-4 py-2.5 bg-red-600 border border-red-600 rounded-lg font-semibold hover:bg-red-600 transition-all shadow-sm disabled:opacity-50 text-white"
             >
               Annuler
             </button>
             <button 
               type="submit" 
               disabled={loading}
-              className="flex-1 px-4 py-2.5 bg-blue-900 hover:bg-blue-900/90 text-white rounded-lg font-semibold transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+              className="flex-1 px-4 py-2.5 bg-primary hover:bg-primary/90 text-white rounded-lg font-semibold transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
               {user ? 'Mettre à jour' : 'Créer un utilisateur'}

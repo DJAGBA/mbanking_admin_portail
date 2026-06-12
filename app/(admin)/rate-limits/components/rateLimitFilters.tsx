@@ -30,7 +30,7 @@ export function RateLimitFilters({
             setPlanInput(e.target.value);
             onPlanNameChange(e.target.value || undefined);
           }}
-          className="px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white w-40"
+          className="px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white w-40"
         />
       </div>
       {/* FILTRE PAR STATUT */}
@@ -41,8 +41,8 @@ export function RateLimitFilters({
             onClick={() => onActiveChange(undefined)}
             className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all duration-200 border border-gray-200 ${
               active === undefined
-                ? 'bg-blue-900 text-white shadow-sm'
-                : 'text-gray-600 hover:text-white hover:bg-blue-900'
+                ? 'bg-primary text-white shadow-sm'
+                : 'text-gray-600 hover:text-white hover:bg-primary'
             }`}
           >
             Tous

@@ -166,7 +166,7 @@ export default function PlansPage() {
     if (loading) {
       return (
         <div className="py-20 flex flex-col items-center justify-center">
-          <div className="w-10 h-10 rounded-full border-4 border-gray-200 border-t-blue-900 animate-spin mb-4" />
+          <div className="w-10 h-10 rounded-full border-4 border-gray-200 border-primary animate-spin mb-4" />
           <p className="text-gray-600 font-medium">Chargement...</p>
         </div>
       );
@@ -218,7 +218,7 @@ export default function PlansPage() {
             setEditingPlan(null);
             setShowForm(true);
           }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary text-white font-medium rounded-lg transition-colors"
         >
           <Plus className="w-4 h-4" />
           Créer un plan
@@ -324,7 +324,7 @@ export default function PlansPage() {
               }}
               disabled={loading || isRefreshing}
               className="inline-flex items-center gap-2 px-4 py-2.5 font-medium rounded-lg hover:opacity-90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
-              style={{ backgroundColor: '#FFDC00B2', color: '#00377D' }}
+              style={{ backgroundColor: '#FFD100', color: '#00377D' }}
             >
               <RotateCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
               Actualiser
@@ -334,7 +334,7 @@ export default function PlansPage() {
                 setEditingPlan(null);
                 setShowForm(true);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900 hover:bg-blue-950 text-white font-medium rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary hover:bg-primary text-white font-medium rounded-lg transition-colors"
             >
               <Plus className="w-4 h-4" />
               Créer un plan

@@ -53,7 +53,7 @@ export function UrlForm({ onSubmit, onCancel }: UrlFormProps) {
         {/* ERROR */}
         {error && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-4">
-            <p className="text-red-800 text-sm font-medium">{error}</p>
+            <p className="text-red-600 text-sm font-medium">{error}</p>
           </div>
         )}
         
@@ -72,7 +72,7 @@ export function UrlForm({ onSubmit, onCancel }: UrlFormProps) {
               placeholder="ex: /mpay-debit/v1/process"
               pattern="^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$"
               title="Format attendu: /segment/segment, avec lettres minuscules, chiffres et tirets"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-900 bg-white font-mono"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary bg-white font-mono"
             />
           </div>
           {/* FOOTER */}
@@ -87,7 +87,7 @@ export function UrlForm({ onSubmit, onCancel }: UrlFormProps) {
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 px-4 py-2.5 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-blue-900 hover:bg-blue-900"
+              className="flex-1 px-4 py-2.5 text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-primary hover:bg-primary"
             >
               {loading ? 'Enregistrement...' : 'Déclarer'}
             </button>

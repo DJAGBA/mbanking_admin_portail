@@ -103,7 +103,7 @@ export default function RateLimitDetailModal({ userId, onClose }: RateLimitDetai
             onClick={() => setActiveTab('details')}
             className={`flex-1 px-4 py-2.5 text-sm font-medium transition-colors ${
               activeTab === 'details'
-                ? 'text-blue-900 border-b-2 border-blue-900 bg-white'
+                ? 'text-primary border-b-2 border-primary bg-white'
                 : 'text-gray-500 hover:text-gray-700'
             }`}
           >
@@ -113,7 +113,7 @@ export default function RateLimitDetailModal({ userId, onClose }: RateLimitDetai
             onClick={() => setActiveTab('history')}
             className={`flex-1 px-4 py-2.5 text-sm font-medium transition-colors ${
               activeTab === 'history'
-                ? 'text-blue-900 border-b-2 border-blue-900 bg-white'
+                ? 'text-primary border-b-2 border-primary bg-white'
                 : 'text-gray-500 hover:text-gray-700'
             }`}
           >
@@ -124,7 +124,7 @@ export default function RateLimitDetailModal({ userId, onClose }: RateLimitDetai
         <div className="p-6 overflow-y-auto">
           {loading ? (
             <div className="py-12 flex items-center justify-center">
-              <div className="w-8 h-8 rounded-full border-4 border-gray-200 border-t-blue-900 animate-spin" />
+              <div className="w-8 h-8 rounded-full border-4 border-gray-200 border-primary animate-spin" />
             </div>
           ) : error ? (
             <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-center">
@@ -199,7 +199,7 @@ export default function RateLimitDetailModal({ userId, onClose }: RateLimitDetai
           ) : activeTab === 'history' ? (
             historyLoading ? (
               <div className="py-12 flex items-center justify-center">
-                <div className="w-8 h-8 rounded-full border-4 border-gray-200 border-t-blue-900 animate-spin" />
+                <div className="w-8 h-8 rounded-full border-4 border-gray-200 border-primary animate-spin" />
               </div>
             ) : (
               <HistoryTable history={history} />
