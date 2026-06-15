@@ -26,7 +26,8 @@ const isTokenExpired = (token: string): boolean => {
   return payload.exp * 1000 < Date.now();
 };
 
-export function middleware(request: NextRequest) {
+// the middleware function is now exported as a named function 
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get('token')?.value;
 
@@ -42,6 +43,7 @@ export function middleware(request: NextRequest) {
   return NextResponse.next();
 }
 
+// the matcher configuration is now exported as a separate constant
 export const config = {
   matcher: ['/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)'],
 };

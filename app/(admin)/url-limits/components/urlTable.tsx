@@ -18,7 +18,7 @@ export function UrlTable({ urls, onDelete }: UrlTableProps) {
       </div>
     );
   }
-
+  
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-base text-left bg-white">
@@ -61,13 +61,13 @@ export function UrlTable({ urls, onDelete }: UrlTableProps) {
                   </div>
                   <div className="w-3 h-5" />
                   <div className="relative group/btn">
-                    <button
+                  <button
                       onClick={() => onDelete(String(url.id))}
                       className="p-2 rounded-lg text-red-600 hover:bg-red-50 transition-colors"
-                    >
-                      <Trash2 className="w-6 h-6" />
-                    </button>
-                    <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover/btn:block bg-gray-900 text-white text-[10px] py-1 px-2 rounded shadow-lg whitespace-nowrap pointer-events-none z-50">
+                  >
+                  <Trash2 className="w-6 h-6" />
+                  </button>
+                  <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover/btn:block bg-gray-900 text-white text-[10px] py-1 px-2 rounded shadow-lg whitespace-nowrap pointer-events-none z-50">
                       Supprimer
                     </span>
                   </div>

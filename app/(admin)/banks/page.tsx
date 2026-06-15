@@ -56,7 +56,7 @@ export default function BanksPage() {
 
   useEffect(() => {
     fetchBanks();
-  }, [fetchBanks]);
+  }, [page, limit]);
   // Handler to create a new bank using the API, with error handling and success notification
   const handleCreate = async (data: CreateBankRequest) => {
   try {

@@ -92,7 +92,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     fetchAllStats();
-  }, [fetchAllStats]);
+  }, []);
 
   return (
     <div className="space-y-6">
