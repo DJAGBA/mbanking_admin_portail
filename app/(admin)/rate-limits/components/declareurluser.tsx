@@ -193,7 +193,7 @@ export function DeclareUrlUserWizard({ onSubmit, onCancel }: any) {
                       <div
                         key={u.id}
                         onClick={() => handleUserToggle(u)}
-                        className={`flex items-center p-4 cursor-pointer hover:bg-white transition-all ${selectedUsers.some(su => su.id === u.id) ? 'bg-primary' : ''}`}
+                        className={`flex items-center p-4 cursor-pointer hover:bg-white transition-all ${selectedUsers.some(su => su.id === u.id) ? 'bg-blue-60/60' : ''}`}
                       >
                         <div className={`w-5 h-5 rounded border flex items-center justify-center mr-4 shrink-0 ${selectedUsers.some(su => su.id === u.id) ? 'bg-primary border-primary' : 'bg-white border-gray-300'}`}>
                           {selectedUsers.some(su => su.id === u.id) && <Check className="w-3 h-3 text-white" />}

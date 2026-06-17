@@ -92,7 +92,7 @@ export default function LoginPage() {
     <div className="flex flex-col lg:flex-row h-screen bg-white">
       <div
         className="w-full lg:w-1/2 flex flex-col justify-center items-center px-6 md:px-12 py-8 lg:py-0"
-        style={{ backgroundColor: '#FFDC00B2' }}
+        style={{ backgroundColor: '#FFD100' }}
       >
         <Image
           src="/YAS3.png"
@@ -129,7 +129,7 @@ export default function LoginPage() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               autoComplete="off"
-              className="w-full px-4 py-2 border border-blue-900 rounded-lg text-gray-900 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-900"
+              className="w-full px-4 py-2 border border-primary rounded-lg text-gray-900 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
           <div className="mb-6">
@@ -147,7 +147,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="off"
-              className="w-full px-4 py-2 border border-blue-900 rounded-lg text-gray-900 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-900"
+              className="w-full px-4 py-2 border border-primary rounded-lg text-gray-900 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
           {error && (
@@ -156,7 +156,7 @@ export default function LoginPage() {
           <Button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-900 text-white hover:bg-blue-900"
+            className="w-full bg-primary text-white hover:bg-primary"
           >
             {loading ? 'Connexion...' : 'Se connecter'}
           </Button>

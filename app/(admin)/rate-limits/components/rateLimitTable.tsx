@@ -2,8 +2,7 @@
 
 import React from 'react';
 import { RateLimit } from '@/src/types/rate-limit';
-import { Eye, Pencil, XCircle } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { Eye, Pencil, XCircle, CheckCircle } from 'lucide-react';
 
 interface RateLimitTableProps {
   readonly rateLimits: RateLimit[];
@@ -55,8 +54,6 @@ const ActionButton = ({ onClick, icon: Icon, label, variant = 'blue' }: ActionBu
 };
 
 export function RateLimitTable({ rateLimits, onDeactivate, onEdit, onDetail }: RateLimitTableProps) {
-  const router = useRouter();
-
   if (rateLimits.length === 0) {
     return (
       <div className="py-12 text-center text-gray-400">
@@ -115,7 +112,7 @@ export function RateLimitTable({ rateLimits, onDeactivate, onEdit, onDetail }: R
                   <ActionButton
                     icon={Eye}
                     label="Voir détails"
-                    onClick={() => router.push(`/rate-limits/${item.userId}`)}
+                    onClick={() => onDetail?.(String(item.userId))}
                   />
                   <ActionButton
                     icon={Pencil}
@@ -124,9 +121,9 @@ export function RateLimitTable({ rateLimits, onDeactivate, onEdit, onDetail }: R
                     onClick={() => onEdit?.(String(item.userId))}
                   />
                   <ActionButton
-                    icon={XCircle}
-                    label="Désactiver"
-                    variant="red"
+                    icon={item.active ? XCircle : CheckCircle}
+                    label={item.active ? "Désactiver" : "Activer"}
+                    variant={item.active ? "red" : "green"}
                     onClick={() => onDeactivate(String(item.userId))}
                   />
                 </div>

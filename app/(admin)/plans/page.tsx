@@ -13,6 +13,7 @@ import { ConfirmDialog } from '@/components/ui/confirmDialog';
 import { AssignPlanForm } from './components/assignPlanForm';
 import { assignPlan } from '@/services/rate-limits.service';
 import { AssignPlanRequest } from '@/src/types/rate-limit';
+import axios from '@/lib/axios';
 
 export default function PlansPage() {
   const [plans, setPlans] = useState<Plan[]>([]);
@@ -147,11 +148,17 @@ export default function PlansPage() {
               await fetchPlans();
             }
           } catch (err: unknown) {
-            const error = err as any;
-            const apiMessage = error?.response?.data?.message || error?.message;
-            setError(`Erreur lors du changement de statut : ${apiMessage || "Serveur injoignable"}`);
-            setDialogOpen(false);
-          }
+  let apiMessage: string | undefined;
+
+  if (axios.isAxiosError(err)) {
+    apiMessage = err.response?.data?.message || err.message;
+  } else if (err instanceof Error) {
+    apiMessage = err.message;
+  }
+
+  setError(`Erreur lors du changement de statut : ${apiMessage || "Serveur injoignable"}`);
+  setDialogOpen(false);
+     }
         },
         onCancel: () => setDialogOpen(false),
       });

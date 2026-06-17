@@ -53,7 +53,7 @@ export function AssignPlanForm({ initialPlanName, onSubmit, onCancel }: AssignPl
 
         const rateLimitsResponse = await getRateLimits(1, 1000);
         const usersWithPlan = rateLimitsResponse?.data?.items?.map(
-          (r: any) => String(r.userId)
+          (r) => String(r.userId)
         ) || [];
 
         const usersWithoutPlan = allUsers.filter(

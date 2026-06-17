@@ -74,13 +74,14 @@ export default function DashboardPage() {
       const newValues: Record<string, number> = {};
 
       MODULES.forEach((m, i) => {
-        if (results[i].status === 'fulfilled') {
-          const resValue = (results[i] as PromiseFulfilledResult<any>).value;
-          newValues[m.key] = resValue?.data?.pagination?.total ?? 0;
-        } else {
-          newValues[m.key] = 0;
-        }
-      });
+      const result = results[i];
+      if (result.status === 'fulfilled') {
+        const resValue = result.value; 
+        newValues[m.key] = resValue?.data?.pagination?.total ?? 0;
+      } else {
+        newValues[m.key] = 0;
+      }
+    });
 
       setValues(newValues);
     } catch (error) {
