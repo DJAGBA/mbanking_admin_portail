@@ -5,7 +5,7 @@
 
 :root {
   --background: oklch(99.183% 0.00104 11.182);
-  --foreground: oklch(12.856% 0.00001 271.152);
+  --foreground: oklch(12.856% 0.0001 271.152);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
